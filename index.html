@@ -1410,7 +1410,7 @@ function atk(k,bo){if(!bo)softLock();if(wi==1&&k=='H'&&!bo&&p.y<=.2&&!(CD.stg>0)
   const asp=(1+RC.as+(XL.as||0)+(PAS.frnT>t?(PAS.frn||0)*.04:0)+gbAs()+(p.hst>t?.25:0))*cmbSpd();c.d/=asp;p.c=c;p.dur=p.att=c.d;p.ht=c.h;p.hit=0;p.lg=(c.lg||(k=='H'?.1:.12))/asp;p.ct=c.d+.45;p.bl=p.bh=p.bs=0;
   sl.scale.setScalar(c.a?1.35:1);sl.material.opacity=.8;sfx('swing')}
 // nome do combo flutuando sobre o herói
-function cmbName(nm){if(typeof DN=='undefined'||DN.length>=40)return;const d=document.createElement('div');d.className='dn big';d.style.color='#ffd35a';d.style.whiteSpace='nowrap';d.textContent=nm;$('dn').appendChild(d);DN.push({d,x:p.x,y:2.7,z:p.z,t:.95})}
+function cmbName(nm){PAS.finT=t+.8;if(typeof DN=='undefined'||DN.length>=40)return;const d=document.createElement('div');d.className='dn big';d.style.color='#ffd35a';d.style.whiteSpace='nowrap';d.textContent=nm;$('dn').appendChild(d);DN.push({d,x:p.x,y:2.7,z:p.z,t:.95})}
 // Passo das Sombras (Assassino △△): some e reaparece atrás do inimigo mais perto (até 8 m)
 function shadowStep(){let q=null,bd=8;for(const e of E){if(e.hp<=0)continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;q=e}}if(!q)return;const d=bd||1;
   puff(p.x,1,p.z,12,0x2a2a3a,3,2,.5,.2);p.x=q.x+(q.x-p.x)/d*1.3;p.z=q.z+(q.z-p.z)/d*1.3;p.f=Math.atan2(q.x-p.x,q.z-p.z);p.inv=Math.max(p.inv||0,.3);puff(p.x,1,p.z,12,0x2a2a3a,3,2,.5,.2);sfx('dash')}
@@ -1931,7 +1931,7 @@ function vdUI(){let el=$('shp');if(!el){el=document.createElement('div');el.id='
   else{const id=VND.items[VND.sel];if(id){const it=ITM[id],own=XL.inv.map(s=>s.id);det=itIc(id,40)+'<div><b>'+it.n+'</b><small>'+Object.keys(it.s).map(k=>itTx(k,it.s[k])).join(' · ')+'</small>'+(PSV[id]?'<small class="ps">✦ '+PSV[id][0]+': '+PSV[id][1]+'</small>':'')+(it.r?'<small class="rc">Receita: '+it.r.map(q=>itIc(q,18)+(own.includes(q)?'✔':'')).join(' + ')+' + ⭐ '+Math.round(itP())+'</small>':'')+'<small class="rk">'+(it.r?'Posição entre os avançados da classe: ':'Posição entre os básicos da classe: ')+rk(id)+'</small></div><span class="vb fvb'+(fvs.includes(id)?' on':'')+'" data-a="f">'+(fvs.includes(id)?'★':'☆')+'</span><span class="vb'+(XL.pt>=itCost(id)?'':' no')+'" data-a="b">Comprar ⭐ '+itCost(id)+'</span>'}}
   el.innerHTML='<div class="vh"><b>🛒 Mercador</b><span>⭐ '+Math.floor(XL.pt)+'</span><small>pontos desta fase: '+Math.floor(XL.pp)+'</small><small>Nível '+XL.lv+': +'+(XL.lv-1)*3+'% dano · +'+(XL.lv-1)*4+' vida</small></div><div class="vinv">'+inv+'</div><div class="vd">'+det+'</div>'+'<div class="vf">'+VFL.map(F=>{const n=vdAll.filter(id=>vfOk(id,F[0])).length;return n?'<span class="'+(VND.flt==F[0]?'on':'')+'" data-f="'+F[0]+'" title="'+F[1]+'">'+itIc(F[2],18)+'</span>':''}).join('')+'</div>'+(VND.flt?'<small class="vt">🔎 Filtro: <b>'+VFL.find(x=>x[0]==VND.flt)[1]+'</b> · toque no ícone de novo para ver tudo</small>':'')+(recH?'<small class="vt">★ Favoritos</small><div class="vg">'+recH+'</div>':'<small class="vt">☆ Marque seus itens favoritos para achar rápido</small>')+'<small class="vt">Avançados · do mais ao menos recomendado para a sua classe (✦ recomendados)</small><div class="vg">'+adv.join('')+'</div><small class="vt">Básicos · do mais ao menos útil para a sua classe</small><div class="vg">'+bas.join('')+'</div><small>'+(pc?'Clique escolhe, clique de novo compra · clique no inventário para vender · Q: trocar · segure Q: comprar · F: favoritar':'Toque escolhe, toque de novo compra · toque no inventário para vender · ☆ favorita · L1: trocar · segure L1: comprar · controle: ←/→ navega, ↑ favorita, ↓ filtra')+'</small>';el.style.display='flex'}
 // recalcula os atributos do jogador (raça + melhorias de nível)
-function xApply(){const b={...RBASE,...RACES[race].m},lv=(XL.lv-1)*.03+(p.bfT>0?.25:0);{const au=p.auD>t?.15:0;RC.phy=b.phy+XL.dp+lv+au+(sex?0:.03);RC.mag=b.mag+XL.dq+lv+au+(sex?.03:0)}/* ♂ +3% físico, ♀ +3% mágico */RC.ev=b.ev+XL.ev;RC.shot=b.shot+XL.pj;RC.heal=(race==6&&!NET.on?Math.max(b.heal,1.06):b.heal)+XL.hl;RC.ally=b.ally+XL.hl;PMX=100+XL.hp+(b.hp||0)+(XL.lv-1)*4;if(p.hp>PMX)p.hp=PMX;if(typeof an!='undefined'&&an&&wi==4){const nm=Math.round([110,70,60][an.type|0]*PMX/100);if(nm!==an.max){if(nm>an.max)an.hp+=nm-an.max;an.max=nm;an.hp=Math.min(an.hp,nm)}}}
+function xApply(){const b={...RBASE,...RACES[race].m},lv=(XL.lv-1)*.03+(p.bfT>0?.25:0);{const au=p.auD>t?.15:0;RC.phy=b.phy+XL.dp+lv+au;RC.mag=b.mag+XL.dq+lv+au}RC.ev=b.ev+XL.ev;RC.shot=b.shot+XL.pj;RC.heal=(race==6&&!NET.on?Math.max(b.heal,1.06):b.heal)+XL.hl;RC.ally=b.ally+XL.hl;PMX=100+XL.hp+(b.hp||0)+(XL.lv-1)*4;if(p.hp>PMX)p.hp=PMX;if(typeof an!='undefined'&&an&&wi==4){const nm=Math.round([110,70,60][an.type|0]*PMX/100);if(nm!==an.max){if(nm>an.max)an.hp+=nm-an.max;an.max=nm;an.hp=Math.min(an.hp,nm)}}}
 // zera as melhorias de nível (início da run)
 function xReset(){for(const k in PAS)delete PAS[k];Object.assign(XL,{hs:new Set(),ppA:[],inv:[],pt:0,pp:0,ct:0,cg:0,sup:0,lv:1,xp:0,dp:0,dq:0,hp:0,sp:0,cd:0,ev:0,rg:0,kh:0,pj:0,rp:0,rm:0,rc:0,lh:0,ls:0,hl:0,mn:0,pc:0,pd:0,qc:0,qd:0,cx:0,tc:0,n:{},pend:0,opts:null,sel:0,kd:0});for(const k of IKS)XL[k]=0;PMX=100;xUI();invHud()}
 // entrou no meio da partida: XP ×3 até alcançar o nível do jogador mais fraco do grupo (quem também está com o bônus não conta)
@@ -2402,12 +2402,15 @@ const ERS={r:[1.1,.95,.9],c:[1.15,.8,1],b:[.85,1.15,1.4],k:[.9,1.1,1],e:[.85,1.1
 const PHS=[1,1,1,1,1,1,0,.5,1,.3,.5,.4,1,1];
 // multiplicador de dano que o inimigo e leva da classe atual
 function eRes(e){const r=ERS[e.k];if(!r)return 1;const ph=PHS[wi]??1;return ph*r[0]+(1-ph)*r[1]}
+// dano extra do sexo no golpe final de cada combo (qualquer classe): ♂ +10% físico, ♀ +10% mágico (o tipo conta na resistência do inimigo)
+// a janela PAS.finT abre quando sai um combo com nome; nas classes sem combos (Mago, Necromante, Maquinista), a cada 3 acertos de combo
+function eSexB(e){if(!(PAS.finT>t))return 0;const r=ERS[e.k];return .1*(r?(sex?r[1]:r[0]):1)}
 // resistência a controle (atordoar, lentidão, derrubar, congelar, medo): os efeitos acabam mais rápido (>1) ou mais devagar (<1)
 function eCC(e){const r=ERS[e.k];return r?r[2]:1}
 // aviso do chefe: resiste a quê e é fraco contra quê
 function resToast(k){const r=ERS[k];if(!r||NET.pvp)return;setTimeout(()=>{if(k=='F4a')toast('⚔️ Uma sentinela resiste a dano físico e a outra a magia: troque de alvo');else if(r[0]<r[1])toast('🛡️ Este chefe resiste a dano físico e é fraco contra magia');else if(r[1]<r[0])toast('✨ Este chefe resiste a magia e é fraco contra dano físico');if(r[2]>=1.4)toast('⛓️ Difícil de controlar: atordoar e prender duram menos')},1800)}
 function sbTick(){const f=sbOf()[0];for(const e of E){if(e.dlh===undefined){e.dlh=e.hp;continue}if(e.nk){e.dlh=e.hp;continue}   // removido pelo jogo (não é dano): não mexe
-  const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*eRes(e);if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;e.dlh=e.hp;e.lh=e.hp}}
+  const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*(eRes(e)+eSexB(e));if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;e.dlh=e.hp;e.lh=e.hp}}
 // explosão em área no ponto (x, z): dano, empurrão e efeitos
 function boom(x,z,r,m,kb,cmv,scmb){if(TWS)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)twMark(e);const bc=RC.bear&&cmv&&!scmb?crit(0):1,bcr=bc>1;let c1=null;const mul=(cmv?cmbMul():1)*bc;let any=0;sfx('boom');for(const e of E){if(e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){LHE=e;c1=c1||e;e.hp-=m*mul;e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,m>=2?.46:.36,.12);any=1}}if(any&&cmv)cmbHit(cmv,scmb);if(bcr&&c1)critFx(c1,0,0,.4);shake=Math.max(shake,.2)}
 // salto para trás com tiro (Arqueiro)
@@ -3140,7 +3143,7 @@ const RCF=[],RXCF=[0x5a3a1e,0xf2e6b8,0xb5532a,0xf07ab0,0x1a1a1a,0x2a9a8a,0x3a221
 // muda o sexo do herói
 function setSex(v){sex=v?1:0;if(typeof xApply=='function'&&cls>=0)try{xApply()}catch(e){}try{saveSet()}catch(e){}setRace(race);if(cls<0&&scr=='play')pickUI()}
 // botões Masculino/Feminino da seleção
-function sxUI(){$('sxr').innerHTML='<span class="btn'+(sex?'':' on')+'" data-sx="0">♂ Masculino</span><span class="btn'+(sex?' on':'')+'" data-sx="1">♀ Feminino</span><span style="font-size:12px;opacity:.75">♂ +3% dano físico · ♀ +3% dano mágico</span><span style="font-size:12px;opacity:.75">tecla G ou △ para trocar</span>'}
+function sxUI(){$('sxr').innerHTML='<span class="btn'+(sex?'':' on')+'" data-sx="0">♂ Masculino</span><span class="btn'+(sex?' on':'')+'" data-sx="1">♀ Feminino</span><span style="font-size:12px;opacity:.75">♂ golpe final do combo +10% de dano físico extra · ♀ golpe final do combo +10% de dano mágico extra</span><span style="font-size:12px;opacity:.75">tecla G ou △ para trocar</span>'}
 // muda a raça do herói (atributos, cor da pele, traços)
 function setRace(i){if(!RACES[i]||RACES[i].sec&&!bearOk()&&!(NET.on&&NET.ph=='p'))i=0;race=i;RC={...RBASE,...RACES[i].m};SK.color.setHex(RACES[i].skin);raceVis(i);
   for(const k in RV)RV[k].forEach(m=>m.visible=false);RCG.forEach((g,j)=>g.visible=!sex&&j==i);RCF.forEach((g,j)=>g.visible=!!sex&&j==i);FB.visible=!!sex;IRM.color.setHex(RXE[i]);HR.color.setHex((sex?RXCF:RXC)[i]);paintFace(i);{const r=RBD[i+RN*sex],tx=r[2],ty=r[3],tz=r[4],a=r[5],lg=r[6],h=r[7];body.scale.set(tx,ty,tz);body.rotation.x=r[8];hd.scale.set(h/tx,h/ty,h/tz);for(const u of[uaL,uaR]){u.scale.setScalar(a);u.ho.scale.set(1/tx,1/ty,1/tz)}for(const l of[legL,legR]){l.scale.set(Math.min(1.2,tx*.92),lg,Math.min(1.2,tz*.92));l.position.y=.95*lg}
@@ -3584,7 +3587,7 @@ function cmbTick(dt){if(CMB_MSGT>0){CMB_MSGT-=dt;if(CMB_MSGT<=0){CMB_MSGT=0;CMB_
 function cmbHit(cmv,silent){
  if(NET.gh||!cmv||silent)return{ok:false,silent:true};
  const res=cmbStep(CMB_S,cmv);
- if(res.ok){CMB_MSG='';CMB_MSGT=0;cmbUI(1)}
+ if(res.ok){CMB_MSG='';CMB_MSGT=0;cmbUI(1);if(!(W[wi].C&&Object.keys(W[wi].C).length)&&res.hits%3==0)PAS.finT=t+.5}
  else if(res.repeated){cmbMsg('Varie o golpe!',1.1)}
  return res;
 }
