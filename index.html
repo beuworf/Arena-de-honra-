@@ -403,10 +403,10 @@ html.frot body{position:fixed;left:0;top:0;width:var(--fw,100vh);height:var(--fh
   var LET=/[A-Za-zÀ-ÿ]/,NUM=/\d+(?:[.,]\d+)?/g,esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   function build(t){I.dict=new Map();I.tpl=new Map();var fr=[];
     for(var k in t){var v=t[k];if(typeof v!='string'||!v)continue;var c=k.replace(/\s+/g,' ').trim();I.dict.set(c,v);
-      if(/\d/.test(c))I.tpl.set(c.replace(NUM,'#'),v);if(c.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=3)fr.push(c)}
+      if(/\d/.test(c))I.tpl.set(c.replace(NUM,'#'),v);else if(c.indexOf('#')>=0)I.tpl.set(c,v);if(c.replace(/[^A-Za-zÀ-ÿ]/g,'').length>=3)fr.push(c)}
     fr.sort(function(a,b){return b.length-a.length});
     I.frag=fr.length?new RegExp('(^|[^A-Za-zÀ-ÿ])('+fr.map(esc).join('|')+')(?![A-Za-zÀ-ÿ])','g'):null;I.cache.clear()}
-  function fillNums(tr,nums){var i=0,c=0;tr.replace(NUM,function(){c++});if(c!==nums.length)return tr;return tr.replace(NUM,function(){return nums[i++]})}
+  function fillNums(tr,nums){var P=tr.indexOf('#')>=0?/#/g:NUM,i=0,c=0;tr.replace(P,function(){c++});if(c!==nums.length)return tr;return tr.replace(P,function(){return nums[i++]})}
   function tr(s){if(I.lang=='pt'||!I.dict||!LET.test(s))return s;var hit=I.cache.get(s);if(hit!==undefined)return hit;
     var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2].replace(/\s+/g,' '),out=null;
     if(I.dict.has(core))out=I.dict.get(core);
@@ -1894,7 +1894,7 @@ function vdOpen(px,pz){vdClear();if(NET.pvp)return;let [x,z]=vdSpot(px,pz);
   for(let i=0;i<6;i++){const c=add(new THREE.BoxGeometry(.43,.06,1.5),i%2?cl:rd,-1.08+i*.43,2.5,-.05,g);c.rotation.x=.18}
   const gc=[0xff5a5a,0x5aa0ff,0x6ad040,0xffd34d,0xc070ff];for(let i=0;i<5;i++){add(new THREE.CylinderGeometry(.07,.09,.22,8),L(gc[i]),-.8+i*.4,1.09,.85,g);add(new THREE.SphereGeometry(.05,6,4),L(gc[i]),-.8+i*.4,1.24,.85,g)}
   add(new THREE.BoxGeometry(.5,.35,.35),wd,.85,1.15,.75,g);
-  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45),new THREE.MeshBasicMaterial({map:signTex('MERCADOR','#4a2c14','#ffd35a'),side:THREE.DoubleSide}));sg.position.set(0,2.95,.45);g.add(sg);
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.45),new THREE.MeshBasicMaterial({map:signTex((window.I18N&&I18N.t?I18N.t('Mercador'):'Mercador').toUpperCase(),'#4a2c14','#ffd35a'),side:THREE.DoubleSide}));sg.position.set(0,2.95,.45);g.add(sg);
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,9,8,1,true),new THREE.MeshBasicMaterial({color:0xffd35a,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));bm.position.y=4.5;g.add(bm);g.bm=bm;
   const n={peer:'vend',npc:1,nm:'Mercador',w:12,x:x+Math.sin(f)*.05,z:z+Math.cos(f)*.05,y:0,f,mx:100,hp:100,alive:true,dn:0,fl:0,sk:0};n.tx=n.x;n.tz=n.z;try{n.av=mkAv('vend',{w:12,rc:0,sx:0,lk:''})}catch(er){n.av=null}VND.n=n;
   toast('🛒 O mercador chegou! Compre melhorias com seus pontos antes de entrar no portal');sfx('ach');pasBol()}
@@ -2383,7 +2383,7 @@ const SB0=[[1.68,0.33,0],[1.98,0.69,0],[2.98,0.5,0],[1.72,0.84,0.11],[2.26,0.61,
 var SB=window.ARENA_SB||SB0;
 // ajuste extra por build [dano causado, dano recebido]; recalibrado em 01/12 com os itens do mercador: bot jogando bem, com a raça que mais combina e comprando os
 // itens recomendados, vence ~60% das vezes até o fim da fase 3 (30 partidas por classe, várias rodadas); vale também no cooperativo
-const SBS0=[[0.643,2.241],[0.71,1.41],[0.579,1.728],[1.299,0.77],[0.658,1.519],[0.707,1.415],[1.072,0.933],[1.542,0.934],[0.59,1.696],[0.456,2.193],[0.613,2.348],[0.725,1.379],[0.197,2.312],[0.452,2.216]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
+const SBS0=[[0.643,2.241],[0.71,1.41],[0.597,1.676],[1.299,0.77],[0.658,1.519],[0.67,1.494],[1.028,0.973],[1.485,0.97],[0.56,1.785],[0.467,2.14],[0.604,2.381],[0.7,1.428],[0.197,2.312],[0.452,2.216]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
 // dificuldade do solo: Fácil (mais dano, menos dano recebido, sem conquistas), Normal (o balanceamento) e Difícil (prêmio ao chegar na fase 6)
 var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=[[1.35,.6],[1,1],[.85,1.35]],DIFN=['Fácil','Normal','Difícil'];
 // dificuldade em uso (no online é sempre Normal)
