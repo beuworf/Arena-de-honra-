@@ -1467,10 +1467,14 @@ function dyClear(){for(const d of DY){if(d.rig)ENP.release(d.rig);else{S.remove(
 // curva de dificuldade por fase: [vida, dano, inimigos a mais por fase]. O solo tem curva própria (calibrada no laboratório de bots);
 // o cooperativo mantém a curva original.
 const DIF_ON=[.5,.3,2],DIF_SOLO=window.ARENA_DIF||[.5,.3,2];function difK(){return NET.on?DIF_ON:DIF_SOLO}
+// curva de dificuldade por fase (além do crescimento normal): multiplica vida × dano dos inimigos (metade em cada).
+// Começo leve; da fase 5 em diante aperta. Meta no Normal: ~50% chegam à fase 6 e 10–20% à fase 9. Depois da 8: +12% por fase.
+const PHK0=[1,1,1.05,1.05,1.4,1.45,1.45,1.45],PHK=window.ARENA_PHK||PHK0;
+function phK(){const n=PHK.length,k=PHK[Math.min(LV,n)-1]*(LV>n?Math.pow(1.12,LV-n):1);return Math.sqrt(k)}
 // cria o objeto de um inimigo do tipo k na posição (sx, sz): vida, dano, velocidade, boneco
 function mkE(k,sx,sz){const K=EK[k],rig=ENP.acquire(k,sx,sz),{g,m,aL,aR,lL,lR}=rig;
-  g.position.set(sx,0,sz);g.scale.setScalar(K.sz);const dv=difK();const hp=K.hp*(1+dv[0]*(LV-1));
-  const e={g,m,k,sz:K.sz,boss:k=='B'||k=='K'||k=='Q'||k=='I'||k=='H'||k[0]=='F',rng:K.rng||0,cl:K.cl,sp:K.sp,rr:1.5*(.5+.5*K.sz),dm:K.dm*(1+dv[1]*(LV-1)),mx:hp,hp,x:sx,z:sz,kx:0,kz:0,cd:rnd(.3,1),wind:0,fl:0,ht:0,hc:0,pst:0,stun:0,brk:0,bleed:0,lf:0,y:0,axe:0,eat:8,aL,aR,lL,lR,ph:rnd(0,6.28),cht:rnd(2,5),sw:0,chw:0,ch:0,flank:(Math.random()<.5?-1:1)*rnd(.35,1),bk:0,seq:0,_rig:rig};
+  g.position.set(sx,0,sz);g.scale.setScalar(K.sz);const dv=difK(),pk=phK();const hp=K.hp*(1+dv[0]*(LV-1))*pk;
+  const e={g,m,k,sz:K.sz,boss:k=='B'||k=='K'||k=='Q'||k=='I'||k=='H'||k[0]=='F',rng:K.rng||0,cl:K.cl,sp:K.sp,rr:1.5*(.5+.5*K.sz),dm:K.dm*(1+dv[1]*(LV-1))*pk,mx:hp,hp,x:sx,z:sz,kx:0,kz:0,cd:rnd(.3,1),wind:0,fl:0,ht:0,hc:0,pst:0,stun:0,brk:0,bleed:0,lf:0,y:0,axe:0,eat:8,aL,aR,lL,lR,ph:rnd(0,6.28),cht:rnd(2,5),sw:0,chw:0,ch:0,flank:(Math.random()<.5?-1:1)*rnd(.35,1),bk:0,seq:0,_rig:rig};
   if(rig.cq)e.cq=rig.cq;if(rig.md)e.md=rig.md;if(rig.bow3)e.bow3=1;return e}
 let NID=0;
 // escolhe um jogador vivo para os inimigos nascerem perto dele
@@ -2039,8 +2043,8 @@ function vdUI(){let el=$('shp');if(!el){el=document.createElement('div');el.id='
   else{const id=VND.items[VND.sel];if(id){const it=ITM[id],own=XL.inv.map(s=>s.id);det=itIc(id,40)+'<div><b>'+it.n+'</b><small>'+Object.keys(it.s).map(k=>itTx(k,it.s[k])).join(' · ')+'</small>'+(PSV[id]?'<small class="ps">✦ '+PSV[id][0]+': '+PSV[id][1]+'</small>':'')+itXt(id)+(it.r?'<small class="rc">Receita: '+it.r.map(q=>RQ(q).map(o=>itIc(o,18)).join('/')+(RQ(q).some(o=>own.includes(o))?'✔':'')).join(' + ')+' + ⭐ '+Math.round(itP())+'</small>':'')+'<small class="rk">'+(it.r?'Posição entre os avançados da classe: ':'Posição entre os básicos da classe: ')+rk(id)+'</small></div><span class="vb fvb'+(fvs.includes(id)?' on':'')+'" data-a="f">'+(fvs.includes(id)?'★':'☆')+'</span><span class="vb'+(XL.pt>=itCost(id)?'':' no')+'" data-a="b">Comprar ⭐ '+itCost(id)+'</span>'}}
   el.innerHTML='<div class="vh"><b>🛒 Mercador</b><span>⭐ '+Math.floor(XL.pt)+'</span><small>pontos desta fase: '+Math.floor(XL.pp)+'</small><small>Nível '+XL.lv+': +'+(XL.lv-1)*3+'% dano · +'+(XL.lv-1)*4+' vida</small></div><div class="vinv">'+inv+'</div><div class="vd">'+det+'</div>'+'<div class="vf">'+VFL.map(F=>{const n=vdAll.filter(id=>vfOk(id,F[0])).length;return n?'<span class="'+(VND.flt==F[0]?'on':'')+'" data-f="'+F[0]+'" title="'+F[1]+'">'+itIc(F[2],18)+'</span>':''}).join('')+'</div>'+(VND.flt?'<small class="vt">🔎 Filtro: <b>'+VFL.find(x=>x[0]==VND.flt)[1]+'</b> · toque no ícone de novo para ver tudo</small>':'')+(recH?'<small class="vt">★ Favoritos</small><div class="vg">'+recH+'</div>':'<small class="vt">☆ Marque seus itens favoritos para achar rápido</small>')+'<small class="vt">Avançados · do mais ao menos recomendado para a sua classe (✦ recomendados)</small><div class="vg">'+adv.join('')+'</div><small class="vt">Básicos · do mais ao menos útil para a sua classe</small><div class="vg">'+bas.join('')+'</div><small>'+(pc?'Clique escolhe, clique de novo compra · clique no inventário para vender · Q: trocar · segure Q: comprar · F: favoritar':'Toque escolhe, toque de novo compra · toque no inventário para vender · ☆ favorita · L1: trocar · segure L1: comprar · controle: ←/→ navega, ↑ favorita, ↓ filtra')+'</small>';el.style.display='flex'}
 // recalcula os atributos do jogador (raça + melhorias de nível)
-// Guardião e Paladino: cada ponto de vida extra (itens) vira +0,25% de dano
-const HPD=.0025;
+// Guardião e Paladino: cada ponto de vida extra (itens) vira +0,15% de dano
+const HPD=.0015;
 function xApply(){const b={...RBASE,...RACES[race].m},lv=(XL.lv-1)*.03+(p.bfT>0?.25:0);{const au=p.auD>t?.15:0,ph=PHS[wi]==null?1:PHS[wi];RC.phy=b.phy+XL.dp+lv+au+(ph>=1?.25*XL.dq:0);RC.mag=b.mag+XL.dq+lv+au+(ph<=0?.25*XL.dp:0)}if(wi==0||wi==7){const hb=Math.max(0,XL.hp)*HPD;RC.phy+=hb;RC.mag+=hb}RC.ev=b.ev+XL.ev;RC.shot=b.shot+XL.pj;RC.heal=(race==6&&!NET.on?Math.max(b.heal,1.06):b.heal)+XL.hl;RC.ally=b.ally+XL.hl;PMX=100+XL.hp+(b.hp||0)+(XL.lv-1)*4;if(p.hp>PMX)p.hp=PMX;if(typeof an!='undefined'&&an&&wi==4){const nm=Math.round([110,70,60][an.type|0]*PMX/100);if(nm!==an.max){if(nm>an.max)an.hp+=nm-an.max;an.max=nm;an.hp=Math.min(an.hp,nm)}}}
 // zera as melhorias de nível (início da run)
 function xReset(){for(const k in PAS)delete PAS[k];Object.assign(XL,{hs:new Set(),ppA:[],inv:[],pt:0,pp:0,ct:0,cg:0,sup:0,lv:1,xp:0,dp:0,dq:0,hp:0,sp:0,cd:0,ev:0,rg:0,kh:0,pj:0,rp:0,rm:0,rc:0,lh:0,ls:0,hl:0,mn:0,pc:0,pd:0,qc:0,qd:0,cx:0,tc:0,n:{},pend:0,opts:null,sel:0,kd:0,kCre:0,kCon:0,kExe:0});for(const k of IKS)XL[k]=0;PMX=100;xUI();invHud()}
@@ -4077,7 +4081,7 @@ function wbSpawn(){const L=Object.keys(WBN).filter(k=>(k!='F1'||EMD.m.hum_f)&&(k
   const mk=kk=>wbSet(spawn(kk,1));let e;if(k=='F4'){const a=mk('F4a'),b=mk('F4b');b.x=a.x+5;b.z=a.z;bound(b);a.tw=b;b.tw=a;e=a}else e=mk(k);
   secFx({a:'zm',m:'⚠️ Chefe errante: '+WBN[k]+'!'});sfx('boss');return e}
 // ajusta vida/dano do chefe errante
-function wbSet(e){if(!e)return e;e.wb=1;const dv=difK(),q=pvDif();e.mx=Math.round(EK.b.hp*(1+dv[0]*(LV-1))*(1+.25*(nPl()-1))*q.h*1.3);e.hp=e.mx;e.bhp=e.hp;e.dm*=.6;return e}
+function wbSet(e){if(!e)return e;e.wb=1;const dv=difK(),q=pvDif();e.mx=Math.round(EK.b.hp*(1+dv[0]*(LV-1))*phK()*(1+.25*(nPl()-1))*q.h*1.3);e.hp=e.mx;e.bhp=e.hp;e.dm*=.6;return e}
 // chefe errante morreu
 function wbDie(ee){if(ee.tw&&ee.tw.hp>0&&E.includes(ee.tw)){const o=ee.tw;o.tw=null;o.rage=1;o.gb=0;o.wfl=0}
   if(ee.k=='F5')for(const o of E)if(o.k=='Ds'){o.nk=1;o.hp=0}
