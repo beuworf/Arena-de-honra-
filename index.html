@@ -6284,8 +6284,8 @@ function wolfDash(){const q=ptarget(12),a=q?aim(q):p.f;p.f=p.dir=a;p.dg=.3;p.dv=
 // ╚════════════════════════════════════════════════════════════════════════════════════════════════════
 // ======== Mestre: Maquinista (12) e Armadilheiro (13). O Xamã (11) continua igual. ========
 // ---- Maquinista: chave de fenda (○), alvo prioritário / upgrade / desmontar / reviver (△), torretas no L2 e golens no R2 (toque troca, segurado constrói), □ = comando dos golens
-const MQK=[ // [t, ícone, nome, custo, tempo de montagem, fora do catálogo]
-  ['T','🔥','Torreta lança-chamas',6,1.5],['T','🏹','Torreta de flechas',5,1.5],['T','💣','Torreta explosiva',8,1.5],['T','☠️','Torreta de veneno',6,1.5],['T','❄️','Torreta de gelo',7,1.5],['T','💚','Torreta de cura',7,1.5,1],['T','📢','Torreta de distração',5,1.5],
+const MQK=[ // [t, ícone, nome, custo, tempo de montagem, fora do catálogo] — torretas baratas: com as 12 peças iniciais dá para montar duas
+  ['T','🔥','Torreta lança-chamas',5,1.5],['T','🏹','Torreta de flechas',4,1.5],['T','💣','Torreta explosiva',6,1.5],['T','☠️','Torreta de veneno',5,1.5],['T','❄️','Torreta de gelo',6,1.5],['T','💚','Torreta de cura',7,1.5,1],['T','📢','Torreta de distração',4,1.5],
   ['G','🛡️','Golem de resistência',15,4],['G','💪','Golem de força',20,4],['G','⚡','Golem de agilidade',15,4],['G','🎯','Golem de distração',15,4],['G','🔧','Golem reparador',18,4]];
 // torretas: [alcance, recarga, vida, cor]; golens: [vida, dano, recarga, velocidade, raio de provocação, cor]
 const TRT=[[5.2,.25,34,0xff6a2a],[13.5,.6,26,0xc8a060],[10,2.3,30,0x4a4a52],[8.5,1.4,28,0x5ac83a],[10,.9,28,0x8fd3ff],[5.5,.5,30,0x66ff88],[0,1,100,0xffd34d]],
