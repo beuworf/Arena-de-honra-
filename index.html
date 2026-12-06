@@ -2503,7 +2503,8 @@ var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==
 // dificuldade em uso (no online é sempre Normal)
 function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
 // multiplicadores de balanceamento da classe atual na dificuldade atual
-function sbOf(){const b=SB[wi]||[1,1,0];const x=SBS[wi]||[1,1],q=DIFK[difS()];SBC[0]=b[0]*x[0]*q[0];SBC[1]=b[1]*x[1]*q[1];SBC[2]=b[2];return SBC}
+// x[2] (opcional) = rampa do dano recebido por fase: classes que escalam muito com itens (tanques, sustento) levam menos dano no começo e mais no fim
+function sbOf(){const b=SB[wi]||[1,1,0];const x=SBS[wi]||[1,1],q=DIFK[difS()],rp=x[2]?Math.max(.35,1+x[2]*(Math.min(LV,12)-5)):1;SBC[0]=b[0]*x[0]*q[0];SBC[1]=b[1]*x[1]*q[1]*rp;SBC[2]=b[2];return SBC}
 // por quadro: aplica o balanceamento ao dano que os inimigos levaram neste quadro
 // ===== Resistências dos inimigos: [dano físico levado, dano mágico levado, resistência a controle] (1 = normal; controle > 1 = dura menos)
 // cada classe tem uma parte física/mágica do dano (PHS); o multiplicador final mistura as duas
