@@ -1625,7 +1625,9 @@ function upd(dt){vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Ma
   if(p.bfT>0){if(!p.bfA){p.bfA=1;xApply()}p.bfT-=dt;if(p.bfT<=0){p.bfA=0;xApply()}}
   p.dcd-=dt;p.inv-=dt;p.rfw-=dt;p.rfc-=dt;p.ct-=dt;p.bl-=dt;p.bh-=dt;p.pw-=dt;p.fl-=dt;boost-=dt;p.pb-=dt;
   const wb=(wi<3||((wi==8||wi==7)&&p.y<=.2))&&!!(K.KeyL||tb||G.b);
-  if(wb&&!p.blk&&p.att<=0&&p.dg<=0){p.blk=1;p.pw=W[wi].par?.25:0}
+  // defesa cancela o fim do golpe (depois do acerto) no Guardião, Disciplinado, Paladino e Monge — finalizadores pesados não cancelam
+  if(wb&&!p.blk&&p.att>0&&p.hit&&p.dg<=0&&(wi<2||wi==7||wi==8)&&!(p.c&&(p.c.m>=2.5||p.c.k=='G'))){p.att=0;p.mhq=null;p.ga=null;p.bcT=t}
+  if(wb&&!p.blk&&p.att<=0&&p.dg<=0){p.blk=1;p.pw=W[wi].par?.25:0;if(p.ga&&(wi<2||wi==7||wi==8))p.ga=null}
   if(!wb||p.att>0||p.dg>0)p.blk=0;
   hold(dt);autoAtk();{const cSpd=cmbSpd();for(const k in CD)CD[k]-=dt*(1+XL.cd+(RC.cd||0))*cSpd}if(XL.rg&&!dead&&!NET.gh&&p.hp>0)p.hp=Math.min(PMX,p.hp+XL.rg*dt);if(RC.rg&&!dead&&!NET.gh&&p.hp>0)p.hp=Math.min(PMX,p.hp+PMX*RC.rg*dt);pst=Math.min(100,pst+(wi==10?0:14)*dt);p.bs-=dt;p.br-=dt;p.knT-=dt;if(p.reg>0){p.reg-=dt;p.hp=Math.min(PMX,p.hp+3*dt)}anUpd(dt);projUpd(dt);holyUpd(dt);palHold(dt);palUpd(dt);orbUpd(dt);p.rh-=dt;p.act-=dt;aqUpd(dt);mnUpd(dt);tmUpd(dt);nHold(dt);allyUpd(dt);epUpd(dt);drUpd(dt);fxUpd(dt);corrUpd(dt);xamUpd(dt);TWS=0;mqUpd(dt);TWS=0;trUpd(dt);pasTick(dt);auTick(dt);ccTick(dt);if(p.glide>0){p.glide-=dt;p.vy=Math.max(p.vy-2*dt,-1)}else p.vy-=26*dt;p.y+=p.vy*dt;if(p.hlv){p.x+=p.hlv.vx*dt;p.z+=p.hlv.vz*dt;bound(p)}
   if(p.y<=0){if(p.hlv){const h=p.hlv;p.hlv=null;h.cb()}if(p.vy<-5)puff(p.x,.1,p.z,9,0xcdb58a,2.6,1.6,.5,.16,.4);p.y=0;p.vy=0;p.tp=0;p.vg=0;p.mA=0;if(p.gsl){p.gsl=0;giantOn()}if(p.pl){p.pl=0;strike();hs=.08;shake=.7;if(wi==13&&p.c&&p.c.bm)trAirBoom()}}
@@ -7129,6 +7131,8 @@ function heroDrive(v,s,dt,par){const A=v.A,B=v.B,sW=(a,x)=>{if(x>.002){if(!a.isS
   const o=v.one,rec=o&&(o===A.recA||o===A.recB),ach=v.ac&&o===A[v.ac.k],fin=!o||o.paused||(o.timeScale>0&&(o.getClip().duration-o.time)/o.timeScale<=.08);
   let on=!!(o&&o.enabled&&(!fin||(ach&&(s.att>0||v.ac.k=='atkA'||v.ac.k=='atkB'))));
   if(on&&!(s.att>0)&&s.spd>1.5&&v.ok!='uKnock'&&(rec||(o!==A.hit&&o!==A.bow&&o.time>(v.ci[v.ok]||[0,.2])[1]+.2)))on=false;   // andar corta a recuperação
+  // defesa corta o fim do golpe e os gestos (Guardião, Disciplinado, Paladino, Monge)
+  if(on&&!(s.att>0)&&s.blk&&(s.w<2||s.w==7||s.w==8)&&v.ok!='uKnock'&&v.ok!='kBlock'&&!HHR.has(v.ok))on=false;
   if(!on&&o&&v.ow<.01){sW(o,0);o.stop();v.one=null;v.ac=null}
   v.ow+=((on?1:0)-v.ow)*Math.min(1,dt*(on?26:rec?7:11));const kb=Math.min(1,dt*10);
   // máscara: andando (movimento do jogador, não o avanço do próprio golpe) e com um golpe que não usa as pernas, o tronco golpeia e as pernas seguem o passo
