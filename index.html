@@ -6365,7 +6365,8 @@ function csLook(c){const g=c.g;if(g.md){g.md.br=!!c.br;return}if(g.tr&&TMOD&&g.t
 // limpa construções
 function mqClear(){MCS.forEach(c=>S.remove(c.g));MCS.length=0;MQD.forEach(d=>S.remove(d.m));MQD.length=0;MQB.forEach(b=>pmRel(b.m));MQB.length=0;MQ.prio=null;p.mqB=null;if(MQ.bg){S.remove(MQ.bg);MQ.bg=null}}
 // peças caem dos inimigos (só para o próprio Maquinista)
-function mqDrop(e){if(wi!=12||e.nk)return;const n=e.boss?12:(e.k=='b'||e.k[0]=='X'||'aeuifjwlopyzhvx'.includes(e.k))?3:Math.random()<.7?1:0;for(let i=0;i<n;i++){const m=new THREE.Mesh(GEAR,MQM.gold);m.position.set(e.x+rnd(-.8,.8),.3,e.z+rnd(-.8,.8));m.rotation.x=Math.PI/2;S.add(m);MQD.push({m,t:25})}}
+// peças caem menos a cada fase depois da 4ª (70% → 63% → 56% … até 28%; elites 3 → 2 peças da fase 6 em diante): o Maquinista começa forte e aperta no fim
+function mqDrop(e){if(wi!=12||e.nk)return;const f=LV<=4?1:Math.max(.4,1-.1*(LV-4)),n=e.boss?12:(e.k=='b'||e.k[0]=='X'||'aeuifjwlopyzhvx'.includes(e.k))?(f>.8?3:2):Math.random()<.7*f?1:0;for(let i=0;i<n;i++){const m=new THREE.Mesh(GEAR,MQM.gold);m.position.set(e.x+rnd(-.8,.8),.3,e.z+rnd(-.8,.8));m.rotation.x=Math.PI/2;S.add(m);MQD.push({m,t:25})}}
 // limites: total de torretas e de golens (4 cada + as melhorias de nível) e construções do mesmo tipo:
 // 2 no começo, 3 a partir do nível 10 e 4 a partir do nível 20 do personagem
 function mqSame(){const l=XL.lv||1;return l>=20?4:l>=10?3:2}function mqMax(t){return MQMX[t]+(t=='T'?(XL.ct||0):(XL.cg||0))}
