@@ -362,8 +362,8 @@ em **Configurações**.
   - **Item grande novo — Engrenagem Dourada** (Ponteira + Chave, grupo Invocador): passiva **Reaproveitar**, 25% de chance do upgrade de torreta sair de graça. Agora são 51 itens grandes.
   - **Começar na fase 5 (solo):** depois de chegar na fase 5 com uma classe, a tela de aparência ganha a linha **Início: Fase 1 / Fase 5**. Na fase 5 você começa com o nível e os pontos ⭐ da média das suas últimas 5 chegadas lá com essa classe (a conquista de velocidade não conta nessas runs).
   - **Aviso de dificuldade:** o cartão de cada fase mostra de 1 a 5 caveiras e quanto os inimigos ficaram mais perigosos em relação à fase anterior.
-  - **Fúria da arena (solo e anfitrião):** depois de 8 min na mesma fase a tela ganha um brilho vermelho e os inimigos causam +10% de dano a cada minuto, até o chefe cair.
-  - **Reta final:** nos 30 s antes do chefe chegar, os inimigos atacam mais rápido e cada abate dá +50% de pontos ⭐ (🏁 no topo da tela).
+  - **Fúria da arena:** depois de 8 min na mesma fase a tela ganha um brilho vermelho e os inimigos causam +10% de dano a cada minuto, até o chefe cair.
+  - **Reta final:** nos 30 s antes do chefe chegar, os inimigos atacam mais rápido e cada abate dá +50% de pontos ⭐ (🏁 no topo da tela). No online, a fúria e a reta final valem para todos os jogadores (o anfitrião avisa os convidados).
   - **Correções:** a lâmina curva do esqueleto agora tem o fio para fora e os escudos dos inimigos ficam com a frente para fora.
 - **Necromante — passiva:** a cada 10 abates, 3 zumbis próprios se levantam por 12 s e atacam os inimigos por perto.
 - **Armas sem atravessar o corpo:** fora do ataque, a arma fica numa pose de carregar presa ao corpo (lâminas, machados e martelo apontando para baixo e para fora; cajados, lança e arco em pé ao lado), calculada pela direção de cada modelo, e não acompanha o balanço do braço ao andar e correr. No ataque ela volta a seguir a mão. As flechas do Arqueiro saem do arco.
