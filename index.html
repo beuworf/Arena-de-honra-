@@ -514,7 +514,7 @@ try{const sx=(JSON.parse(localStorage.getItem('arena_set')||'{}').sx|0)?'f':'m',
 <!-- ═══ HUD DA PARTIDA: fase, contador de inimigos, barra do chefe, vida, experiência, ajuda ═══ -->
 <div id="lv" class="notr"></div><div id="ecnt" class="notr" title="Inimigos vivos"><b>👹</b><span id="ecn">0</span></div><div id="bb"><i id="bbi"></i><i id="bbp"></i></div>
 <div id="hud"><div class="bar"><i id="hp"></i><span id="hpt" class="notr"></span></div><div id="xpw"><span id="xl">Nv 1</span><div id="xb"><i id="xi"></i></div></div><div class="bar sm" id="mshb" style="display:none"><i id="msh"></i></div><div class="bar sm" id="sb"><i id="st"></i></div><div class="bar sm" id="ab"><i id="ah"></i></div><div class="bar sm" id="eb"><i id="ae"></i></div><div id="mn"></div><div id="info">Abates: <b id="k">0</b> &nbsp; <span id="fps"></span> <span id="npg" class="notr"></span> <span id="hand"></span></div><div id="cmb"><div id="cmbTop"><b id="cmbRank">-</b><div id="cmbMeta"><span id="cmbCnt">0 golpes</span><span id="cmbMul">0,70× dano</span><span id="cmbSpd">⚡ +0% vel. atq</span></div></div><div id="cmbBar"><i id="cmbFill"></i></div><div id="cmbMsg"></div></div></div>
-<div id="help">WASD mover, J golpe rápido, K golpe forte, L bloqueio, Espaço pular, Shift esquivar, 1-4 elemento do Mago, C reinicia a fase (troca classe e build), E cone do arco, Q compra no mercador (toque troca, segure compra). Mouse: botão esquerdo e direito mudam com a classe (projéteis primeiro; no corpo a corpo, o esquerdo faz o combo mais longo). Aceita controle de PlayStation. Câmera: clique na tela e mova o mouse, ou analógico direito</div>
+<div id="help">WASD mover, J golpe rápido, K golpe forte, L bloqueio, Espaço pular, Shift esquivar, 1-4 elemento do Mago, C reinicia a fase (troca classe e build), E cone do arco, Q compra no mercador (toque troca, segure compra). Mouse: botão esquerdo e direito mudam com a classe (projéteis primeiro; no corpo a corpo, o esquerdo faz o combo mais longo). Aceita controle de PlayStation, Xbox ou Switch. Câmera: clique na tela e mova o mouse, ou analógico direito</div>
 <!-- ═══ CONTROLES DE TOQUE: analógico (joy/base/knob) e botões △ ○ ✕ □ R1 L1 R2 L2 (ver §10 no script) ═══ -->
 <div id="joy"></div><div id="base"></div><div id="knob"></div>
 <button class="pb" id="bH">△</button><button class="pb" id="bL">○</button><button class="pb" id="bJ">✕</button><button class="pb" id="bB">□</button><button class="pb" id="bD">R1</button><button class="pb" id="bK">L1<small>Nível</small></button><button class="pb" id="bR">R2<small>Cone</small></button><button class="pb" id="bT2">L2<small>Torretas</small></button><button class="pb" id="bW">SELECT<small>Arma</small></button><button class="pb" id="bC">START<small>Pausa</small></button><button class="pb" id="bS">📣<small>Sinal</small></button><div id="sgw"><button data-sg="0">📍<small>Aqui!</small></button><button data-sg="1">⚠️<small>Cuidado!</small></button><button data-sg="2">💚<small>Preciso de cura!</small></button><button data-sg="3">🙌<small>Me sigam!</small></button></div><div id="sgl"></div>
@@ -2615,6 +2615,8 @@ var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
 // [dano causado +a, dano recebido ÷(1+b), e mais +c / ÷(1+d) a cada fase depois da 6ª] (calibrado no laboratório de bots)
 const DLT=window.ARENA_DLT||[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+// começo mais tranquilo: nas fases 1, 2 e 3 o herói causa +g e recebe ÷(1+g) — a folga some aos poucos e o desafio cresce de forma gradual
+const EZG=window.ARENA_EGR||[[.5,.3,.15],[.35,.2,.1],[.25,.12,.05]];
 // dificuldade em uso (no online é sempre Normal)
 function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
 // multiplicadores de balanceamento da classe atual na dificuldade atual
@@ -2622,7 +2624,7 @@ function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
 // x[3] (opcional) = rampa do dano causado: mais forte no começo, mais fraco no fim (ex.: torretas do Maquinista)
 // x[4] (opcional) = reforço do dano no fim da run: +x[4] por fase a partir da 6ª (fase 6 = +x, fase 9 = +4x; não mexe no começo)
 // x[5] (opcional) = menos dano recebido no fim da run: dano ÷ (1+x[5] por fase a partir da 6ª) (fase 9 com 0,08 = ÷1,32)
-function sbOf(){const b=SB[wi]||[1,1,0];const x=SBS[wi]||[1,1],q=DIFK[difS()],lv=Math.min(LV,12)-5,rp=x[2]?Math.max(.35,1+x[2]*lv):1,ro=x[3]?Math.max(.35,1-x[3]*lv):1,lt=x[4]?1+x[4]*Math.max(0,lv):1,lr=x[5]?1/(1+x[5]*Math.max(0,lv)):1;SBC[0]=b[0]*x[0]*q[0]*ro*lt;SBC[1]=b[1]*x[1]*q[1]*rp*lr;{const D=DLT[difS()];if(lv>0){SBC[0]*=1+D[0]+(D[2]||0)*(lv-1);SBC[1]/=1+D[1]+(D[3]||0)*(lv-1)}}SBC[2]=b[2];return SBC}
+function sbOf(){const b=SB[wi]||[1,1,0];const x=SBS[wi]||[1,1],q=DIFK[difS()],lv=Math.min(LV,12)-5,rp=x[2]?Math.max(.35,1+x[2]*lv):1,ro=x[3]?Math.max(.35,1-x[3]*lv):1,lt=x[4]?1+x[4]*Math.max(0,lv):1,lr=x[5]?1/(1+x[5]*Math.max(0,lv)):1;SBC[0]=b[0]*x[0]*q[0]*ro*lt;SBC[1]=b[1]*x[1]*q[1]*rp*lr;{const D=DLT[difS()];if(lv>0){SBC[0]*=1+D[0]+(D[2]||0)*(lv-1);SBC[1]/=1+D[1]+(D[3]||0)*(lv-1)}}{const g=(EZG[difS()]||[])[LV-1];if(g){SBC[0]*=1+g;SBC[1]/=1+g}}SBC[2]=b[2];return SBC}
 // por quadro: aplica o balanceamento ao dano que os inimigos levaram neste quadro
 // ===== Resistências dos inimigos: [dano físico levado, dano mágico levado, resistência a controle] (1 = normal; controle > 1 = dura menos)
 // cada classe tem uma parte física/mágica do dano (PHS); o multiplicador final mistura as duas
@@ -5451,7 +5453,7 @@ function recShow(){let r={};try{r=JSON.parse(localStorage.getItem('arena_rec')||
 let PAUSED=false;
 // pausa/despausa
 function setPause(v){if(NET.on&&NET.ph=='p'&&scr=='play'){onPause(v&&!NET.pm);return}if(v&&(NET.on||dead||cls<0||scr!='play'))return;
-  PAUSED=v;pauseLook(0);$('phelp').textContent=$('help').textContent;$('pause').style.display=v?'flex':'none';if(!v)last=performance.now()}
+  PAUSED=v;pauseLook(0);$('phelp').textContent=matchMedia('(pointer:coarse)').matches?tr('Analógico esquerdo: mover. Arraste o lado direito da tela (ou o analógico da câmera) para girar a câmera. ○ golpe rápido, △ golpe forte, □ defesa, ✕ pular, R1 esquivar, L1 habilidade da classe (no mercador: comprar), R2 e L2: habilidades extras de algumas classes, START pausa. Tiros: parado, miram no inimigo mais próximo; andando, saem na direção do analógico'):$('help').textContent;$('pause').style.display=v?'flex':'none';if(!v)last=performance.now()}
 // online: o jogo não para; o mesmo painel mostra o placar ao vivo de cada jogador e a opção de desistir
 function pauseLook(on){$('pause').classList.toggle('pon',!!on);$('ptl').textContent=on?'📊 Placar':'PAUSADO';$('pgo').textContent=on?'▶ Voltar ao jogo':'▶ Continuar';$('prs').style.display=on?'none':'';$('pgu').textContent=on?'🏳 Desistir (conta como morte)':'🏳 Desistir da run';$('pesc').textContent=on?'O jogo continua: no online não há pausa':'Esc ou P também continuam';$('psc').style.display=on?'block':'none';$('phelp').style.display=on?'none':''}
 // pause no online (o jogo continua)
