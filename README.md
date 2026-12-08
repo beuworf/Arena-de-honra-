@@ -359,6 +359,7 @@ em **Configurações**.
   - **Abertura mais rápida:** o menu aparece só com o essencial (página, efeitos, o herói do sexo salvo e as animações, ~8 MB em vez de ~45 MB); inimigos, o outro sexo do herói, cenário e animais carregam em segundo plano. Se você começar antes dos inimigos chegarem, aparece uma barrinha "Carregando os inimigos…". Os modelos dos inimigos também deixaram de ser baixados de novo a cada visita.
   - **Primeira partida guiada (só no solo, até completar):** uma caixa no topo ensina, em 5 passos, a andar, golpear, fazer um combo, esquivar/defender no tempo certo e comprar um item no Mercador. Dá para pular a qualquer momento e o progresso fica salvo.
   - **Celular:** os botões de toque não aparecem mais atrás dos menus; a vida mostra o número (ex.: 126 / 126); o topo da tela diz "Onda 1 · próxima em 41s" traduzido; o L1 mostra "Nível" embaixo; dicas com letra menor; as raças cabem 5 por linha no celular deitado com o aviso "role para ver mais".
+  - **Estilo dos botões (Configurações):** PlayStation (△ ○ ✕ □, L1/R1/L2/R2), Xbox (Ⓨ Ⓑ Ⓐ Ⓧ, LB/RB/LT/RT, cores do Xbox) ou Nintendo Switch (Ⓧ Ⓐ Ⓑ Ⓨ, L/R/ZL/ZR). Muda só os ícones — nas dicas, combos, tutorial, mapeamento do controle e nos botões de toque —, os comandos continuam nos mesmos lugares.
   - **Contador de FPS** agora é opcional (Configurações, escondido por padrão).
   - Sem os 109 avisos de material no console e sem a leitura lenta de pixels da GPU na abertura.
 - **Novidades de 07/12:**
