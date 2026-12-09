@@ -362,7 +362,10 @@ em **Configurações**.
   - **Toque no celular mais folgado:** a janela de bloqueio perfeito e de reflexo é 60% maior no toque, e uma esquiva que termina logo antes do golpe ainda conta como esquiva perfeita.
   - **Menos anúncios na tela:** avisos repetidos não aparecem de novo por 8 s, dicas aparecem no máximo 2 vezes no aparelho (e nunca durante o tutorial) e não cobrem avisos de perigo. As passivas por sexo continuam valendo, mas não aparecem mais na escolha.
   - **Paleta padrão da interface:** as cores quase iguais espalhadas pelo código viraram 16 cores com nome (`docs/paleta.png`): fundo, painel, texto, ouro (destaque e seleção), perigo/vermelho, alerta/laranja, verde (vida e cura), lilás (magia e raro), gelo (informação) e azul (time).
-  - **Curva de dificuldade:** em ajuste (rodadas do laboratório em andamento).
+  - **Curva de dificuldade:** o caminho até o último chefe ficou mais gradual. As fases 1 a 3 são mais leves (mais dano causado, menos dano recebido), o ajuste de cada classe entra aos poucos e só vale por completo da fase 5 em diante, e a partir da fase 6 há um alívio extra para quem chegou longe. No Difícil, um combo de chefe não tira mais do que 1/3 da vida de uma vez (antes não havia limite). Resultado no laboratório de bots, com todas as classes:
+    - Fácil: cerca de 80% chegam à fase 6 e 70% à fase 9.
+    - Normal e cooperativo: cerca de 60% chegam à fase 6 e 35–40% à fase 9.
+    - Difícil: cerca de 43% chegam à fase 6 e 36% à fase 9 (sem corações).
   - **Aparência por conquistas:** além de cores, trajes, armas e escudos, as 10 armaduras agora também são liberadas por conquistas (da Bronze I, por sobreviver 5 minutos, até a Azul real II, por chegar à fase 7). Cada cartão na tela de Conquistas mostra o que ele libera (🎁 Libera …). As conquistas continuam sem dar bônus de combate.
   - **Ajuda da pausa:** no celular mostra os botões de toque (○ △ □ ✕, R1, L1, R2/L2, START) e como mirar os tiros; no PC diz que aceita controle de PlayStation, Xbox ou Switch.
 - **Novidades de 08/12:**
