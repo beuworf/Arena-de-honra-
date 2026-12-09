@@ -1624,7 +1624,8 @@ const BCAPR=new Set([3,6,9,12,13]);
 // golpes que chegam juntos (vários acertos do mesmo ataque, área + impacto) contam como um ataque só: 0,3 s dividem o mesmo limite
 const BCW={t:-9,s:0};
 // limita o dano que um chefe tira por golpe (no Fácil/Normal)
-function bossCap(d){if(DIFS>=2||!(d>0)||!E.some(e=>e.boss&&e.hp>0))return d;const cap=PMX/(BCAPR.has(wi)?3:5);if(t-BCW.t>.3||t<BCW.t){BCW.t=t;BCW.s=0}d=Math.min(d,Math.max(0,cap-BCW.s));BCW.s+=d;return d}
+// no Difícil o limite é mais folgado (1/3 da vida, 1/2 à distância) em vez de não existir: um combo de chefe não mata de uma vez
+function bossCap(d){if(!(d>0)||!E.some(e=>e.boss&&e.hp>0))return d;const hd=difS()>=2,cap=PMX/(BCAPR.has(wi)?(hd?2:3):(hd?3:5));if(t-BCW.t>.3||t<BCW.t){BCW.t=t;BCW.s=0}d=Math.min(d,Math.max(0,cap-BCW.s));BCW.s+=d;return d}
 // o jogador perde n de vida (escudos absorvem antes; pode derrubar da montaria)
 // ---- Resumo do fim da run: quem mais te machucou, o golpe final e de onde veio o seu dano (básico, combos, habilidades, invocações).
 // DSRC = categoria forçada enquanto roda a atualização das invocações ('inv') ou de quem não é você ('x': BOTs, outros jogadores);
