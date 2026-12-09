@@ -2609,7 +2609,7 @@ const SB0=[[1.68,0.33,0],[1.98,0.69,0],[2.98,0.5,0],[1.72,0.84,0.11],[2.26,0.61,
 var SB=window.ARENA_SB||SB0;
 // ajuste extra por build [dano causado, dano recebido]; recalibrado em 01/12 com os itens do mercador: bot jogando bem, com a raça que mais combina e comprando os
 // itens recomendados, vence ~60% das vezes até o fim da fase 3 (30 partidas por classe, várias rodadas); vale também no cooperativo
-const SBS0=[[0.357,7.576,0.5],[0.671,1.454,0,0,0.26,0.05],[0.646,1.676],[1.321,0.77,0,0,0.04],[0.468,1.38,0,0,0.28,0.25],[2.09,1.494,0,0,0.28,0.08],[1.799,0.973,0,0,0.32,0.2],[0.432,3.571,0.5,0,0.25,0.07],[0.383,1.785],[0.455,1.97],[0.65,2.889,0,0,0.13,0.28],[0.545,2.333,0.12,0,0.5],[0.152,3.636,0.3,0.1],[1.148,2.216,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
+const SBS0=[[0.357,7.576,0.5],[0.671,1.454,0,0,0.26,0.05],[0.646,1.676],[1.321,0.77,0,0,0.04],[0.468,1.38,0,0,0.28,0.25],[2.09,1.494,0,0,0.28,0.08],[1.799,0.973,0,0,0.32,0.2],[0.432,3.571,0.5,0,0.25,0.07],[0.383,1.785],[0.455,1.97],[0.65,2.889,0,0,0.13,0.28],[0.545,2.333,0.12,0,0.5],[0.152,3.636,0.3,0.1,0.25],[1.148,2.216,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
 // dificuldade do solo: Fácil (mais dano, menos dano recebido, sem conquistas), Normal (o balanceamento) e Difícil (prêmio ao chegar na fase 6)
 var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.35,.6],[1,1],[.85,1.35]],DIFN=['Fácil','Normal','Difícil'];
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
