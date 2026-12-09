@@ -2618,7 +2618,7 @@ var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==
 const DLT=window.ARENA_DLT||[[.15,.15,.04,.04],[.3,.3,.1,.1],[.45,.45,.15,.15]];
 // começo mais tranquilo: nas fases 1, 2 e 3 o herói causa +g e recebe ÷(1+g) — a folga some aos poucos e o desafio cresce de forma gradual
 // ajuste fino por classe (dano causado ×m, recebido ÷m) que entra aos poucos: nada nas fases 1 e 2, completo da fase 5 em diante — o começo fica igual para todos
-const SBM=window.ARENA_SBM||[0.405,0.661,0.8,0.909,0.689,0.71,1.185,0.37,0.58,0.515,0.6,0.541,0.39,0.66];
+const SBM=window.ARENA_SBM||[0.405,0.661,0.8,0.909,0.689,0.71,1.185,0.37,0.58,0.515,0.6,0.541,0.39,0.5];
 const EZG=window.ARENA_EGR||[[.45,.25,.12],[.35,.2,.1],[.25,.12,.05]];
 // dificuldade em uso (no online é sempre Normal)
 function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
