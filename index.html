@@ -2614,10 +2614,10 @@ const SBS0=[[0.357,7.576,0.35],[0.671,1.454,0,0,0.26,0.05],[0.646,1.676],[1.321,
 var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.35,.6],[1,1],[.85,1.35]],DIFN=['Fácil','Normal','Difícil'];
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
 // [dano causado +a, dano recebido ÷(1+b), e mais +c / ÷(1+d) a cada fase depois da 6ª] (calibrado no laboratório de bots)
-const DLT=window.ARENA_DLT||[[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+const DLT=window.ARENA_DLT||[[0,0,0,0],[.25,.25,.08,.08],[0,0,0,0]];
 // começo mais tranquilo: nas fases 1, 2 e 3 o herói causa +g e recebe ÷(1+g) — a folga some aos poucos e o desafio cresce de forma gradual
 // ajuste fino por classe (dano causado ×m, recebido ÷m) que entra aos poucos: nada na fase 1, completo da fase 5 em diante — o começo fica igual para todos
-const SBM=window.ARENA_SBM||[0.486,0.756,0.829,1.003,0.78,0.732,1.168,0.564,0.71,0.658,0.69,0.538,0.454,0.801];
+const SBM=window.ARENA_SBM||[0.405,0.661,0.732,0.909,0.689,0.683,1.185,0.37,0.627,0.515,0.633,0.541,0.39,0.697];
 const EZG=window.ARENA_EGR||[[.5,.3,.15],[.35,.2,.1],[.25,.12,.05]];
 // dificuldade em uso (no online é sempre Normal)
 function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
