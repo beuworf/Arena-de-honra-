@@ -6487,9 +6487,9 @@ const MQK=[ // [t, ícone, nome, custo, tempo de montagem, fora do catálogo] �
   ['T','🔥','Torreta lança-chamas',5,1.5],['T','🏹','Torreta de flechas',4,1.5],['T','💣','Torreta explosiva',6,1.5],['T','☠️','Torreta de veneno',5,1.5],['T','❄️','Torreta de gelo',6,1.5],['T','💚','Torreta de cura',7,1.5,1],['T','📢','Torreta de distração',4,1.5],
   ['G','🛡️','Golem de resistência',22,4],['G','💪','Golem de força',30,4],['G','⚡','Golem de agilidade',22,4],['G','🎯','Golem de distração',22,4],['G','🔧','Golem reparador',26,4]];
 // torretas: [alcance, recarga, vida, cor]; golens: [vida, dano, recarga, velocidade, raio de provocação, cor]
-// 09/12: melhorias das torretas e golens ~50% mais caros; golens com +25% de vida e dano para compensar
+// 09/12: melhorias das torretas e golens ~50% mais caros; golens com +15% de vida e dano para compensar
 const TRT=[[5.2,.25,34,0xff6a2a],[13.5,.6,26,0xc8a060],[10,2.3,30,0x4a4a52],[8.5,1.4,28,0x5ac83a],[10,.9,28,0x8fd3ff],[5.5,.5,30,0x66ff88],[0,1,100,0xffd34d]],
-  GLT=[[175,1.13,1.1,4.6,5,0x3a5ad8],[81,4.25,1.7,4.2,0,0xd03a2a],[50,1.06,.32,9.5,0,0x22c8e0],[119,.75,1.2,5,9,0xffc21a],[75,.5,1.2,6,0,0x3ec85a]],MQUP=[9,18,30,45],MQMX={T:4,G:4},
+  GLT=[[161,1.04,1.1,4.6,5,0x3a5ad8],[75,3.9,1.7,4.2,0,0xd03a2a],[46,.98,.32,9.5,0,0x22c8e0],[109,.69,1.2,5,9,0xffc21a],[69,.46,1.2,6,0,0x3ec85a]],MQUP=[9,18,30,45],MQMX={T:4,G:4},
   CSAR={T6:.6,G0:.55,G3:.8};   // armadura: fração do dano que a construção recebe (distração e resistência aguentam mais)
 var MQ={pc:12,sel:0,ts:0,gs:7,cmd:1,prio:null,prT:0},MCS=[],MQD=[],MQB=[];   // peças, seleção, alvo prioritário; construções; peças no chão; bombas no ar
 const MQM={base:L(0x55565e),dark:L(0x3a3b44),gold:new THREE.MeshLambertMaterial({color:0xd8b040,emissive:0x302000}),brk:L(0x333338)};
@@ -6847,9 +6847,9 @@ function trTrig(o){const x=o.x,z=o.z,ty=o.ty,tcmv=ty==1?cmbAction('TRAP:1','S'):
     if(!dead&&!NET.gh&&!(p.inv>0)){const d0=Math.hypot(p.x-x,p.z-z);if(d0<2.5)hurt(PMX*.12,(p.x-x)/(d0||1),(p.z-z)/(d0||1))}}
   sfx('hit');shake=Math.max(shake,.15);puff(x,.5,z,8,TRPC[ty],4,3,.4,.12)}
 // botões do Armadilheiro
-// Armadilheiro, L1: salto de fuga. Pula ~7 m para longe do inimigo mais perto (ou para trás), sem levar dano no salto, e solta uma bomba de fumaça onde estava (lentidão e confusão). Recarga de 9 s.
+// Armadilheiro, L1: salto de fuga. Pula ~7 m para longe do inimigo mais perto (ou para trás), sem levar dano no salto, e solta uma bomba de fumaça onde estava (lentidão e confusão). Recarga de 12 s.
 function trEsc(){if(dead||p.stn>0||p.dg>0||p.mnt)return;if(CD.te>0)return toast('Salto de fuga em recarga: '+Math.ceil(CD.te)+' s');let q=null,bd=9;for(const e of E){if(e.hp<=0||e.dorm)continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;q=e}}
-  const a=q?Math.atan2(p.x-q.x,p.z-q.z):p.f+Math.PI;if(q)p.f=Math.atan2(q.x-p.x,q.z-p.z);trTrig({ty:2,x:p.x,z:p.z});CD.te=9;p.dg=.38;p.dv=19;p.inv=.6;p.dir=a;p.att=0;sl.material.opacity=0;sfx('dash');puff(p.x,.2,p.z,10,0xc0c0c8,3,2,.6,.2)}
+  const a=q?Math.atan2(p.x-q.x,p.z-q.z):p.f+Math.PI;if(q)p.f=Math.atan2(q.x-p.x,q.z-p.z);trTrig({ty:2,x:p.x,z:p.z});CD.te=12;p.dg=.38;p.dv=19;p.inv=.6;p.dir=a;p.att=0;sl.material.opacity=0;sfx('dash');puff(p.x,.2,p.z,10,0xc0c0c8,3,2,.6,.2)}
 function trap(){if(p.bl>0){p.bl=0;atk('L')}if(p.bh>0){p.bh=0;atk('H')}}
 // combos do Armadilheiro (guerrilheiro): laço curto, bomba grudada, rasteira, flecha explosiva e o mergulho com explosão
 function trClose(r){let q=null,bd=r;for(const e of E){if(e.hp<=0||e.dorm)continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;q=e}}return q}
