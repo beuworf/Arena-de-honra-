@@ -1380,7 +1380,7 @@ const K={},J={x:0,z:0};let tb=0,tO=0,tT=0,tL2=0,tR2=0;
 const push=(o,r)=>{for(const b of OB){const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const k=(m-Math.sqrt(d2))/Math.sqrt(d2);o.x+=dx*k;o.z+=dz*k}}};
 var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o.z*=BNDR/d}};
 let HPT0='';const hpTx=()=>{const ht=Math.max(0,Math.ceil(p.hp))+' / '+Math.round(PMX);if(HPT0!==ht){HPT0=ht;$('hpt').textContent=ht}};
-const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:'')};
+const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:wi==3?' '+ARW[arw][0]+' '+ARW[arw][1]:'')};
 
 
 // ╔════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1572,7 +1572,9 @@ function strike(){const c=p.c,fx=Math.sin(p.f),fz=Math.cos(p.f),cmMul=cmbMul();l
 // esquiva (R1/Shift); em algumas classes faz outra coisa (Guardião = investida de escudo etc.)
 function dodge(){if(p.dgr){sepMash();return}if(p.mnt){mntDash();return}if(wi==12&&p.mqB){mqCancel();}if(wi==0&&!dead&&!NET.gh&&!(p.stn>0)&&(K.KeyL||G.b||tb)){shieldBash();return}if(wi==10&&!dead&&!NET.gh&&!(p.stn>0)&&corrDash())return;if(dead||NET.gh||p.dg>0||p.dcd>0||p.stn>0)return;sfx('dash');if(TUT.on&&TUT.st==3&&E.some(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<4)&&++TUT.dg>=4)setTimeout(tutNext,400);if(wi==5){if(pst<30)return toast('Sem estamina para esquivar');pst-=30}if(wi==9&&!(CD.dog>0)&&TM.filter(m=>m.k=='d').length<NDOG)dogSummon();
   p.dg=W[wi].dg.d;p.dcd=W[wi].dg.c*(RC.dcd||1);if(hasP('san')&&t>=(PAS.san||0))pasWind();p.inv=W[wi].dg.i;p.dv=W[wi].dg.v;p.att=0;sl.material.opacity=0;if(wi==6){p.mdh=new Set();p.mdCmv=cmbAction('MDASH:'+el,'DASH')}
-  p.dir=Math.hypot(mx,mz)>.2?Math.atan2(mx,mz):p.f;p.f=p.dir;puff(p.x,.1,p.z,7,0xcdb58a,2,1.2,.45,.15,.4,-Math.sin(p.dir)*2,-Math.cos(p.dir)*2)}
+  p.dir=Math.hypot(mx,mz)>.2?Math.atan2(mx,mz):p.f;p.f=p.dir;puff(p.x,.1,p.z,7,0xcdb58a,2,1.2,.45,.15,.4,-Math.sin(p.dir)*2,-Math.cos(p.dir)*2)
+  // Arqueiro: a esquiva é o salto do caçador — parado, salta para longe do inimigo mais perto; e sempre atira uma flecha do tipo atual nele
+  if(wi==3){const q=nearest(14);if(Math.hypot(mx,mz)<=.2&&q)p.dir=Math.atan2(p.x-q.x,p.z-q.z);p.dv=Math.max(p.dv,30);p.vy=Math.max(p.vy||0,5);p.inv=Math.max(p.inv,.35);if(q){p.f=aim(q);shot(p.f,arwMod({dmg:.8,tg:q,sp:34,t:.8,cmv:cmbAction('DGSHOT','DASH')}))}}}
 // pulo (Espaço/✕); desce da montaria; Mago no ar = salto heroico
 function jump(){if(p.mnt){mntOff();return}if(NET.gh&&NET.on){ghX();return}if(dead||NET.gh||p.stn>0)return;if(wi==2&&p.y>.3&&!p.hlv){if(CD.hl>0){toast('Salto heroico em recarga: '+Math.ceil(CD.hl)+' s');return}heroLeap();return}if(wi==11){if(p.wf){wolfOff();return}if(p.y>.3){wolfOn();return}}if(wi==10&&p.y>.3&&!(p.gi>0)&&pst>=100){pst=0;p.vy=-22;p.gsl=1;p.inv=.6;return}if(wi==9&&p.y>.3&&!p.vg){p.vg=1;if(CD.vu>0){toast('Demônio voador em recarga: '+Math.ceil(CD.vu)+' s');return}vultSummon();return}
   if(wi==5&&p.y>.3&&!p.tp){const q=nearest(30),a=q?Math.atan2(p.x-q.x,p.z-q.z):p.f+Math.PI;p.x+=Math.sin(a)*9;p.z+=Math.cos(a)*9;bound(p);p.tp=1;return}
@@ -2226,6 +2228,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;
   if(PAUSED)return;
   if(e.code=='KeyC'){askRestart();return}
   if(/^Digit[5-8]$/.test(e.code)&&sgOn()){sgSend(+e.code[5]-5);return}
+  if(wi==3&&cls>=0&&scr=='play'&&/^Digit[1-5]$/.test(e.code)){arwSet(+e.code[5]-1);return}
   if(/^Digit[1-4]$/.test(e.code)){if(cls==2)setEl(+e.code[5]-1);else if(e.code!='Digit4')toast('Para trocar de build, reinicie a fase (C)');return}
 },true);
 
@@ -2646,7 +2649,7 @@ const PJM=1.25;function projUpd(dt){for(let i=PR.length-1;i>=0;i--){const a=PR[i
   if(pvProj(a,m)){prDropAt(i);continue}
   const h=a.aim?aimHitE(a,m):a.tg?(Math.hypot(a.tg.x-m.position.x,a.tg.z-m.position.z)<1.3?a.tg:null):E.find(e=>e.hp>0&&!(a.hl&&a.hl.includes(e))&&Math.hypot(e.x-m.position.x,e.z-m.position.z)<(a.hr||.9)+Math.max(0,(e.sz||1)-1)*.7+(e.boss?.5:0));
   if(h&&((h.k=='a'&&!isMag(a))||(h.k=='w'&&isMag(a)))){armDefl(h,m.position.x,m.position.z);prDropAt(i);continue}if(h)h.pjT=performance.now();
-  if(h){TWS=a.tw?1:0;if(TWS)twMark(h);const mgc=isMag(a),cm_=a.pz||a.bo?1:crit(mgc?1:0),cr=CRT.on,hb_=h.hp,cmul=(!a.pz&&a.cmv)?cmbMul():1;if(XL.ls&&!a.pz&&!a.bo&&!NET.gh&&t-(p.lsT||0)>.3){p.lsT=t;p.hp=Math.min(PMX,p.hp+XL.ls)}h.hp-=(a.aim?a._rm||1:1)*(a.bx?bxM(h):1)*cm_*a.dmg*PJM*cmul*(h.k=='j'?1.6:1)*(h.lf>0?1.5:1)*(a.bo?1:(1+RC.shot)*(1+(mgc?RC.mag:RC.phy))*(a.pz||a.tw?1:pasMul(h)))+(a.bo?0:RC.mg0*cmul);if(a.bo)botDealt(a.bo,h,hb_-h.hp,1);else if(!a.pz)achOnHit(Math.max(0,hb_-h.hp)*sbOf()[0]);if(mgc&&!a.pz&&!a.tw&&!a.bo)pasMag(h,hb_-h.hp);if(!a.pz&&a.cmv)cmbHit(a.cmv,a.scmb);if(cm_>1){CRT.on=1;dmgNum(h,hb_-h.hp,1)}if(cr){const pv=Math.hypot(a.vx,a.vz)||1;critFx(h,a.vx/pv,a.vz/pv,.32)}if(a.aim)aimFx(a,h.x,(h.y||0)+1.8*(h.sz||1)+.3,h.z,h);if(a.pz)stAdd(a.pz,h,a.dmg*PJM);eHit(h,(a.hm||a.aoe||a.dmg>=1.5)?.4:.3,.1);if(a.weak&&a.slow&&(h.slow>0||h.weak>0)&&!h.boss&&!(a.bid&&h.icb===a.bid)){h.ice=3;ring(h.x,h.z,1.5,0xbfeaff);if(a.bid&&ICR!==a.bid){ICR=a.bid;iceMana(12,1)}}if(a.bid)h.icb=a.bid;if(a.slow)h.slow=a.slow;if(a.burn)h.burn=a.burn;if(a.weak)h.weak=a.weak;if(a.kn){h.bleed=6;p.kn=h;p.knT=5}if(a.hm)holy(h.x,h.z);if(a.psn)h.psn=5;if(!a.pz&&!a.tw&&!a.bo){pasHit(h,'p');if(hasP('bom')&&(PAS.bom=(PAS.bom||0)+1)%3==0){const x=a.dmg*PJM*.5*(1+RC.shot)*(1+RC.phy);for(const o of E)if(o!==h&&o.hp>0&&Math.hypot(o.x-h.x,o.z-h.z)<2.5){o.hp-=x;dmgNum(o,x,0)}lring(h.x,h.z,2.5,0xff8a2a);puff(h.x,1,h.z,10,0xff8a2a,5,4,.4,.14)}if(hasP('arc')&&(PAS.arc=(PAS.arc||0)+1)%4==0&&h.hp>0){const x=a.dmg*PJM*.6*(1+RC.shot)*(1+RC.phy);h.hp-=x;dmgNum(h,x,1);lring(h.x,h.z,1.2,0xffd35a)}}if(a.bn)h.burn=Math.max(h.burn>0?h.burn:0,3);if(a.dk)darkBoom(h.x,h.z,h);
+  if(h){TWS=a.tw?1:0;if(TWS)twMark(h);const mgc=isMag(a),cm_=a.pz||a.bo?1:crit(mgc?1:0),cr=CRT.on,hb_=h.hp,cmul=(!a.pz&&a.cmv)?cmbMul():1;if(XL.ls&&!a.pz&&!a.bo&&!NET.gh&&t-(p.lsT||0)>.3){p.lsT=t;p.hp=Math.min(PMX,p.hp+XL.ls)}h.hp-=(a.aim?a._rm||1:1)*(a.bx?bxM(h):1)*cm_*a.dmg*PJM*cmul*(h.k=='j'?1.6:1)*(h.lf>0?1.5:1)*(a.bo?1:(1+RC.shot)*(1+(mgc?RC.mag:RC.phy))*(a.pz||a.tw?1:pasMul(h)))+(a.bo?0:RC.mg0*cmul);if(a.bo)botDealt(a.bo,h,hb_-h.hp,1);else if(!a.pz)achOnHit(Math.max(0,hb_-h.hp)*sbOf()[0]);if(mgc&&!a.pz&&!a.tw&&!a.bo)pasMag(h,hb_-h.hp);if(!a.pz&&a.cmv)cmbHit(a.cmv,a.scmb);if(cm_>1){CRT.on=1;dmgNum(h,hb_-h.hp,1)}if(cr){const pv=Math.hypot(a.vx,a.vz)||1;critFx(h,a.vx/pv,a.vz/pv,.32)}if(a.aim)aimFx(a,h.x,(h.y||0)+1.8*(h.sz||1)+.3,h.z,h);if(a.pz)stAdd(a.pz,h,a.dmg*PJM);eHit(h,(a.hm||a.aoe||a.dmg>=1.5)?.4:.3,.1);if(a.weak&&a.slow&&(h.slow>0||h.weak>0)&&!h.boss&&!(a.bid&&h.icb===a.bid)){h.ice=3;ring(h.x,h.z,1.5,0xbfeaff);if(a.bid&&ICR!==a.bid){ICR=a.bid;iceMana(12,1)}}if(a.bid)h.icb=a.bid;if(a.slow)h.slow=a.slow;if(a.burn)h.burn=a.burn;if(a.weak)h.weak=a.weak;if(a.kn){h.bleed=6;p.kn=h;p.knT=5}if(a.hm)holy(h.x,h.z);if(a.psn)h.psn=5;if(a.stn){if(h.boss)h.slow=Math.max(h.slow>0?h.slow:0,1);else h.stun=Math.max(h.stun>0?h.stun:0,a.stn)}if(!a.pz&&!a.tw&&!a.bo){pasHit(h,'p');if(hasP('bom')&&(PAS.bom=(PAS.bom||0)+1)%3==0){const x=a.dmg*PJM*.5*(1+RC.shot)*(1+RC.phy);for(const o of E)if(o!==h&&o.hp>0&&Math.hypot(o.x-h.x,o.z-h.z)<2.5){o.hp-=x;dmgNum(o,x,0)}lring(h.x,h.z,2.5,0xff8a2a);puff(h.x,1,h.z,10,0xff8a2a,5,4,.4,.14)}if(hasP('arc')&&(PAS.arc=(PAS.arc||0)+1)%4==0&&h.hp>0){const x=a.dmg*PJM*.6*(1+RC.shot)*(1+RC.phy);h.hp-=x;dmgNum(h,x,1);lring(h.x,h.z,1.2,0xffd35a)}}if(a.bn)h.burn=Math.max(h.burn>0?h.burn:0,3);if(a.dk)darkBoom(h.x,h.z,h);
     if(a.aoe){BXF=a.bx?1:0;for(const o of E)if(o!==h&&o.hp>0&&Math.hypot(o.x-h.x,o.z-h.z)<a.aoe){dmg(o,a.dmg*PJM*.5,a.cmv,a.scmb);if(a.burn)o.burn=Math.max(o.burn>0?o.burn:0,a.burn*.6)}BXF=0;ring(h.x,h.z,a.aoe,0xff6a2a);puff(h.x,1,h.z,8,0xff7a2a,5,4,.45,.15);fxBurn('fireBoom',h.x,1.1,h.z);shake=Math.max(shake,.2)}
     if(a.pc>1){a.pc--;(a.hl=a.hl||[]).push(h)}else a.pc=0;TWS=0}
   if((h&&!(a.pc>0))||a.t<=0){prDropAt(i)}}TWS=0}
@@ -2707,8 +2710,11 @@ function sbTick(){const f=sbOf()[0];for(const e of E){if(e.dlh===undefined){e.dl
   const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*(eRes(e)+eSexB(e));if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;if(e.arm>0){const L=e.dlh-e.hp;if(L>0&&e.hp>0){const r=L-elArm(e,L);e.hp+=r}}e.dlh=e.hp;e.lh=e.hp}}
 // explosão em área no ponto (x, z): dano, empurrão e efeitos
 function boom(x,z,r,m,kb,cmv,scmb){if(TWS)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)twMark(e);const bc=RC.bear&&cmv&&!scmb?crit(0):1,bcr=bc>1;let c1=null;const mul=(cmv?cmbMul():1)*bc;let any=0;sfx('boom');for(const e of E){if(e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){LHE=e;c1=c1||e;e.hp-=m*mul*(BXF?bxM(e):1);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,m>=2?.46:.36,.12);any=1}}if(any&&cmv)cmbHit(cmv,scmb);if(bcr&&c1)critFx(c1,0,0,.4);shake=Math.max(shake,.2)}
-// salto para trás com tiro (Arqueiro)
-function leap(){const q=nearest(14);p.dir=q?Math.atan2(p.x-q.x,p.z-q.z):p.f+Math.PI;if(q)p.f=aim(q);p.dg=.25;p.dv=34;p.inv=.35;p.vy=6;CD.lp=2.5;p.bh=0}
+// Arqueiro: tipos de flecha (△ ou 1–5 troca). Valem na rajada, no cone e na flecha do salto (esquiva).
+// comum +15% de dano · explosiva: área 2,4 m (chefes resistem) · atordoante: atordoa 0,55 s (chefe só fica lento) · perfurante: atravessa 2 a mais e voa mais rápido · envenenada: veneno sempre
+const ARW=[['➶','Flecha comum'],['💥','Flecha explosiva'],['💫','Flecha atordoante'],['➹','Flecha perfurante'],['☠️','Flecha envenenada']],ARWC=[0xffffff,0xff7a2a,0xffe27a,0xc8d0dc,0x5ac83a];var arw=0;
+function arwSet(n){if(n<0||n>=ARW.length)return;arw=n;toast(ARW[n][0]+' '+ARW[n][1]);hud();ring(p.x,p.z,1,ARWC[n])}
+function arwMod(o){if(wi!=3)return o;const k=arw;if(k==0)return {...o,dmg:o.dmg*1.15};if(k==1)return {...o,dmg:o.dmg*.85,aoe:2.4,bx:1,burn:o.burn||1.5};if(k==2)return {...o,dmg:o.dmg*.85,stn:.55};if(k==3)return {...o,pc:(o.pc||1)+2,sp:(o.sp||30)*1.25,dmg:o.dmg*1.05};return {...o,dmg:o.dmg*.8,psn:1}}
 // estocada em avanço até o alvo
 function stab(){const q=nearest(14),a=aim(q),D=q?Math.min(Math.hypot(q.x-p.x,q.z-p.z),9):6,sx=Math.sin(a),cz=Math.cos(a),cmv=cmbAction('STAB','S'),mul=cmbMul();let any=0;
   for(const e of E){if(e.hp<=0)continue;const rx=e.x-p.x,rz=e.z-p.z,pr=rx*sx+rz*cz;if(pr>-1&&pr<D+1&&Math.abs(rx*cz-rz*sx)<2){e.bleed=6;e.hp-=.8*mul;eHit(e,.34,.1);any=1}}
@@ -2722,8 +2728,8 @@ function command(){if(an.en<30)return toast('Animal sem energia');const q=neares
 function arch(){
   if(wi==3){
     if(p.bs>0)atk('L','S');
-    else if(p.bh>0&&CD.lp<=0)leap();
-    else if(p.br>0&&CD.cone<=0){const a=aim(ptarget(14)),cmv=cmbAction('CONE','E');p.f=a;for(let i=-2;i<=2;i++)shot(a+i*.22,{dmg:.6,slow:3,cmv});CD.cone=3.5;p.br=0;shake=.2}
+    else if(p.bh>0){p.bh=0;if(!(CD.aw>0)){CD.aw=.25;arwSet((arw+1)%ARW.length)}}
+    else if(p.br>0&&CD.cone<=0){const a=aim(ptarget(14)),cmv=cmbAction('CONE','E');p.f=a;for(let i=-2;i<=2;i++)shot(a+i*.22,arwMod({dmg:.6,slow:3,cmv}));CD.cone=3.5;p.br=0;shake=.2}
     else if(p.bl>0&&CD.sh<=0)volley()
   }else if(wi==4){
     if(p.bs>0)atk('L','S');else if(p.bh>0)atk('H');
@@ -2878,7 +2884,7 @@ $('els').addEventListener('pointerdown',e=>{const k=e.target.dataset.e;if(k!=nul
 // ╚════════════════════════════════════════════════════════════════════════════════════════════════════
 let cls=-1,csel=0,stg=0,selC=0,rq=-9999;const clsOf=w=>w>=11?7:w>=6?w-4:Math.floor(w/3);
 const CLS=[['⚔️','Guerreiro','Guardião, Disciplinado, Berserk'],['🏹','Caçador','Arqueiro, Selvagem, Assassino'],['🔮','Mago','Fogo, Gelo, Sombra e Ilusão'],['🔨','Paladino','Martelo sagrado, cura, controle de horda e vida extra vira dano'],['🧘','Monge','Artes marciais: golpes rápidos, chutes, cura e apoio'],['💀','Necromante','Invoca zumbi, esqueleto, escudeiro, cão e demônio voador'],['😈','Corrompido','Lâminas em círculo, salto explosivo, raio dos olhos e forma gigante'],['🛠️','Mestre','Xamã, Maquinista, Armadilheiro']];
-const BLD=[[['🛡️','Guardião','Espada e escudo: defesa alta, parry e vida extra vira dano'],['🗡️','Disciplinado','Espada longa: rápido, dano em alvo único, investida de longe'],['🪓','Berserk','Dois machados: dano em área e sangramento']],[['🏹','Arqueiro','Arco: tiros, cone lento e salto'],['🔱','Selvagem','Lança e animal companheiro'],['🗡️','Assassino','Adagas: rápido e frágil']]];
+const BLD=[[['🛡️','Guardião','Espada e escudo: defesa alta, parry e vida extra vira dano'],['🗡️','Disciplinado','Espada longa: rápido, dano em alvo único, investida de longe'],['🪓','Berserk','Dois machados: dano em área e sangramento']],[['🏹','Arqueiro','Arco: rajada, cone lento, salto com tiro e 5 tipos de flecha'],['🔱','Selvagem','Lança e animal companheiro'],['🗡️','Assassino','Adagas: rápido e frágil']]];
 BLD[7]=[['🪶','Xamã','Totens, raio em cadeia, cura das águas e lobo espiritual'],['⚙️','Maquinista','Torretas e golens feitos com peças dos inimigos'],['🪤','Armadilheiro','Guerrilheiro: faca envenenada, bombas, estacas, armadilha de urso, tora e barril de pólvora']];
 const ANL=[['🐂','Boi','Mais vida e deixa inimigos incapacitados por mais tempo'],['🫏','Burro','O combo (coices) causa sangramento'],['🐺','Lobo','Regenera ao usar a mordida']];
 const RLOCK=['🔒','Raça secreta','Chegue à fase 6 no Difícil (solo) para liberar'];
@@ -3044,7 +3050,7 @@ const AQ=[];let ob=0,orbT=0;
 // Arqueiro: rajada de flechas em sequência (3+3+3)
 function volley(){const q=ptg(22);if(!q)return toast('Sem alvo');p.bl=0;const n=p.act>0?(p.ac%3)+1:1,cmv=cmbAction('VOLLEY#'+n,'L'),sp=cmbSpd();p.ac=n;p.act=1.1;p.f=aim(q);CD.sh=.34;for(let i=0;i<3;i++)AQ.push({t:i*.07/sp,q,last:n==3&&i==2,cmv})}
 // por quadro: dispara as flechas agendadas da rajada
-function aqUpd(dt){for(let i=AQ.length-1;i>=0;i--){const a=AQ[i];a.t-=dt;if(a.t<=0){AQ.splice(i,1);if(a.o){if(!dead&&!NET.gh)shot(a.an,{...a.o});continue}if(a.q.hp>0)shot(aim(a.q),{dmg:a.last?.9:.55,tg:a.q,sp:34,t:.8,psn:a.last&&Math.random()<.4?1:0,cmv:a.cmv,scmb:a.scmb})}}}
+function aqUpd(dt){for(let i=AQ.length-1;i>=0;i--){const a=AQ[i];a.t-=dt;if(a.t<=0){AQ.splice(i,1);if(a.o){if(!dead&&!NET.gh)shot(a.an,{...a.o});continue}if(a.q.hp>0)shot(aim(a.q),arwMod({dmg:a.last?.9:.55,tg:a.q,sp:34,t:.8,psn:a.last&&Math.random()<.4?1:0,cmv:a.cmv,scmb:a.scmb}))}}}
 const glv=[faL,faR].map(f=>add(new THREE.SphereGeometry(.13,6,5),L(0xc03030),0,-.4,0,f)),band=add(new THREE.TorusGeometry(.22,.03,4,8),L(0xc03030),0,.1,0,hd);band.rotation.x=Math.PI/2;
 // Monge: faixas de pano nos antebraços, colar de contas, faixa na cintura com pontas e ombro descoberto
 const MK=[];{const cl=L(0xcdbb94),sa=L(0x8a2a1a),bd=L(0x5a3418);glv.forEach(m=>{m.geometry=new THREE.CylinderGeometry(.066,.058,.15,10);m.material=cl;m.position.y=-.25});
