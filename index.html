@@ -8390,10 +8390,9 @@ function posAI(e,dt){const peer=e.pss,me=peer===NET.mid,r=me?null:NET.rp.find(q=
 // no formato de equip.json, nas unidades do KayKit com a origem no osso (cabeça ou peito). Cada classe tem [peça, osso, tinta] (CACC);
 // 'q' é a aljava e 'b' a bomba de fumaça do equip.json (osso 'h' cabeça, 'c' peito, 'q' quadril). Elmo/chapéu escondem o cabelo (menos a barba) e somem com armadura (que tem capacete).
 var XAG={ok:0,g:{},q:new Set(),m:{}};
-const CACC={0:[['aKnightHelm','h',0xffffff],['aKnightCape','c',0x3a5ad8]],1:[['aKnightCape','c',0x8a9ab8]],2:[['aBarbHat','h',0xffffff],['aBarbCape','c',0x9a6a40]],
-  3:[['aRogueCape','c',0x4a9a3a],['q','c',0xffffff]],4:[['aBarbCape','c',0x8a8a4a]],5:[['aRogueCape','c',0x3a3a48]],6:[['aMageHat','h',0xffffff],['aMageCape','c',0x7a4ad8]],
-  7:[['aKnightHelm','h',0xffe7a0],['aKnightCape','c',0xfff0c8]],9:[['aMageHat','h',0x6a5a7a],['aMageCape','c',0x3e3050]],10:[['aBarbHat','h',0xc890ff],['aRogueCape','c',0x8a2ad0]],
-  11:[['aBarbCape','c',0x2ab0a0]],12:[['aKnightHelm','h',0xd08850],['aKnightCape','c',0xc06a30]],13:[['aKnightCape','c',0x6a3020],['b','q',0xffffff]]};
+const CACC={0:[['aKnightHelm','h',0xffffff],['aKnightCape','c',0x3a5ad8]],2:[['aBarbHat','h',0xffffff]],3:[['q','c',0xffffff]],5:[['aRogueCape','c',0x3a3a48]],
+  6:[['aMageHat','h',0xffffff],['aMageCape','c',0x7a4ad8]],7:[['aKnightHelm','h',0xffe7a0],['aKnightCape','c',0xfff0c8]],9:[['aMageHat','h',0x6a5a7a],['aMageCape','c',0x3e3050]],
+  10:[['aBarbHat','h',0xc890ff]],12:[['aKnightHelm','h',0xd08850]],13:[['b','q',0xffffff]]}; // capa só em quem combina (Guardião, Assassino, Mago, Paladino, Necromante)
 function acMat(c){return XAG.m[c]||(XAG.m[c]=new THREE.MeshLambertMaterial({color:c,vertexColors:true,side:THREE.DoubleSide}))}
 (async()=>{try{await window.__late;const r=await fetch('modelos/acessorios.json');if(!r.ok)return;const J=await r.json(),d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
   for(const k in J.m){const [p,n,c,x]=J.m[k],P=new Int16Array(d(p)),N=new Int8Array(d(n)),C=new Uint8Array(d(c)),pf=new Float32Array(P.length),nf=new Float32Array(N.length),cf=new Float32Array(C.length);
