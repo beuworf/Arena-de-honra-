@@ -4322,7 +4322,7 @@ function bkDel(o,fx){const i=BKT.indexOf(o);if(i>=0)BKT.splice(i,1);if(o.g){if(f
 function bkClear(b){for(const o of BKT.slice())if(!b||o.b===b)bkDel(o);for(const q of BKB)pmRel(q.m);BKB.length=0}
 // cria a invocação/construção k do BOT b em x,z
 function bkAdd(b,k,x,z){let o;
-  if(k.length==1){const M=BKMN[k],mh=Math.round(b.mx*M[0]);o={b,k,x,z,f:b.f,hp:mh,mx:mh,cd:1,hits:0,mn:1,fl:0,g:mkMin(k),ar:k=='s'?.7:1,tz:k=='s'?.5:1};necFx(x,z,o.g)}
+  if(k.length==1&&BKMN[k]){const M=BKMN[k],mh=Math.round(b.mx*M[0]);o={b,k,x,z,f:b.f,hp:mh,mx:mh,cd:1,hits:0,mn:1,fl:0,g:mkMin(k),ar:k=='s'?.7:1,tz:k=='s'?.5:1};necFx(x,z,o.g)}
   else if(k=='an'){const ty=b.anT||0,mh=Math.round(b.mx*(ty==0?1.3:1));o={b,k,ty,x,z,f:b.f,hp:mh,mx:mh,cd:1,mn:1,fl:0,ar:ty==0?.7:1,tz:ty==0?.6:1,g:bkAnG(ty)};o.g.position.set(x,0,z)}
   else if(k=='t'){o={b,k,x,z,f:0,hp:1e9,mx:1e9,nt:1,cd:.6,life:16,g:mkTot()};o.g.position.set(x,0,z);S.add(o.g);ring(x,z,2,0x7fe8ff);sfx('zap')}
   else if(k[0]=='A'){const ty=+k[1];o={b,k,ty,x,z,f:0,hp:1e9,mx:1e9,nt:1,cd:.4,life:30,g:mkCons(k)};o.g.position.set(x,0,z);S.add(o.g);puff(x,.3,z,6,0xd8c8a0,2,2,.4,.12)}
@@ -6947,14 +6947,14 @@ function mqTri(){if(p.mqB)return;if(NET.on&&NET.ph=='p'){const r=NET.rp.find(r=>
     if(c.t=='T'){csUpTry(c,1);return}}
   const q=ptarget(18);if(!q)return toast('Sem alvo');MQ.prio=q;MQ.prT=8;ring(q.x,q.z,1.6,0xff4040);toast('🎯 Alvo prioritário marcado');sfx('pick')}
 // melhora uma construção: near = de perto com △ (o Maquinista fica montando); senão é pelo menu (R): a construção se melhora sozinha
-function csUpTry(c,near){if(c.br)return toast('Conserte antes de melhorar');if((c.lv||1)>=csMax(c))return toast((c.t=='T'?'Torreta':'Golem')+' no nível máximo');if(c.upT>0)return toast('Já está melhorando');
+function csUpTry(c,near){if(c.br)return toast('Conserte antes de melhorar');if((c.lv||1)>=csMax(c))return toast((c.t=='T'?'Torreta':'Golem')+' no nível máximo');if(c.upT>0||(p.mqB&&p.mqB.up===c))return toast('Já está melhorando');
   const cost=csUpC(c);if(MQ.pc<cost)return toast('Melhoria custa '+cost+' peças ('+MQ.pc+')');const fr=hasP('rea')&&Math.random()<.25;if(fr){toast('⚙️ Reaproveitar: upgrade sem gastar peças!');puff(c.x,1,c.z,10,0xffd34d,3,3,.4,.12)}else MQ.pc-=cost;
   const T=(.8+.3*(c.lv||1))*(c.t=='G'?1.6:1)*mqBT();if(near)p.mqB={up:c,t:0,T,x:c.x,z:c.z,cost:fr?0:cost};else{c.upT=c.upT0=T;c.upC=fr?0:cost;toast('⚙️ '+csNm(c)[2]+': melhorando para o nível '+((c.lv||1)+1))}sfx('pick');mqmUI();return 1}
 // melhoria pronta
 function csUpDone(c,cost){c.lv=(c.lv||1)+1;c.sp+=cost||0;c.mx*=c.t=='T'&&c.lv<=3?1.5:1.3;c.hp=c.mx;csLook(c);ring(c.x,c.z,1.6,0xffd34d);puff(c.x,1.2,c.z,18,0xffd34d,5,4,.6,.14);mqFx(c.x,1.1*(c.t=='G'?glSz(c):1),c.z,1);
   const mx=csMax(c);if(c.lv>=mx){ring(c.x,c.z,2.6,c.t=='T'?TRT[c.ty][3]:GLT[c.ty][5]);shake=Math.max(shake,.2)}toast(c.t=='T'?(c.lv>=mx?'⭐ Torreta nível máximo!':'Torreta nível '+c.lv+'!'):(c.lv>=mx?'⭐ Golem nível máximo: tamanho de Minotauro!':'Golem nível '+c.lv+'!'));mqmUI()}
 // destrói uma construção pelo menu (devolve metade das peças gastas nela)
-function csKill(c){const i=MCS.indexOf(c);if(i<0)return;const v=c.free?0:Math.floor(((c.sp||0)+(c.upT>0?c.upC||0:0))/2);MQ.pc+=v;mqFx(c.x,.8,c.z,2);puff(c.x,.8,c.z,16,0x888888,4,4,.6,.16);sfx('boom');S.remove(c.g);MCS.splice(i,1);toast('💥 '+csNm(c)[2]+' destruído'+(v?': +'+v+' peças':''));if(MQMN.sel>=MCS.length)MQMN.sel=Math.max(0,MCS.length-1);mqmUI()}
+function csKill(c){const i=MCS.indexOf(c);if(i<0)return;const nb=p.mqB&&p.mqB.up===c?p.mqB.cost||0:0;if(nb||(p.mqB&&p.mqB.up===c)){p.mqB=null;if(MQ.bg)MQ.bg.visible=false}const v=nb+(c.free?0:Math.floor(((c.sp||0)+(c.upT>0?c.upC||0:0))/2));MQ.pc+=v;mqFx(c.x,.8,c.z,2);puff(c.x,.8,c.z,16,0x888888,4,4,.6,.16);sfx('boom');S.remove(c.g);MCS.splice(i,1);toast('💥 '+csNm(c)[2]+' destruído'+(v?': +'+v+' peças':''));if(MQMN.sel>=MCS.length)MQMN.sel=Math.max(0,MCS.length-1);mqmUI()}
 // ---- Menu das máquinas (tecla F, SELECT no controle, botão Máquinas no toque): todas as torretas e golens, com melhorar e destruir à distância.
 // O jogo não pausa. Mouse/toque clicam; no controle ↑↓ escolhe, △ melhora, □ destrói, ○ fecha.
 var MQMN={open:0,sel:0,t:0};
@@ -6963,8 +6963,8 @@ function mqmUI(){let el=$('mqm');if(!el){el=document.createElement('div');el.id=
       if(t.dataset.mx!=null)return mqMenu(0);const i=+(t.dataset.mu??t.dataset.md??t.dataset.mi),c=MCS[i];if(!c)return;MQMN.sel=i;if(t.dataset.mu!=null)csUpTry(c,0);else if(t.dataset.md!=null)csKill(c);else mqmUI()})}
   if(!MQMN.open||wi!=12||scr!='play'){el.style.display='none';return}
   let h='<div class="mqh">⚙️ Máquinas <small>⚙️ '+MQ.pc+' peças</small><i data-mx>✕</i></div>';if(!MCS.length)h+='<div class="mqe">Nenhuma construção ainda</div>';
-  MCS.forEach((c,i)=>{const q=csNm(c),mx=csMax(c),lv=c.lv||1,d=Math.round(Math.hypot(c.x-p.x,c.z-p.z)),up=lv<mx&&!c.br&&!(c.upT>0),cost=lv<mx?csUpC(c):0,ok=up&&MQ.pc>=cost,ref=c.free?0:Math.floor((c.sp||0)/2);
-    h+='<div class="mqr'+(i==MQMN.sel?' on':'')+(c.br?' br':'')+'" data-mi="'+i+'"><b>'+q[1]+'</b><span>'+q[2]+'<small>Nv '+lv+'/'+mx+' · '+(c.br?'quebrado':Math.round(100*c.hp/c.mx)+'%')+(c.upT>0?' · melhorando '+Math.round(100*(1-c.upT/c.upT0))+'%':'')+' · '+d+' m</small></span>'+
+  MCS.forEach((c,i)=>{const q=csNm(c),mx=csMax(c),lv=c.lv||1,d=Math.round(Math.hypot(c.x-p.x,c.z-p.z)),nu=p.mqB&&p.mqB.up===c,up=lv<mx&&!c.br&&!(c.upT>0)&&!nu,cost=lv<mx?csUpC(c):0,ok=up&&MQ.pc>=cost,ref=(nu?p.mqB.cost||0:0)+(c.free?0:Math.floor(((c.sp||0)+(c.upT>0?c.upC||0:0))/2));
+    h+='<div class="mqr'+(i==MQMN.sel?' on':'')+(c.br?' br':'')+'" data-mi="'+i+'"><b>'+q[1]+'</b><span>'+q[2]+'<small>Nv '+lv+'/'+mx+' · '+(c.br?'quebrado':Math.round(100*c.hp/c.mx)+'%')+(c.upT>0?' · melhorando '+Math.round(100*(1-c.upT/c.upT0))+'%':nu?' · melhorando '+Math.round(100*p.mqB.t/p.mqB.T)+'%':'')+' · '+d+' m</small></span>'+
       '<i data-mu="'+i+'" class="'+(ok?'':'no')+'">⬆ '+(lv<mx?cost:'máx')+'</i><i data-md="'+i+'">💥 +'+ref+'</i></div>'});
   el.innerHTML=h;el.style.display='block';const r=el.querySelector('.mqr.on');if(r&&r.scrollIntoView)r.scrollIntoView({block:'nearest'})}
 // conserta construção
@@ -6995,7 +6995,7 @@ function mqUpd(dt){if(wi!=12){if(MCS.length||MQD.length)mqClear();return}
   if(hG){p.mqHG=(p.mqHG||0)+dt;if(p.mqHG>=.35&&!p.mqHGb){p.mqHGb=1;MQ.sel=MQ.gs;mqBuild()}}else{if(p.mqHG>0&&p.mqHG<.35&&!p.mqHGb)mqSelG(1);p.mqHG=0;p.mqHGb=0}
   if(p.bs>0&&mok)mqCmd();p.bs=0;
   if(p.mqB){const b=p.mqB;b.t+=dt;if(MQ.bg){MQ.bg.scale.setScalar(.4+1.2*b.t/b.T);MQ.bg.rotation.z+=dt*4}if(Math.random()<dt*12)puff(b.x,.5,b.z,1,0xffd34d,2,2,.3,.08);
-    if(b.t>=b.T){p.mqB=null;p.ga=b.up?'uInteract':'uReload';if(MQ.bg)MQ.bg.visible=false;if(b.rv){nemit('ev',{t:'mqrv',to:b.rv});ring(b.x,b.z,2,0x66ff88);toast('Aliado reconstruído!')}else if(b.up){if(MCS.includes(b.up))csUpDone(b.up,b.cost)}else mqPlace(b.k,b.x,b.z)}}
+    if(b.t>=b.T){p.mqB=null;p.ga=b.up?'uInteract':'uReload';if(MQ.bg)MQ.bg.visible=false;if(b.rv){nemit('ev',{t:'mqrv',to:b.rv});ring(b.x,b.z,2,0x66ff88);toast('Aliado reconstruído!')}else if(b.up){if(MCS.includes(b.up)&&!b.up.br)csUpDone(b.up,b.cost);else{MQ.pc+=b.cost||0;toast('Melhoria cancelada: a máquina quebrou ou sumiu (peças devolvidas)')}}else mqPlace(b.k,b.x,b.z)}}
   if(MQ.prT>0){MQ.prT-=dt;if(MQ.prT<=0||!MQ.prio||MQ.prio.hp<=0)MQ.prio=null}
   // peças no chão: imã perto do jogador
   for(let i=MQD.length-1;i>=0;i--){const d=MQD[i],m=d.m;d.t-=dt;m.rotation.z+=dt*3;const dx=p.x-m.position.x,dz=p.z-m.position.z,dd=Math.hypot(dx,dz);if(dd<2.6&&!NET.gh){m.position.x+=dx/dd*12*dt;m.position.z+=dz/dd*12*dt}
