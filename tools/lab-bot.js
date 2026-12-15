@@ -92,7 +92,7 @@ function begin(w,dif,mode){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.ph=[];ST.hits=[]
 // roda n quadros de 50 ms; devolve o estado (e registra cada troca de fase)
 // o que tirou vida neste quadro (para saber do que o robô morre)
 function hitCtx(dm){const ne=E.filter(e=>e.hp>0&&!e.dorm).map(e=>[e,d2(e.x,e.z,p.x,p.z)]).sort((a,b)=>a[1]-b[1])[0];const zs=BX.filter(f=>!f.go&&botInZone(f,p.x,p.z)).map(f=>f.k).join('');
-  const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[0][1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0}}
+  const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0}}
 function run(n){for(let i=0;i<n;i++){if(i%3==0)think();const h0=p.hp;try{loopBody(last+50)}catch(err){errLog(err)}ST.T+=.05;if(h0-p.hp>PMX*.08){ST.hits.push(hitCtx(h0-p.hp));if(ST.hits.length>8)ST.hits.shift()}
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
