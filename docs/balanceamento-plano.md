@@ -174,3 +174,15 @@ pronto (decisão do dono).
   focada na diversão, desafio só para não entediar (Difícil para quem quer desafio; com BOTs vira
   meio-termo). A régua virou termômetro (seção 1). Nível de chegada das fases altas estimado pela
   média das anteriores. Etapa 1 começada.
+- **15/12** — Dono reforçou: **classes de estratégia continuam medidas separado das diretas**
+  (robô estratégico para Assassino, Mago, Necromante, Xamã, Maquinista e Armadilheiro; as diretas
+  com o robô bom). Também pediu um resumo curto a cada 1 hora enquanto o balanceamento roda
+  (tarefa agendada de hora em hora nesta sessão).
+- **15/12** — Laboratório escrito: `tools/lab-fases.js` (abre o jogo direto da pasta, sem servidor,
+  acelera o laço e não desenha a tela) + `tools/lab-bot.js` (o robô, avaliado dentro do jogo; só
+  mexe nas mesmas entradas do jogador). Perfis `bom`, `estrategico` e `descuidado`. O robô faz a
+  missão da fase, abre o baú, pega poção com pouca vida, foge das áreas marcadas, esquiva de golpe
+  carregado e de projétil, foca o chefe, compra na loja pelo plano da classe (`IREC` +
+  `botWant` + `vdBuy`) e entra no portal. Uma run de 3 fases leva ~30 s reais. `FASEK`/`LVK` ainda
+  não existem no jogo: por enquanto o lab mexe só no que já lê de fora (`LAB_SBS`, `LAB_DIFK`,
+  `LAB_DLT`); as tabelas novas entram na etapa 3, quando forem usadas.
