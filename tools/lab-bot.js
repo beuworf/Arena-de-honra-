@@ -18,11 +18,11 @@ function mv(dx,dz){const l=Math.hypot(dx,dz)||1;J.x=dx/l;J.z=dz/l}
 // inimigo mais perto (sem os dormindo); f = filtro extra
 function near(r,f){let q=null,bd=r||1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.pss)continue;if(e.k=='fz'&&!(f&&f(e)))continue;if(f&&!f(e))continue;const d=d2(e.x,e.z,p.x,p.z);if(d<bd){bd=d;q=e}}return q}
 // perigo imediato: golpe carregado perto ou projétil chegando
-function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.rng)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z]}
+function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.wind>.35||e.rng)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z]}
   for(const a of EP){if(a.vis||!a.m||(a.tg&&a.tg!==p))continue;const x=a.m.position.x,z=a.m.position.z,d=d2(x,z,p.x,p.z);if(d>4)continue;const v=Math.hypot(a.vx,a.vz)||1;if(((p.x-x)*a.vx+(p.z-z)*a.vz)/v/d>.7)return [-a.vz,a.vx]}return null}
 // área marcada no chão que ainda vai explodir: direção para sair (igual ao BOT aliado)
 function zoneEsc(){for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||!botInZone(f,p.x,p.z))continue;let ax=p.x-f.x,az=p.z-f.z;if(f.k=='zu'){ax=f.x-p.x;az=f.z-p.z}if(Math.hypot(ax,az)<.25){ax=1;az=.3}
-    if(f.k=='zl'){let mx_=Math.cos(f.f),mz_=-Math.sin(f.f);if((p.x-f.x)*mx_+(p.z-f.z)*mz_<0){mx_=-mx_;mz_=-mz_}return[mx_,mz_]}return[ax,az]}return null}
+    const left=f.warn-f.t;if(f.k=='zl'){let mx_=Math.cos(f.f),mz_=-Math.sin(f.f);if((p.x-f.x)*mx_+(p.z-f.z)*mz_<0){mx_=-mx_;mz_=-mz_}return[mx_,mz_,left]}return[ax,az,left]}return null}
 function zoneAhead(dx,dz){const l=Math.hypot(dx,dz)||1;for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||f.k=='zu')continue;if(botInZone(f,p.x+dx/l*1.2,p.z+dz/l*1.2))return 1}return 0}
 // loja: mesma lógica de compra dos BOTs (plano IREC da classe), comprando de verdade pelo vdBuy
 function shop(){const b={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};let n=0;
@@ -54,7 +54,8 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);
   if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
-  if(Math.random()<pf.zona){const z=zoneEsc();if(z){mv(z[0],z[1]);if(p.dcd<=0&&Math.random()<.35)dodge();return}}
+  // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
+  if(Math.random()<pf.zona){const z=zoneEsc();if(z){mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3)dodge();return}}
   if(pf.esq&&p.dcd<=0&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
