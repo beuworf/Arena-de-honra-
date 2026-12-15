@@ -19,6 +19,8 @@ function mv(dx,dz){const l=Math.hypot(dx,dz)||1;J.x=dx/l;J.z=dz/l}
 function near(r,f){let q=null,bd=r||1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.pss)continue;if(e.k=='fz'&&!(f&&f(e)))continue;if(f&&!f(e))continue;const d=d2(e.x,e.z,p.x,p.z);if(d<bd){bd=d;q=e}}return q}
 // perigo imediato: golpe carregado perto ou projétil chegando
 function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.wind>.35||e.rng)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z]}
+  // bolas de fogo e projéteis de chefe (área que anda: k 'zp')
+  for(const f of BX){if(f.k!='zp'||f.go||!f.vx&&!f.vz)continue;const d=d2(f.x,f.z,p.x,p.z);if(d>4.5)continue;const v=Math.hypot(f.vx,f.vz)||1;if(((p.x-f.x)*f.vx+(p.z-f.z)*f.vz)/v/d>.8)return [-f.vz,f.vx]}
   for(const a of EP){if(a.vis||!a.m||(a.tg&&a.tg!==p))continue;const x=a.m.position.x,z=a.m.position.z,d=d2(x,z,p.x,p.z);if(d>4)continue;const v=Math.hypot(a.vx,a.vz)||1;if(((p.x-x)*a.vx+(p.z-z)*a.vz)/v/d>.7)return [-a.vz,a.vx]}return null}
 // área marcada no chão que ainda vai explodir: direção para sair (igual ao BOT aliado)
 function zoneEsc(){for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||!botInZone(f,p.x,p.z))continue;let ax=p.x-f.x,az=p.z-f.z;if(f.k=='zu'){ax=f.x-p.x;az=f.z-p.z}if(Math.hypot(ax,az)<.25){ax=1;az=.3}
@@ -60,6 +62,10 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
   if(pf.mix&&q&&d>2){let bq=null,bs=1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.k=='fz')continue;const k=e.boss?.5:(e.k=='pb'||e.k=='h'||e.k=='v')?.6:1;if(k==1)continue;const dd=d2(e.x,e.z,p.x,p.z)*k;if(dd<bs){bs=dd;bq=e}}if(bq&&bs<d){q=bq;d=d2(q.x,q.z,p.x,p.z)}}
+  // Faraó (fase 3): enquanto ele flutua e conjura, fica na sombra de um obelisco (o mesmo lugar que o jogo marca no chão); no chão, bate
+  if(pf.mix){const B=E.find(o=>o.k=='F3'&&o.hp>0),ra=BX.find(f=>f.k=='ra'&&!f.go);if((ra||(B&&B.phf!==0))&&PHO.ob.length){const sx=ra?ra.x:B.x,sz=ra?ra.z:B.z;let best=null,bd=1e9;
+    for(const o of PHO.ob){const dx=o[0]-sx,dz=o[1]-sz,d=Math.hypot(dx,dz);if(d<2.2)continue;const ux=dx/d,uz=dz/d,off=o[2]+.3+2.2,tx=o[0]+ux*(off-.66),tz=o[1]+uz*(off-.66),pd=d2(tx,tz,p.x,p.z);if(pd<bd){bd=pd;best=[tx,tz]}}
+    if(best){if(bd>.5&&!(phCover(sx,sz,p.x,p.z)&&!ra&&bd<2))mv(best[0]-p.x,best[1]-p.z);const q2=near(3.2);if(q2&&!q2.boss)press(q2,d2(q2.x,q2.z,p.x,p.z));return}}}
   // 2) vida baixa: poção perto ou recuar
   if(pf.pocao&&p.hp<PMX*.4){let bp=null,bd=28;for(const o of DR)if(o.k=='p'||o.k=='h'){const dd=d2(o.x,o.z,p.x,p.z);if(dd<bd){bd=dd;bp=o}}if(bp){gx=bp.x;gz=bp.z;stop=.2;fight=d<2.2}else if(q&&d<5&&p.hp<PMX*.25){mv(p.x-q.x,p.z-q.z);if(p.dcd<=0&&Math.random()<.3)dodge();return}}
   // 3) fim de fase: loja e portal
@@ -86,13 +92,15 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(Math.hypot(p.x-ST.lx,p.z-ST.lz)<.05&&dd>stop+.5){if(++ST.stuck>6){ST.stuck=0;const a=J.x;J.x=-J.z;J.z=a;jump()}}else ST.stuck=0;ST.lx=p.x;ST.lz=p.z;
   if(fight&&q&&d<3)press(q,d)}
 // começa uma run: classe w, raça 0 (Humano), dificuldade dif, perfil pf, sem BOTs aliados
-function begin(w,dif,mode){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};
+function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};
   try{localStorage.setItem('arena_dif',String(dif))}catch(e){}DIFS=dif;BOT.n=0;CAMV=0;setRace(0);showScr('play');start(w);const c=document.getElementById('cls');if(c)c.style.display='none';
+  // atalho para as fases do fim: pula direto para a fase 'fase' com nível 'nv' e 'pts' pontos para a loja (compra o plano da classe na hora)
+  if(fase>1){for(let i=1;i<fase;i++)lvlUp();if(nv>1)xGain(Math.max(0,(()=>{let s_=0;for(let l=XL.lv;l<nv;l++)s_+=10+l*8;return s_-XL.xp})()),0);while(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);if(pts){XL.pt+=pts;VND.g=VND.g||null;const b_={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};for(let k=0;k<10;k++){b_.pt=XL.pt;const id=botWant(b_);if(id==null)break;VND.flt='';VND.items=vdItems();const i=VND.items.indexOf(id);if(i<0)break;const p0=XL.pt;vdBuy(i);if(XL.pt===p0)break}}}
   ST.lvIn=XL.lv;ST.tIn=0;ST.T=0;ST.LV=LV;ST.k0=kills;ST.h0=HRT.n}
 // roda n quadros de 50 ms; devolve o estado (e registra cada troca de fase)
 // o que tirou vida neste quadro (para saber do que o robô morre)
-function hitCtx(dm){const ne=E.filter(e=>e.hp>0&&!e.dorm).map(e=>[e,d2(e.x,e.z,p.x,p.z)]).sort((a,b)=>a[1]-b[1])[0];const zs=BX.filter(f=>!f.go&&botInZone(f,p.x,p.z)).map(f=>f.k).join('');
-  const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0}}
+function hitCtx(dm){const zall=BX.filter(f=>botInZone(f,p.x,p.z)||f.k=='zp'&&d2(f.x,f.z,p.x,p.z)<1.6).map(f=>f.k+(f.go?'!':'')).join(',');const ne=E.filter(e=>e.hp>0&&!e.dorm).map(e=>[e,d2(e.x,e.z,p.x,p.z)]).sort((a,b)=>a[1]-b[1])[0];const zs=BX.filter(f=>!f.go&&botInZone(f,p.x,p.z)).map(f=>f.k).join('');
+  const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0,za:zall,dg:p.dg>0?1:0}}
 function run(n){for(let i=0;i<n;i++){if(i%3==0)think();const h0=p.hp;try{loopBody(last+50)}catch(err){errLog(err)}ST.T+=.05;if(h0-p.hp>PMX*.08){ST.hits.push(hitCtx(h0-p.hp));if(ST.hits.length>8)ST.hits.shift()}
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}

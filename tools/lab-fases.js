@@ -8,7 +8,7 @@
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..'),NM=process.env.LAB_NM||'';
 const [CLS='0',DIF='1',MODE='bom',RUNS='1',OUT='docs/bal11-runs.jsonl']=process.argv.slice(2);
-const MAXF=+(process.env.LAB_MAXF||9),MAXS=+(process.env.LAB_MAXS||900);   // fase final da run e limite de segundos por fase (preso = para)
+const MAXF=+(process.env.LAB_MAXF||9),FASE0=+(process.env.LAB_FASE||1),MAXS=+(process.env.LAB_MAXS||900);   // fase final da run e limite de segundos por fase (preso = para)
 const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.vrm':'model/gltf-binary','.bin':'application/octet-stream','.webp':'image/webp','.ogg':'audio/ogg','.mp3':'audio/mpeg','.wav':'audio/wav','.css':'text/css','.svg':'image/svg+xml','.fbx':'application/octet-stream','.ktx2':'image/ktx2'};
 // index.html com a ponte de teste: __X.ev roda código no escopo do jogo; __STEP desliga o laço do navegador
 function page0(){let s=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');const a="try{if('serviceWorker' in navigator&&location.protocol=='https:'",i=s.indexOf(a),j=s.indexOf('\n});',i);if(i<0||j<0)throw new Error('ponto da ponte não achado');
@@ -25,12 +25,12 @@ async function open(){const b=await chromium.launch({args:['--use-gl=swiftshader
   await pg.goto('http://lab.local/index.html#lab');await pg.waitForFunction(()=>window.__X,null,{timeout:60000});await pg.waitForTimeout(4000);
   const ev=s=>pg.evaluate(s=>__X.ev(s),s);await ev(fs.readFileSync(path.join(__dirname,'lab-bot.js'),'utf8'));return{b,pg,ev,errs}}
 async function oneRun(w,dif,mode){const {b,pg,ev,errs}=await open();let s,stuck=0;const T0=Date.now();
-  try{await ev(`if(!SLK_ON)console.warn('sem mira de toque');window.__STEP=1;LAB.begin(${w},${dif},'${mode}');R.render=()=>{}`);await pg.waitForTimeout(500);
+  try{await ev(`if(!SLK_ON)console.warn('sem mira de toque');window.__STEP=1;LAB.begin(${w},${dif},'${mode}',${+(process.env.LAB_FASE||1)},${+(process.env.LAB_NV||1)},${+(process.env.LAB_PTS||0)});R.render=()=>{}`);await pg.waitForTimeout(500);
     for(let k=0;k<20000;k++){s=await ev('LAB.run(400)');if(process.env.LAB_TRACE)console.log(JSON.stringify({...s,ph:s.ph.length,inv:s.inv.length}));if(s.dead||s.LV>MAXF)break;if(s.ptr){await pg.waitForTimeout(1100);continue}
       if(s.tf>MAXS){stuck=1;break}}
   }catch(e){errs.push('LAB: '+e.message.slice(0,200))}
   const le=await ev("localStorage.getItem('arena_errs')").catch(()=>null);await b.close();
-  const ph=(s&&s.ph)||[];return{data:new Date().toISOString().slice(0,16),classe:w,dif,perfil:mode,fase:s?Math.min(s.LV,MAXF+1):0,morreu:s?s.dead:null,preso:stuck,nv:s?s.nv:0,seg:s?s.T:0,coracoes:s?s.cor:0,
+  const ph=(s&&s.ph)||[];return{data:new Date().toISOString().slice(0,16),classe:w,inicio:FASE0>1?{fase:FASE0,nv:+(process.env.LAB_NV||1),pts:+(process.env.LAB_PTS||0)}:undefined,dif,perfil:mode,fase:s?Math.min(s.LV,MAXF+1):0,morreu:s?s.dead:null,preso:stuck,nv:s?s.nv:0,seg:s?s.T:0,coracoes:s?s.cor:0,
     itens:s?s.inv:[],fases:ph,golpes:s&&s.dead?s.hits:[],botErr:s?s.err:0,botMsg:s?s.em:'',erros:[...new Set(errs)].slice(0,5),erroLaco:le?JSON.parse(le).slice(0,3).map(x=>x.m):[],real_s:Math.round((Date.now()-T0)/1000)}}
 (async()=>{const cls=CLS.split(',').map(Number);for(const w of cls)for(let r=0;r<+RUNS;r++){const o=await oneRun(w,+DIF,MODE);fs.appendFileSync(path.resolve(ROOT,OUT),JSON.stringify(o)+'\n');
   console.log(`classe ${w} ${MODE} dif${DIF}: fase ${o.fase}${o.morreu?' (morreu)':''}${o.preso?' (preso)':''} nv ${o.nv} · ${o.seg}s de jogo · ${o.real_s}s reais`+(o.erros.length||o.erroLaco.length||o.botErr?' · ERROS '+JSON.stringify([o.erros,o.erroLaco,o.botMsg]):''))}})();
