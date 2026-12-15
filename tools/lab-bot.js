@@ -18,7 +18,7 @@ function mv(dx,dz){const l=Math.hypot(dx,dz)||1;J.x=dx/l;J.z=dz/l}
 // inimigo mais perto (sem os dormindo); f = filtro extra
 function near(r,f){let q=null,bd=r||1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.pss)continue;if(e.k=='fz'&&!(f&&f(e)))continue;if(f&&!f(e))continue;const d=d2(e.x,e.z,p.x,p.z);if(d<bd){bd=d;q=e}}return q}
 // perigo imediato: golpe carregado perto ou projétil chegando
-function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.wind>.35||e.rng)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z]}
+function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.wind>.35||e.rng)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z,e]}
   // bolas de fogo e projéteis de chefe (área que anda: k 'zp')
   for(const f of BX){if(f.k!='zp'||f.go||!f.vx&&!f.vz)continue;const d=d2(f.x,f.z,p.x,p.z);if(d>4.5)continue;const v=Math.hypot(f.vx,f.vz)||1;if(((p.x-f.x)*f.vx+(p.z-f.z)*f.vz)/v/d>.8)return [-f.vz,f.vx]}
   for(const a of EP){if(a.vis||!a.m||(a.tg&&a.tg!==p))continue;const x=a.m.position.x,z=a.m.position.z,d=d2(x,z,p.x,p.z);if(d>4)continue;const v=Math.hypot(a.vx,a.vz)||1;if(((p.x-x)*a.vx+(p.z-z)*a.vz)/v/d>.7)return [-a.vz,a.vx]}return null}
@@ -57,8 +57,12 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
   // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
-  if(Math.random()<pf.zona){const z=zoneEsc();if(z){mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3)dodge();return}}
-  if(pf.esq&&p.dcd<=0&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}
+  if(Math.random()<pf.zona){const z=zoneEsc();if(z){delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3)dodge();return}}
+  // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
+  if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
+  if(pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=.22&&!dg[2].boss&&(p.dcd>0||Math.random()<.5)&&p.y<=.2;
+    if(blk){p.f=Math.atan2(dg[2].x-p.x,dg[2].z-p.z);J.x=J.z=0;hold('b',.4);applyHolds();ST.blkT=t+.4;ST.dodgeT=t+.5;return}
+    if(p.dcd<=0){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
   if(pf.mix&&q&&d>2){let bq=null,bs=1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.k=='fz')continue;const k=e.boss?.5:(e.k=='pb'||e.k=='h'||e.k=='v')?.6:1;if(k==1)continue;const dd=d2(e.x,e.z,p.x,p.z)*k;if(dd<bs){bs=dd;bq=e}}if(bq&&bs<d){q=bq;d=d2(q.x,q.z,p.x,p.z)}}
