@@ -11,9 +11,23 @@ são achados do zero para o objetivo abaixo.
 > morre em qualquer fase. O jogo tem que ser justo e recompensar habilidade: o jogador sente que
 > tem poder, mas precisa pensar um pouco. Fácil demais é entediante, difícil demais é injusto.
 
-Não há uma porcentagem cravada. Para o robô conseguir medir, usamos a **régua** abaixo (é
-interna, pode ser mexida se o dono sentir diferente jogando). "Fase 9" = vencer os 8 cenários e
-entrar no primeiro de novo.
+**Atualização de 15/12 (dono):**
+
+> Não vamos cravar meta fixa nem um nível X. Curva justa e natural de dificuldade, focada
+> principalmente na diversão, com o desafio bem justo só para não ficar entediante. Quem quiser
+> desafio joga no Difícil — e com BOTs ainda dá a opção "meio difícil". Para os níveis das fases
+> de cima, vale supor pela média das fases anteriores: pode não ser preciso, o que vale é a diversão.
+
+Por isso a régua abaixo deixou de ser meta: é só um **termômetro** para o robô achar problemas
+(fase-muro, fase entediante, classe muito acima ou abaixo das outras). O que manda é:
+1. **Curva suave:** cada fase um pouco mais difícil que a anterior, sem picos nem vales.
+2. **Diversão:** inimigo comum cai rápido, o perigo vem dos golpes avisados, elites e chefes.
+3. **Habilidade conta:** o robô bom vai claramente mais longe que o descuidado.
+4. **Classes parecidas:** nenhuma muito acima ou muito abaixo das outras.
+5. **Dificuldades em degraus:** Fácil tranquilo, Normal com desafio justo, Difícil para quem quer
+   desafio (com BOTs, o Difícil vira um meio-termo).
+
+"Fase 9" = vencer os 8 cenários e entrar no primeiro de novo. Régua antiga (só referência):
 
 | Dificuldade | Robô **bom** chega à fase 9 | Robô **descuidado** |
 |---|---|---|
@@ -90,8 +104,10 @@ na recarga de habilidades dessa classe, anotando no diário e contando ao dono. 
   nível, a causa de cada morte e o tempo médio para matar um inimigo comum.
 - **Atalho para as fases do fim:** para ajustar as fases 6–8 sem jogar a run toda, o robô pode
   começar direto na fase N com o **estado típico de chegada** (nível, itens, corações,
-  despertares), medido nas runs completas e guardado em `docs/bal11-chegada.json`. A verificação
-  final é sempre com runs completas.
+  despertares), medido nas runs completas e guardado em `docs/bal11-chegada.json`. Nas fases que
+  o robô quase não alcança, o nível de chegada é **estimado pela média de níveis ganhos nas fases
+  anteriores** (decisão do dono de 15/12: não precisa ser preciso). A verificação final é com runs
+  completas.
 - Tabelas injetadas sem editar o jogo: `window.ARENA_FASEK`, `window.ARENA_SBS`,
   `window.ARENA_LVK` (o jogo lê essas variáveis se existirem).
 - Cada run vai, linha a linha, para `docs/bal11-runs.jsonl` (classe, robô, dificuldade, tabelas
@@ -154,3 +170,7 @@ pronto (decisão do dono).
 - **15/12** — O agendamento de sábado não chegou a rodar (nada da etapa 1 foi feito). Antes do
   balanceamento, o dono pediu e entraram os **despertares dos níveis 40 a 90** (6 por classe) e o
   **nível máximo 99** (Lenda, sem poder). O balanceamento mede o jogo já com eles. Próximo: etapa 1.
+- **15/12** — Dono afrouxou o objetivo: sem meta fixa nem nível cravado; curva justa e natural,
+  focada na diversão, desafio só para não entediar (Difícil para quem quer desafio; com BOTs vira
+  meio-termo). A régua virou termômetro (seção 1). Nível de chegada das fases altas estimado pela
+  média das anteriores. Etapa 1 começada.
