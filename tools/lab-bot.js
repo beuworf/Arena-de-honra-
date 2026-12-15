@@ -61,12 +61,12 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
   // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
-  if(Math.random()<pf.zona){const z=zoneEsc();if(z){delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3&&!(wi==10&&(p.cbT>0||p.lzOn)))dodge();return}}
+  if(Math.random()<pf.zona){const z=zoneEsc();if(z){delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3&&!(wi==10&&p.lzOn))dodge();return}}
   // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
   if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
   if(pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=.22&&!dg[2].boss&&(p.dcd>0||Math.random()<.5)&&p.y<=.2;
     if(blk){p.f=Math.atan2(dg[2].x-p.x,dg[2].z-p.z);J.x=J.z=0;hold('b',.4);applyHolds();ST.blkT=t+.4;ST.dodgeT=t+.5;return}
-    if(wi==10&&(p.cbT>0||p.lzOn)){mv(dg[0],dg[1]);ST.dodgeT=t+.2;return}
+    if(wi==10&&p.lzOn){mv(dg[0],dg[1]);ST.dodgeT=t+.2;return}
     if(p.dcd<=0){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
