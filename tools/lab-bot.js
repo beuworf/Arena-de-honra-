@@ -7,7 +7,7 @@
 // Nada aqui muda o jogo: o robô só mexe nas mesmas entradas do jogador (J, tO/tT/tb, p.bl/bh/bs/br, dodge, jump) e nas mesmas funções dos botões.
 window.LAB=(()=>{
 const P={bom:{esq:.85,zona:.95,pocao:1,kit:0,mix:1,reac:.75},estrategico:{esq:.85,zona:.95,pocao:1,kit:1,mix:1,reac:.75},descuidado:{esq:0,zona:0,pocao:0,kit:0,mix:0,reac:0}};
-const RNG=[3,6,9,11,12];               // classes que lutam de longe (Arqueiro, Mago, Necromante, Xamã, Maquinista)
+const RNG=[3,6,9,11];                  // classes que lutam de longe (Arqueiro, Mago, Necromante, Xamã); o Maquinista bate de chave e deixa as torretas atirarem
 const ST={pf:P.bom,mode:'bom',hold:{},wp:null,wpT:0,shopLV:-1,stuck:0,lx:0,lz:0,dodgeT:0,log:[],ph:[],lvIn:1,tIn:0,kills0:0,dmg0:0,hrt0:0,el:0};
 const d2=(a,b,x,z)=>Math.hypot(a-x,b-z);
 function clearIn(){J.x=J.z=0;for(const k of['KeyW','KeyA','KeyS','KeyD','KeyJ','KeyK','KeyL'])K[k]=0;tO=tT=tb=0}
@@ -33,14 +33,18 @@ function shop(){const b={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};let n=0;
 // kit da classe (perfil estratégico): o que um jogador que conhece a classe faz
 function kit(q,d){const w=wi;
   if(w==9){if(Math.random()<.3){const ks=['z','m','s'];const k=ks[(Math.random()*3)|0];const m=NM[k];if(!m)nPress(k);else if(!m.alive)hold(k=='z'?'o':k=='m'?'t':'b',1);else nPress(k)}if(q&&d<3.5&&p.dcd<=0&&Math.random()<.3)dodge();if(p.hp<PMX*.5&&MN.some(m=>m.alive&&m.hp>m.max*.4))hold('t',1);return 1}
-  if(w==12){if(!p.mqB&&MQ.pc>=8&&Math.random()<.15&&(!q||d>3)){MQ.sel=Math.random()<.65?MQ.ts:MQ.gs;mqBuild()}else if(q&&d<10&&Math.random()<.6){p.bl=.12}else if(q&&Math.random()<.05)mqTri();return 1}
+  if(w==12){if(mqTryBuild(q,d))return 1;if(q&&d<2.8)p.bl=.12;return 1}
   if(w==11){if(!TOT.length||(TOT.length<(AWK>=5?4:3)&&Math.random()<.12))p.bs=.12;else if(p.hp<PMX*.55&&!(CD.wh>0))p.bh=.12;else if(q&&d<12)p.bl=.12;return 1}
   if(w==13){if(q&&d<9&&Math.random()<.2&&TRS.ch>0){TRS.sel=[0,1,2,3,4][(Math.random()*5)|0];trPlant()}else if(q&&d<10&&d>3&&Math.random()<.08)hold('o',.4);else if(q&&d<2.8){Math.random()<.6?p.bl=.12:p.bh=.12}return 1}
   if(w==6){if(q){const r=Math.random();if(r<.15&&!(CD.m0>0))p.bs=.12;else if(r<.45&&!(CD.m1>0))p.bh=.12;else p.bl=.12}if(Math.random()<.01)swap();return 1}
   if(w==5){if(q){const r=Math.random();if(r<.15&&CD.dh<=0&&d<12)p.bs=.12;else if(r<.3&&d>4)p.bh=.12;else if(d<2.6)p.bl=.12}return 1}
   return 0}
+// Maquinista: monta uma construção que ainda cabe (variando o tipo, como pede o limite de iguais) quando ninguém está colado
+function mqTryBuild(q,d){if(p.mqB||p.att>0||(q&&d<1.8&&MCS.length>1))return 0;const L=[...mqWOpts('T'),...mqWOpts('G')].filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);if(!L.length)return 0;
+  const tq=q||near(20);if(tq)p.f=Math.atan2(tq.x-p.x,tq.z-p.z);MQ.sel=L[(Math.random()*L.length)|0];mqBuild();return 1}
 // golpes "normais" por classe (perfil bom): uma mistura simples que qualquer jogador usa
 function press(q,d){const w=wi,r=Math.random();if(!ST.pf.mix){p.bl=.12;return}
+  if(w==10&&(E.some(e=>e.hp>0&&e.boss&&e.wind>0&&!e.rng&&d2(e.x,e.z,p.x,p.z)<6*(e.sz||1))||zoneEsc()))return;
   if(w==3){if(d<2.5&&r<.4)p.bs=.12;else if(r<.12&&!(CD.cone>0))p.br=.12;else p.bl=.12;return}
   if(w==4){if(r<.3)p.bh=.12;else if(r<.45)p.bs=.12;else p.bl=.12;return}
   if(w==6){if(r<.15)p.bs=.12;else if(r<.4)p.bh=.12;else p.bl=.12;return}
@@ -57,11 +61,12 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
   // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
-  if(Math.random()<pf.zona){const z=zoneEsc();if(z){delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3)dodge();return}}
+  if(Math.random()<pf.zona){const z=zoneEsc();if(z){delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3&&!(wi==10&&(p.cbT>0||p.lzOn)))dodge();return}}
   // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
   if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
   if(pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=.22&&!dg[2].boss&&(p.dcd>0||Math.random()<.5)&&p.y<=.2;
     if(blk){p.f=Math.atan2(dg[2].x-p.x,dg[2].z-p.z);J.x=J.z=0;hold('b',.4);applyHolds();ST.blkT=t+.4;ST.dodgeT=t+.5;return}
+    if(wi==10&&(p.cbT>0||p.lzOn)){mv(dg[0],dg[1]);ST.dodgeT=t+.2;return}
     if(p.dcd<=0){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
@@ -80,6 +85,8 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     else if(D.t=='c'&&MS.it){let bi=null,bd=1e9;MS.it.forEach(a=>{if(!a[2]){const dd=d2(a[0],a[1],p.x,p.z);if(dd<bd){bd=dd;bi=a}}});if(bi&&(!q||d>3)){gx=bi[0];gz=bi[1];stop=.3;fight=d<2.5}}
     else if(D.t=='e'&&MS.npc){const n=MS.npc,dn=d2(n.x,n.z,p.x,p.z);const qn=near(9,e=>d2(e.x,e.z,n.x,n.z)<7);if(qn){q=qn;d=d2(q.x,q.z,p.x,p.z)}else if(dn>4){gx=n.x;gz=n.z;stop=2;fight=d<3}}
     else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}}}
+  // Maquinista estratégico: desmonta o que quebrou (devolve peças) e monta de novo
+  if(gx===null&&pf.kit&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
   if(gx===null&&pf.pocao&&MS.on&&MS.bx&&!MS.bx[2]&&MS.bg&&(!q||d>7)){gx=MS.bx[0];gz=MS.bx[1];stop=.4;fight=false}
   // 6) luta
