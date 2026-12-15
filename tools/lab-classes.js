@@ -22,9 +22,10 @@ function run(cls,pf,tag,sbs){return new Promise(res=>{const c=spawn(process.exec
   await Promise.all(Q.map(async q=>{for(const w of q)await run([w],ESTR.has(w)?'estrategico':'bom',tag,sbs)}));
   const R=fs.readFileSync(RUNS,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)).filter(x=>x.tag===tag),res={};
   for(const w of CLS){const L=R.filter(x=>x.classe===w);if(!L.length)continue;const fm=L.reduce((a,x)=>a+Math.min(10,x.fase),0)/L.length,ps=L.filter(x=>x.preso).length,k=st.k[w]||[1,1];
-    let f=1;if(fm<ALVO-FAIXA)f=Math.min(1.35,Math.pow(ALVO/Math.max(1,fm),.6));else if(fm>ALVO+FAIXA)f=Math.max(.8,Math.pow(ALVO/fm,.5));
+    // ganho suave (a fase alcançada é bimodal: morre num chefe-muro ou vai longe), por isso passo pequeno e várias rodadas
+    const G=+(process.env.LAB_GANHO||.35);let f=1;if(fm<ALVO-FAIXA)f=Math.min(1.2,Math.pow(ALVO/Math.max(1,fm),G));else if(fm>ALVO+FAIXA)f=Math.max(.85,Math.pow(ALVO/fm,G));
     // preso (luta que não acaba) = falta dano: sobe o dano mesmo que a fase esteja boa
-    if(ps>=L.length/2&&f<1.15)f=1.15;
+    if(ps>=L.length/2&&f<1.1)f=1.1;
     st.k[w]=[+(k[0]*f).toFixed(3),+(k[1]/Math.pow(f,.7)).toFixed(3)];res[w]={fase:+fm.toFixed(2),presos:ps,runs:L.length,k:k,novo:st.k[w]};
     console.log(`${NM[w].padEnd(13)} fase ${fm.toFixed(1)} presos ${ps} · k ${JSON.stringify(k)} → ${JSON.stringify(st.k[w])}`)}
   st.rodadas.push({n,tag,alvo:ALVO,data:new Date().toISOString().slice(0,16),res});fs.writeFileSync(TAB,JSON.stringify(st,null,1))}})();

@@ -1552,8 +1552,8 @@ function dyClear(){for(const d of DY){if(d.rig)ENP.release(d.rig);else{S.remove(
 // o cooperativo mantém a curva original.
 const DIF_ON=[.5,.3,2],DIF_SOLO=window.ARENA_DIF||[.5,.3,2];function difK(){return NET.on?DIF_ON:DIF_SOLO}
 // curva de dificuldade por fase (além do crescimento normal): multiplica vida × dano dos inimigos (metade em cada).
-// Começo leve; da fase 5 em diante aperta. Meta (laboratório 12/2026): Fácil ~80% chegam à fase 6 e ~60–70% à 9; Normal (e cooperativo) ~60% à 6 e ~35–40% à 9; Difícil ~40% à 6 e ~35% à 9. Depois da 8: +12% por fase.
-const PHK0=[1,1,1.05,1.05,1.4,1.45,1.45,1.45],PHK=window.ARENA_PHK||PHK0;
+// Começo leve; da fase 5 em diante aperta. Meta (laboratório 12/2026): Fácil ~80% chegam à fase 6 e ~60–70% à 9; Normal (e cooperativo) ~60% à 6 e ~35–40% à 9; Difícil ~40% à 6 e ~35% à 9. Depois da 8: +12% por fase. (15/12: fases 7 e 8 subiram para 1,55 e 1,70 — no laboratório ninguém morria nelas e o fim da run ficava sem desafio.)
+const PHK0=[1,1,1.05,1.05,1.4,1.45,1.55,1.7],PHK=window.ARENA_PHK||PHK0;
 function phK(){const n=PHK.length,k=PHK[Math.min(LV,n)-1]*(LV>n?Math.pow(1.12,LV-n):1);return Math.sqrt(k)}
 // cria o objeto de um inimigo do tipo k na posição (sx, sz): vida, dano, velocidade, boneco
 function mkE(k,sx,sz){const K=EK[k],rig=ENP.acquire(k,sx,sz),{g,m,aL,aR,lL,lR}=rig;orcTone(rig,k);for(const c of g.children.slice())if(c.userData.elA)g.remove(c);
@@ -5284,7 +5284,7 @@ function pad(){G.x=G.z=G.b=G.o=G.t=G.rx=G.ry=G.l2=G.r2=0;
 const BX=[],BWG=new THREE.RingGeometry(.86,1,48),BFG=new THREE.CircleGeometry(1,40);
 const bMesh=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.09;m.renderOrder=2;S.add(m);return m};
 // dificuldade crescente dos chefes finais (vitória esperada no solo: Brunilda 80% … Jack Geisel 20%): vida e dano de cada um
-const FBHPM={F1:2.2,F2:2.2,F3:1.25,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:4.2,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.6,F6:2.0,F8:2.3};
+const FBHPM={F1:2.2,F2:2.2,F3:1.25,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:4.2,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.2,F6:2.0,F8:2.3};
 // chefe final atual
 function fbCur(){for(const o of E)if(o.hp>0&&o.k[0]=='F'&&o.k!='Fk'){const k=o.k=='F4a'||o.k=='F4b'?'F4':o.k=='F6u'?'F6':o.k;if(FBDMM[k])return k}return null}
 // chefe acertou o jogador
@@ -5595,16 +5595,16 @@ function phGuide(dt){const G=PHG,B=E.find(o=>o.k=='F3'&&o.hp>0),BF=!!B&&B.phf!==
   else{vis(G.dm,false);vis(G.mr,false)}
   phHint(warn?(cov?PHT.ok:PHT.sun):B?(BF?PHT.fl:PHT.me):'')}
 const PHC=['volley','sun','circles','volley','sun'],VGH=new Set();
-// O Faraó (chefe final do Deserto): comportamento
+// O Faraó (chefe final do Deserto): comportamento. 15/12: flutuando leva 12% do dano (era 5%: a luta virava maratona) e a bola de fogo tira 9% da vida (era 12%)
 function phAI(dt){for(const e of E){if(e.k!='F3'||e.hp<=0)continue;const D=e.dm,F=v=>+v.toFixed(1);
   if(e.ps===undefined){e.ps='c';e.pc=0;e.pi=0;e.fa=2.5;e.nohit=1;e.sp0=e.sp;e.bhp=e.hp;e.phf=1;secFx({a:'pf',id:e.id,on:1});
     const pts=[];for(let i=0;i<6;i++){const a=i/6*PI2+Math.PI/6;pts.push(F(e.x+Math.sin(a)*10.5),F(e.z+Math.cos(a)*10.5))}secFx({a:'ob',on:1,pts})}
-  {const ls=e.bhp-e.hp;if(ls>0){if(e.ps=='m'){if(e.hp<e.wfl){e.hp=e.wfl;e.ft=Math.min(e.ft,.6)}}else{e.hp=e.bhp-ls*.05;if(Math.random()<.3)puff(e.x,3,e.z,3,0xffe080,3,2,.3,.08)}}e.bhp=e.hp}
+  {const ls=e.bhp-e.hp;if(ls>0){if(e.ps=='m'){if(e.hp<e.wfl){e.hp=e.wfl;e.ft=Math.min(e.ft,.6)}}else{e.hp=e.bhp-ls*.12;if(Math.random()<.3)puff(e.x,3,e.z,3,0xffe080,3,2,.3,.08)}}e.bhp=e.hp}
   e.cd=9;
   if(e.ps=='c'){e.sp=0;e.fa-=dt;if(e.fa>0||e.wind>0)continue;const L=PHC.concat(e.pc>=1?['sun']:[],e.pc>=2?['volley']:[]);
     if(e.pi>=L.length){e.ps='m';e.ft=9;e.ma=1;e.wfl=Math.max(0,e.hp-e.mx*.36);e.sp=e.sp0*1.15;e.phf=0;secFx({a:'pf',id:e.id,on:0});secFx({a:'zm',m:'🔻 O Faraó ficou sem mana e desceu para o corpo a corpo: ataque!'});continue}
     const mv=L[e.pi++],T=secT();if(!T.length){e.fa=.5;continue}e.fmv='cast';if(L[e.pi]=='sun')secFx({a:'phn'});
-    if(mv=='volley'){for(const c of T){const a0=Math.atan2(c.x-e.x,c.z-e.z),vg=1+Math.floor(Math.random()*1e6);for(let k=-1;k<=1;k++)secFx({a:'zp',x:F(e.x),z:F(e.z),an:+(a0+k*.22).toFixed(2),v:14,l:2.4,dm:-12,vg,st:0,r:0,c:0xff9a2a,sz:1.3,m:'Bola de fogo do Faraó!'})}e.wind=.6;e.fa=1.5}
+    if(mv=='volley'){for(const c of T){const a0=Math.atan2(c.x-e.x,c.z-e.z),vg=1+Math.floor(Math.random()*1e6);for(let k=-1;k<=1;k++)secFx({a:'zp',x:F(e.x),z:F(e.z),an:+(a0+k*.22).toFixed(2),v:14,l:2.4,dm:-9,vg,st:0,r:0,c:0xff9a2a,sz:1.3,m:'Bola de fogo do Faraó!'})}e.wind=.6;e.fa=1.5}
     else if(mv=='sun'){secFx({a:'ra',x:F(e.x),z:F(e.z),w:2.2,dm:-45});secFx({a:'zm',m:'☀️ O Faraó invoca o Sol de Rá: esconda-se atrás das ruínas!'});e.wind=2.8;e.fa=3.8}
     else{for(const c of T){zc(c.x,c.z,2.6,1.1,-18,.6,0xe0b060,'Areia movediça!');const a=Math.random()*PI2;zc(c.x+Math.sin(a)*4,c.z+Math.cos(a)*4,2.6,1.3,-18,.6,0xe0b060,'Areia movediça!')}e.wind=.8;e.fa=1.7}
     continue}
