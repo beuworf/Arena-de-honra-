@@ -186,3 +186,24 @@ pronto (decisão do dono).
   `botWant` + `vdBuy`) e entra no portal. Uma run de 3 fases leva ~30 s reais. `FASEK`/`LVK` ainda
   não existem no jogo: por enquanto o lab mexe só no que já lê de fora (`LAB_SBS`, `LAB_DIFK`,
   `LAB_DLT`); as tabelas novas entram na etapa 3, quando forem usadas.
+- **15/12** — Robô melhorado antes de medir: esquiva no fim da carga do golpe (janela de
+  invencibilidade), defesa/parry nas classes de escudo, foco no chefe, sombra dos obeliscos no Sol de
+  Rá do Faraó, esquiva de bola de fogo de chefe, Maquinista desmonta e remonta construções. Atalho
+  `LAB_FASE`/`LAB_NV`/`LAB_PTS` para começar na fase N. **Etapa 1 concluída.**
+- **15/12** — **Etapa 2 (retrato de hoje, Normal, 64 runs):** Necromante 100% chega ao fim,
+  Arqueiro e Assassino 75%; Xamã ~fase 5 mas luta de 10+ min contra o chefe do castelo (entedia);
+  corpo a corpo morre nas fases 1–3 (Guardião e Paladino matam chefe devagar demais: o multiplicador
+  efetivo de dano deles é ~0,55–0,6 contra ~1,9 do Berserk/Necromante, e os chefes de "janela"
+  — Brunilda cansada, Faraó no chão — limitam o dano por janela). Maquinista e Corrompido morrem na
+  fase 1, mas parte disso é o robô (classes difíceis de jogar por robô): o dono deve testar essas
+  duas no fim. Descuidado morre na fase 1 em todas as classes (bom).
+  Nível médio de chegada: F2 13 · F3 22 · F4 29 · F5 36 · F6 40 · F7 46 · F8 50 · F9 55.
+- **15/12** — Dono: a run até o castelo sem morrer (quase nível 40) foi provavelmente de
+  **Berserk**, numa versão antiga. O robô Berserk hoje morre na fase 3 → o robô joga pior que um
+  jogador bom e/ou o corpo a corpo ficou pesado. Decisão: aliviar o corpo a corpo, não endurecer o
+  resto; alvo do robô = fase média ~5,5 por classe (jogador bom vai mais longe).
+- **15/12** — Teste de sensibilidade (só no lab): Normal com +25% de dano e −20% de dano recebido →
+  Berserk chegou ao fim numa run, Selvagem à fase 7, Disciplinado à 4; Guardião e Paladino empacam
+  (dano baixo). **Etapa 4 adiantada** (as classes antes da curva das fases, porque a diferença entre
+  classes domina): `tools/lab-classes.js` roda rodadas de 4 runs por classe e corrige um fator
+  [dano causado, dano recebido] por classe sobre o `SBS0`; estado em `docs/bal11-tabelas.json`.
