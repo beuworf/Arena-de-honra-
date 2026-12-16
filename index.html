@@ -2820,7 +2820,7 @@ const SB0=[[1.68,0.33,0],[1.98,0.69,0],[2.98,0.5,0],[1.72,0.84,0.11],[2.26,0.61,
 var SB=window.ARENA_SB||SB0;
 // ajuste extra por build [dano causado, dano recebido]; recalibrado em 01/12 com os itens do mercador: bot jogando bem, com a raça que mais combina e comprando os
 // itens recomendados, vence ~60% das vezes até o fim da fase 3 (30 partidas por classe, várias rodadas); vale também no cooperativo
-const SBS0=[[0.773,4.417,0.2],[1.045,1.066,0,0,0.26,0.05],[0.689,1.601,0,0,0,0.1],[0.892,1.014,0,0,0.04],[0.607,1.151,0,0,0.28,0.25],[1.417,1.96,0,0,0.28,0.08],[1.668,1.026,0,0,0.32,0.2],[0.671,2.643,0.15,0,0.25,0.12],[0.662,1.217],[0.167,3.979],[0.878,2.343,0,0,0.13,0.28],[0.329,3.259,0.12,0,0.7,0.1],[0.205,2.949,0.3,0,0.45],[1.162,2.196,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
+const SBS0=[[0.744,4.536,0.2],[1.045,1.066,0,0,0.26,0.05],[0.629,1.707,0,0,0,0.1],[0.928,0.984,0,0,0.04],[0.607,1.151,0,0,0.28,0.25],[1.498,1.886,0,0,0.28,0.08],[1.668,1.026,0,0,0.32,0.2],[0.57,2.96,0.15,0,0.25,0.12],[0.728,1.132],[0.167,3.979],[0.878,2.343,0,0,0.13,0.28],[0.298,3.49,0.12,0,0.7,0.1],[0.205,2.949,0.3,0,0.45],[1.162,2.196,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
 // dificuldade do solo: Fácil (mais dano, menos dano recebido, sem conquistas), Normal (o balanceamento) e Difícil (prêmio ao chegar na fase 6)
 var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.3,.7],[1,1],[.92,1.12]],DIFN=['Fácil','Normal','Difícil'];
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
@@ -7992,7 +7992,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão como .glb puro, sem base64/JSON (menos memória e CPU no celular)
-const SWV='1215a';
+const SWV='1216a';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};

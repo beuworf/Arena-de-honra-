@@ -2073,6 +2073,170 @@
      ]
     }
    }
+  },
+  {
+   "n": 13,
+   "tag": "cls13",
+   "alvo": 5.5,
+   "data": "2026-12-16T05:37",
+   "res": {
+    "0": {
+     "fase": 6.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      0.962,
+      1.027
+     ]
+    },
+    "1": {
+     "fase": 5.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1,
+      1
+     ]
+    },
+    "2": {
+     "fase": 8.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      0.913,
+      1.066
+     ]
+    },
+    "3": {
+     "fase": 4.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1,
+      1
+     ]
+    },
+    "4": {
+     "fase": 6.33,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1,
+      1
+     ]
+    },
+    "5": {
+     "fase": 4.17,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1.057,
+      0.962
+     ]
+    },
+    "6": {
+     "fase": 6.17,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1,
+      1
+     ]
+    },
+    "7": {
+     "fase": 10,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      0.887,
+      1.087
+     ]
+    },
+    "8": {
+     "fase": 4.33,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1.049,
+      0.967
+     ]
+    },
+    "9": {
+     "fase": 8.83,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      0.91,
+      1.069
+     ]
+    },
+    "11": {
+     "fase": 9,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      0.906,
+      1.071
+     ]
+    },
+    "13": {
+     "fase": 5.5,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1,
+      1
+     ],
+     "novo": [
+      1,
+      1
+     ]
+    }
+   }
   }
  ],
  "nota2": "15/12: Corrompido (10) e Maquinista (12) saíram do ajuste automático (o robô não consegue jogá-los; valores da 1ª rodada). Dono testa no fim.",
@@ -2154,5 +2318,36 @@
    0.991
   ]
  },
- "nota7": "Rodadas 11-12 (ganho .2). k final = média geométrica de k(r11), k(r12) e saída da r12; assado no SBS0 do index.html em 16/12. k zerado: novas rodadas partem do SBS0 novo. Fase média r11/r12 ~6, presos raros (Sentinelas fase 4 em classes corpo a corpo, Sepúlvia fase 5 no Xamã)."
+ "nota7": "Rodadas 11-12 (ganho .2). k final = média geométrica de k(r11), k(r12) e saída da r12; assado no SBS0 do index.html em 16/12. k zerado: novas rodadas partem do SBS0 novo. Fase média r11/r12 ~6, presos raros (Sentinelas fase 4 em classes corpo a corpo, Sepúlvia fase 5 no Xamã).",
+ "k_assado_r13": {
+  "0": [
+   0.962,
+   1.027
+  ],
+  "2": [
+   0.913,
+   1.066
+  ],
+  "3": [
+   1.04,
+   0.97
+  ],
+  "5": [
+   1.057,
+   0.962
+  ],
+  "7": [
+   0.85,
+   1.12
+  ],
+  "8": [
+   1.1,
+   0.93
+  ],
+  "11": [
+   0.906,
+   1.071
+  ]
+ },
+ "nota8": "16/12: bloqueio vale contra chefe (depois do teto), robô pula ondas \"pule!\", passivas do Xamã consertadas, DIFK Fácil [1.3,.7] / Difícil [.92,1.12]. Rodada 13 (fase média ~6.6) → ajuste final assado no SBS0 (Paladino e Monge um pouco mais forte por estarem fora em todas as rodadas; Necromante mantido para não enfraquecer nas mãos de gente)."
 }

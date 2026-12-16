@@ -235,3 +235,12 @@ pronto (decisão do dono).
 - Rodadas 11–12: fase média ~6 em quase todas as classes. Presas raras: Sentinelas (fase 4) em classes corpo a corpo e Sepúlvia (fase 5) no Xamã.
 - k final (média geométrica de r11, r12 e saída da r12) assado no SBS0. Ver `docs/bal11-tabelas.json` → `k_assado`.
 - Para o dono testar: o Necromante ficou com o dano bem baixo, porque o robô joga bem com os lacaios; pode ficar fraco nas mãos de gente. Corrompido e Maquinista não foram ajustados (o robô não joga bem com eles).
+
+### 16/12 (madrugada) — fechamento
+- Xamã: o raio não ativava as passivas de magia nem a postura dos chefes; consertado (e -15% de dano para compensar).
+- Defender de frente para o chefe agora segura parte do golpe (escudo: metade; quem defende sem escudo: 1/4), aplicado depois do teto de dano por golpe de chefe (antes o teto engolia qualquer redução). O Guardião morria sempre no Nicolau (fase 6) em qualquer dificuldade.
+- Robô: pula as ondas marcadas com "pule!" (antes tentava sair andando de áreas de 8 m); Guardião/Monge defendem golpe de chefe quando não dá para esquivar.
+- Dificuldade: Fácil [1.3, .7] (antes [1.1, .9]) e Difícil [.92, 1.12] (antes igual ao Normal). Medição: Fácil ≈ Normal + 0,5 fase; Difícil ≈ Normal − 1 a 2 fases nas classes de estratégia. O robô descuidado (só um botão, nunca desvia) morre na fase 1 em qualquer dificuldade — é um piso, pior que qualquer pessoa.
+- Cooperativo online: curva de vida/dano dos inimigos ~6% mais suave por fase (na fase 9, ~5% abaixo do solo).
+- Rodada 13 com o robô melhorado: fase média ~6,6; ajuste final assado no SBS0.
+- Para o dono testar: Necromante (o robô joga muito bem com lacaios), Corrompido e Maquinista (não calibrados pelo robô).
