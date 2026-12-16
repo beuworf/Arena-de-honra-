@@ -3,6 +3,7 @@
 // com a tabela SBS de teste (SBS0 do jogo × fator por classe). Depois, quem ficou abaixo da faixa ganha dano e leva menos dano;
 // quem ficou acima perde um pouco. O estado fica em docs/bal11-tabelas.json (dá para parar e continuar).
 // Uso: node tools/lab-classes.js <rodadas> [runs por classe] [classes]
+//   LAB_FECHAR=1 fecha a próxima rodada sem jogar (usa as runs já gravadas com a marca dela).
 //   LAB_ALVO (padrão 5.5) = fase média que o robô deve alcançar; LAB_FAIXA (padrão 1) = tolerância para não mexer.
 // O robô joga pior que um jogador bom (o dono chegou ao castelo sem morrer com o Berserk), então o alvo do robô fica no meio da run.
 const fs=require('fs'),path=require('path'),{spawn}=require('child_process');
@@ -19,7 +20,8 @@ function run(cls,pf,tag,sbs){return new Promise(res=>{const c=spawn(process.exec
 (async()=>{for(let r=0;r<NR;r++){const st=load(),n=st.rodadas.length+1,tag='cls'+n,sbs=table(st);console.log(`\n=== rodada ${n} (alvo ${ALVO}) ===`);
   // 3 filas em paralelo, classes intercaladas (as que vão longe demoram mais)
   const Q=[[],[],[]];CLS.forEach((w,i)=>Q[i%3].push(w));
-  await Promise.all(Q.map(async q=>{for(const w of q)await run([w],ESTR.has(w)?'estrategico':'bom',tag,sbs)}));
+  // LAB_FECHAR=1: não joga, só fecha a rodada com as runs que já existem com essa marca (rodada interrompida)
+  if(!process.env.LAB_FECHAR)await Promise.all(Q.map(async q=>{for(const w of q)await run([w],ESTR.has(w)?'estrategico':'bom',tag,sbs)}));
   const R=fs.readFileSync(RUNS,'utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l)).filter(x=>x.tag===tag),res={};
   for(const w of CLS){const L=R.filter(x=>x.classe===w);if(!L.length)continue;const fm=L.reduce((a,x)=>a+Math.min(10,x.fase),0)/L.length,ps=L.filter(x=>x.preso).length,k=st.k[w]||[1,1];
     // ganho suave (a fase alcançada é bimodal: morre num chefe-muro ou vai longe), por isso passo pequeno e várias rodadas
