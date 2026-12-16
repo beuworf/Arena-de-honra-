@@ -5548,9 +5548,9 @@ function dkFoot(dt){for(const k of E){if(k.k!='Fk'||k.hp<=0)continue;if(k.wfl>0&
   else k.ab=.4;}
   for(const k of E){if(k.k!='Fk'||!k.lunge)continue;const q=k.lunge;q.t+=dt;if(q.t>0){const u=Math.min(1,q.t/q.T);k.x=q.sx+(q.tx-q.sx)*u;k.z=q.sz+(q.tz-q.sz)*u;bound(k);if(u>=1)k.lunge=null}}}
 
-// Faraó (Deserto): flutua no centro lançando magias e quase não sente dano (10%). O Sol de Rá acerta quem estiver à vista dele:
+// Faraó (Deserto): flutua no centro lançando magias e quase não sente dano (12%). O Sol de Rá acerta quem estiver à vista dele:
 // esconda-se atrás das ruínas ou dos obeliscos que surgem quando ele chega. Sem mana, desce para o corpo a corpo e leva dano
-// (no máximo 36% por descida); depois volta a flutuar.
+// (no máximo 36% por descida; o khopesh no chão tira 11% a cada 1,6 s, para o corpo a corpo ter sua janela); depois volta a flutuar.
 var PHO={m:[],ob:[]};
 // Faraó: coloca os pilares de proteção
 function phObSet(pts,inf){phObClear();PHO.pts=pts.map(v=>+v);PHO.inf=inf?1:0;const sm=L(inf?0x3a2a2e:0xd2a96a),gd=inf?new THREE.MeshBasicMaterial({color:0xff4020}):L(0xf0c040);for(let i=0;i+1<pts.length;i+=2){const x=pts[i],z=pts[i+1],g=new THREE.Group();g.position.set(x,0,z);
@@ -5610,7 +5610,7 @@ function phAI(dt){for(const e of E){if(e.k!='F3'||e.hp<=0)continue;const D=e.dm,
     continue}
   e.ft-=dt;if(e.ft<=0){e.ps='c';e.pi=0;e.pc++;e.fa=1.5;e.phf=1;e.sp=0;secFx({a:'pf',id:e.id,on:1});secFx({a:'zm',m:'🔺 O Faraó voltou a flutuar!'});continue}
   e.sp=e.sp0*1.15;e.ma-=dt;if(e.ma>0||e.wind>0)continue;const [tg,d]=secNear(secT(),e.x,e.z);if(!tg){e.ma=.4;continue}e.fmv='melee';
-  if(d<4.6){zn(e,Math.atan2(tg.x-e.x,tg.z-e.z),4.3,1.1,.6,-16,0,0xd8b040,'Golpe de khopesh!');e.wind=.6;e.ma=1.25}else e.ma=.3}}
+  if(d<4.6){zn(e,Math.atan2(tg.x-e.x,tg.z-e.z),4.3,1.1,.6,-11,0,0xd8b040,'Golpe de khopesh!');e.wind=.6;e.ma=1.6}else e.ma=.3}}
 // visual do Faraó (anfitrião e convidados): toucado de faraó na cabeça e flutuação enquanto conjura
 function phAnim(e,dt){const d=e.md;if(d&&!d.nem&&d.B&&d.B.Head){d.nem=1;const hg=new THREE.Group(),gd=L(0xe8c040),bl=L(0x2a4aa0);hg.position.set(0,.06,.07);hg.scale.setScalar(.85);
     add(new THREE.BoxGeometry(.32,.18,.3),gd,0,.06,0,hg);for(let i=0;i<3;i++)add(new THREE.BoxGeometry(.34,.035,.32),bl,0,.0+i*.06,0,hg);for(const sx of[-1,1]){add(new THREE.BoxGeometry(.08,.34,.14),gd,sx*.16,-.18,.04,hg);add(new THREE.BoxGeometry(.085,.03,.15),bl,sx*.16,-.12,.04,hg)}
@@ -5619,7 +5619,7 @@ function phAnim(e,dt){const d=e.md;if(d&&!d.nem&&d.B&&d.B.Head){d.nem=1;const hg
 
 // Sentinelas do Portão (Entrada do Castelo): duas, com guarda alta (10% do dano). Golpes muito amplos e investidas, às vezes juntas.
 // Quando o golpe ou a investida de uma acerta a outra (ou as duas colidem), a guarda quebra por 7 s: leva dano normal, no máximo 40% por
-// quebra. Se uma cai, a outra perde a guarda de vez e fica furiosa.
+// quebra. Se ninguém quebra a guarda por 22 s, ela cansa e abre sozinha (balanceamento 16/12). Se uma cai, a outra perde a guarda de vez e fica furiosa.
 function twBreak(e,why){if(!e||e.hp<=0||e.gb>0||!e.tw)return;e.gb=7;e.wfl=Math.max(0,e.hp-e.mx*.4);e.vul=7;e.wind=0;e.dash=null;e.stg=1.6;puff(e.x,2,e.z,24,0xffd060,6,4,.6,.18);shake=Math.max(shake,.4);
   secFx({a:'zm',m:why});secFx({a:'br',id:e.id,du:1.6})}
 // Sentinelas do Portão: o golpe acertou o alvo o?
@@ -5630,7 +5630,7 @@ function twHit(o,f){if(!o||o.hp<=0)return false;const dx=o.x-f.x,dz=o.z-f.z,d=Ma
 function twAI(dt){for(const e of E){if((e.k!='F4a'&&e.k!='F4b')||e.hp<=0)continue;const D=e.dm*(e.rage?1.25:1),o=e.tw,F=v=>+v.toFixed(1);
   if(e.bhp===undefined){e.bhp=e.hp;e.ab=e.k=='F4a'?1.5:2.6;e.gb=0;e.sp0=e.sp;e.nohit=1}
   {const ls=e.bhp-e.hp;if(ls>0){if(e.gb>0||e.rage){if(e.gb>0&&e.hp<e.wfl)e.hp=e.wfl}else{e.hp=e.bhp-ls*.05;if(Math.random()<.4)puff(e.x,2.2,e.z,3,0xd0d4e0,4,2,.25,.08)}}e.bhp=e.hp}
-  e.cd=9;if(e.gb>0){e.gb-=dt;e.ngT=0;if(e.gb<=0)secFx({a:'zm',m:'🛡️ A Sentinela ergueu a guarda de novo'})}else if(o&&o.hp>0){e.ngT=(e.ngT||0)+dt;if(e.ngT>30){e.ngT=0;twBreak(e,'😮‍💨 A Sentinela cansou de segurar a guarda!')}}if(e.stg>0){e.stg-=dt;e.sp=0;continue}
+  e.cd=9;if(e.gb>0){e.gb-=dt;e.ngT=0;if(e.gb<=0)secFx({a:'zm',m:'🛡️ A Sentinela ergueu a guarda de novo'})}else if(o&&o.hp>0){e.ngT=(e.ngT||0)+dt;if(e.ngT>22){e.ngT=0;twBreak(e,'😮‍💨 A Sentinela cansou de segurar a guarda!')}}if(e.stg>0){e.stg-=dt;e.sp=0;continue}
   // golpes pendentes: no fim do aviso, confere se acertou a outra Sentinela
   if(e.pend){e.pend.t-=dt;if(e.pend.t<=0){const f=e.pend;e.pend=null;if(o&&twHit(o,f))twBreak(o,'💥 A Sentinela acertou a parceira: guarda quebrada!')}}
   if(e.dash){const q=e.dash;q.t+=dt;if(q.t>0){const u=Math.min(1,q.t/q.T);e.x=q.sx+(q.tx-q.sx)*u;e.z=q.sz+(q.tz-q.sz)*u;bound(e);e.kx=e.kz=0;if(Math.random()<.5)puff(e.x,.3,e.z,2,0xb0a890,4,2,.4,.14);
