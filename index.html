@@ -6750,15 +6750,18 @@ var ZPMC={};function zapFx(pts,w=.07,col){sfx('zap');const ZM=col?ZPMC[col]||(ZP
 function zEmit(L2){if(NET.on&&NET.ph=='p'&&L2.length)nemit('ev',{t:'zp',l:L2.map(a=>a.map(v=>+v.toFixed(1))),c:awZc()})}
 // lista de alvos do raio em cadeia
 function zChain(x,z,n,r0,first,jr=5.5){const out=first?[first]:[];let cx=first?first.x:x,cz=first?first.z:z,r=first?jr:r0;while(out.length<n){let q=null,b=r;for(const e of E){if(e.hp<=0||out.includes(e))continue;const d=Math.hypot(e.x-cx,e.z-cz);if(d<b){b=d;q=e}}if(!q)break;out.push(q);cx=q.x;cz=q.z;r=jr}return out}
+// raio do Xamã é magia: vale Toque Gélido e Sobrecarga Arcana como as magias do Mago (Ignição, Vampirismo e Eco vêm do pasMag);
+// o raio que o totem solta sozinho (TWS) não ativa passivas, igual às invocações
+function pasZap(e,a){if(hasP('inv')&&!e.boss)e.slow=Math.max(e.slow>0?e.slow:0,2);if(hasP('arq')&&t>=(PAS.arq||0)&&e.hp>0){PAS.arq=t+6;for(const o of E)if(o.hp>0&&Math.hypot(o.x-e.x,o.z-e.z)<2.5){o.hp-=a;dmgNum(o,a,1)}lring(e.x,e.z,2.5,0xc070ff);puff(e.x,1.2,e.z,14,0xc070ff,4,3,.5,.14)}}
 // raio a partir de um ponto
-function zapFrom(x,y,z,list,dm,L2,cmv,scmb){const pts=[x,y,z],mul=cmv?cmbMul():1;list.forEach((e,i)=>{if(TWS)twMark(e);DCMV=cmv||null;const a=crit(1)*dm*mul*Math.pow(.85,i)*(1+(RC.mag||0)),cr=CRT.on;e.hp-=a;achOnHit(a*sbOf()[0]);dmgNum(e,a,dm>1);if(cr)critFx(e,0,0,.32);eHit(e,.32,.1);pts.push(e.x,1.05*(e.sz||1),e.z);if(p.zl)p.zl.add(e)});if(list.length&&cmv)cmbHit(cmv,scmb);zapFx(pts,undefined,awZc());L2.push(pts)}
+function zapFrom(x,y,z,list,dm,L2,cmv,scmb){const pts=[x,y,z],mul=cmv?cmbMul():1;list.forEach((e,i)=>{if(TWS)twMark(e);DCMV=cmv||null;const a=crit(1)*dm*mul*Math.pow(.85,i)*(1+(RC.mag||0)),cr=CRT.on;if(!TWS)pasZap(e,a);e.hp-=a;achOnHit(a*sbOf()[0]);if(!TWS){pasMag(e,a);bpAdd(e,.012*Math.min(1.2,dm/2.2))}dmgNum(e,a,dm>1);if(cr)critFx(e,0,0,.32);eHit(e,.32,.1);pts.push(e.x,1.05*(e.sz||1),e.z);if(p.zl)p.zl.add(e)});if(list.length&&cmv)cmbHit(cmv,scmb);zapFx(pts,undefined,awZc());L2.push(pts)}
 // alvo do raio: até o raio do totem em volta do xamã, ou qualquer inimigo dentro da área de um totem (mesmo longe)
 const ZRG=12;function zTarget(){const ZRG=12+(wi==11&&AWK>=1?3:0);const inT=e=>TOT.some(o=>Math.hypot(e.x-o.x,e.z-o.z)<TRD),m=mouseFoe(60);if(m&&m.hp>0&&(Math.hypot(m.x-p.x,m.z-p.z)<ZRG||inT(m)))return m;let q=ptarget(ZRG);if(q)return q;let b=1e9;for(const e of E){if(e.hp<=0||!inT(e))continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<b){b=d;q=e}}return q}
 // lança o raio em cadeia
 function zCast(m,cmv,scmb){const L2=[],q=zTarget(),l=q?zChain(p.x,p.z,AWK>=4?12:AWK>=2?7:5,13,q,AWK>=4?6:5.5):[];if(l.length){p.f=aim(l[0]);zapFrom(p.x+Math.sin(p.f)*.5,1.5,p.z+Math.cos(p.f)*.5,l,2.2*m,L2,cmv,scmb)}
   for(const o of TOT){const lt=zChain(o.x,o.z,AWK>=2?5:3,TRD+2.5);if(lt.length)zapFrom(o.x,1.82,o.z,lt,(AWK>=2?1:.7)*m,L2,cmv,scmb)}zEmit(L2);if(L2.length){p.rh=.25;sfx('shot');shake=Math.max(shake,.1)}return L2.length>0}
 // puxa os inimigos presos pelo raio
-function zPull(){p.zw=0;const rt=1.8+(p.zhL||0)*.5+(AWK>=2?1:0),cmv=cmbAction('ZPULL','ZP'),a=.4*cmbMul()*(1+(RC.mag||0)),L2=[];let n=0;for(const e of p.zl){if(e.hp<=0||!E.includes(e))continue;n++;e.stun=Math.max(e.stun>0?e.stun:0,rt);e.hp-=a;dmgNum(e,a);ring(e.x,e.z,1.1,0x7fe8ff);const pt=[e.x,1,e.z,p.x,1.4,p.z];zapFx(pt,.05);L2.push(pt)}
+function zPull(){p.zw=0;const rt=1.8+(p.zhL||0)*.5+(AWK>=2?1:0),cmv=cmbAction('ZPULL','ZP'),a=.4*cmbMul()*(1+(RC.mag||0)),L2=[];let n=0;for(const e of p.zl){if(e.hp<=0||!E.includes(e))continue;n++;e.stun=Math.max(e.stun>0?e.stun:0,rt);e.hp-=a;dmgNum(e,a);pasMag(e,a);ring(e.x,e.z,1.1,0x7fe8ff);const pt=[e.x,1,e.z,p.x,1.4,p.z];zapFx(pt,.05);L2.push(pt)}
   p.zl.clear();zEmit(L2);CD.zp=Math.max(CD.zp||0,1.2);if(n){cmbHit(cmv);toast('Raio puxado: '+n+' preso'+(n>1?'s':'')+' ao chão!');shake=Math.max(shake,.25)}}
 // cura das águas
 function waterHeal(){CD.wh=7;p.ga='spell';sfx('heal');const h=25*(RC.heal||1);p.hp=Math.min(PMX,p.hp+h);if(AWK>=9&&wi==11){p.shd=Math.max(p.shd||0,PMX*.2);ring(p.x,p.z,1.6,0x9fe8ff)}p.rh=.45;hud();const sp=[[p.x,p.z,7]].concat(TOT.map(o=>[o.x,o.z,TRD]));
@@ -7305,7 +7308,7 @@ function xamUpd(dt){for(let i=ZF.length-1;i>=0;i--){const z=ZF[i];z.t-=dt;if(z.t
   if(p.zon){p.zhT+=dt;if(held){if(p.zhT>.22){if(!p.zc){p.zc=1;p.zcCmv=cmbAction('ZAPCHAN','HOLD_L');toast('Canalizando o raio...')}p.zh=Math.min(3,p.zh+dt);p.rh=.2;p.zk=(p.zk||0)-dt;if(p.zk<=0){p.zk=.25/cmbSpd();zCast(.4*(1+p.zh*.6),p.zcCmv)}if(AWK>=1&&p.zh>=2&&!p.awTc){p.awTc=1;awClap();if(AWK>=10&&!(CD.awtn>0)){CD.awtn=12;awTornado()}}if(AWK>=3){p.awSk=(p.awSk||0)-dt;if(p.awSk<=0){p.awSk=.6;awSky()}}}}
     else{p.zon=0;p.awTc=0;p.zcCmv=null;p.zhL=p.zc?p.zh:0;CD.zp=p.zc?1.6:1;p.zc=0;p.zw=1.1}}
   p.zw-=dt;
-  if(p.wf&&p.dg>0&&p.wdh){const mul=cmbMul();for(const e of E){if(e.hp<=0||p.wdh.has(e)||Math.hypot(e.x-p.x,e.z-p.z)>2)continue;p.wdh.add(e);const a=1.4*mul*(1+(RC.phy||0));e.hp-=a;cmbHit(p.wdCmv);dmgNum(e,a,1);hitFx(e,Math.sin(p.f),Math.cos(p.f),2);e.kd=Math.max(e.kd>0?e.kd:0,1.5);eHit(e,.4,.12);shake=Math.max(shake,.25)}}else if(p.dg<=0)p.wdh=null}
+  if(p.wf&&p.dg>0&&p.wdh){const mul=cmbMul();for(const e of E){if(e.hp<=0||p.wdh.has(e)||Math.hypot(e.x-p.x,e.z-p.z)>2)continue;p.wdh.add(e);const a=1.4*mul*(1+(RC.phy||0))*pasMul(e);e.hp-=a;pasHit(e,'m');achOnHit(a*sbOf()[0]);cmbHit(p.wdCmv);dmgNum(e,a,1);hitFx(e,Math.sin(p.f),Math.cos(p.f),2);e.kd=Math.max(e.kd>0?e.kd:0,1.5);eHit(e,.4,.12);shake=Math.max(shake,.25)}}else if(p.dg<=0)p.wdh=null}
 // lobo empurra inimigos
 function wShove(x,z,f,dt){const fx=Math.sin(f),fz=Math.cos(f);for(const e of E){if(e.boss||e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);if(d>1.5||d<.001)continue;const sd=dx*fz-dz*fx>=0?1:-1,k=(1.5-d)*9*dt;e.x+=fz*sd*k+dx/d*k*.4;e.z+=-fx*sd*k+dz/d*k*.4}}
 // lobo visível
