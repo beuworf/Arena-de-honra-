@@ -1,63 +1,6 @@
 {
  "nota": "Valores em teste do balanceamento (rodada 11). k = [fator no dano causado, fator no dano recebido] por classe, por cima do SBS0 do jogo.",
- "k": {
-  "0": [
-   2.166,
-   0.583
-  ],
-  "1": [
-   1.558,
-   0.733
-  ],
-  "2": [
-   1.034,
-   0.976
-  ],
-  "3": [
-   0.661,
-   1.337
-  ],
-  "4": [
-   1.325,
-   0.821
-  ],
-  "5": [
-   0.678,
-   1.312
-  ],
-  "6": [
-   0.894,
-   1.081
-  ],
-  "7": [
-   1.718,
-   0.69
-  ],
-  "8": [
-   1.701,
-   0.69
-  ],
-  "9": [
-   0.391,
-   1.931
-  ],
-  "10": [
-   1.35,
-   0.811
-  ],
-  "11": [
-   0.787,
-   1.182
-  ],
-  "12": [
-   1.35,
-   0.811
-  ],
-  "13": [
-   1.012,
-   0.991
-  ]
- },
+ "k": {},
  "rodadas": [
   {
    "n": 1,
@@ -1802,6 +1745,334 @@
      ]
     }
    }
+  },
+  {
+   "n": 11,
+   "tag": "cls11",
+   "alvo": 5.5,
+   "data": "2026-12-16T02:58",
+   "res": {
+    "0": {
+     "fase": 5.5,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      2.166,
+      0.583
+     ],
+     "novo": [
+      2.166,
+      0.583
+     ]
+    },
+    "1": {
+     "fase": 5,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1.558,
+      0.733
+     ],
+     "novo": [
+      1.558,
+      0.733
+     ]
+    },
+    "2": {
+     "fase": 4.33,
+     "presos": 2,
+     "runs": 6,
+     "k": [
+      1.034,
+      0.976
+     ],
+     "novo": [
+      1.084,
+      0.944
+     ]
+    },
+    "3": {
+     "fase": 4,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.661,
+      1.337
+     ],
+     "novo": [
+      0.704,
+      1.279
+     ]
+    },
+    "4": {
+     "fase": 6.17,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1.325,
+      0.821
+     ],
+     "novo": [
+      1.325,
+      0.821
+     ]
+    },
+    "5": {
+     "fase": 5.5,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.678,
+      1.312
+     ],
+     "novo": [
+      0.678,
+      1.312
+     ]
+    },
+    "6": {
+     "fase": 6,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.894,
+      1.081
+     ],
+     "novo": [
+      0.894,
+      1.081
+     ]
+    },
+    "7": {
+     "fase": 8.83,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.718,
+      0.69
+     ],
+     "novo": [
+      1.563,
+      0.737
+     ]
+    },
+    "8": {
+     "fase": 4.67,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.701,
+      0.69
+     ],
+     "novo": [
+      1.701,
+      0.69
+     ]
+    },
+    "9": {
+     "fase": 8,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.391,
+      1.931
+     ],
+     "novo": [
+      0.363,
+      2.035
+     ]
+    },
+    "11": {
+     "fase": 9.17,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      0.787,
+      1.182
+     ],
+     "novo": [
+      0.711,
+      1.27
+     ]
+    },
+    "13": {
+     "fase": 5.33,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1.012,
+      0.991
+     ],
+     "novo": [
+      1.012,
+      0.991
+     ]
+    }
+   }
+  },
+  {
+   "n": 12,
+   "tag": "cls12",
+   "alvo": 5.5,
+   "data": "2026-12-16T03:44",
+   "res": {
+    "0": {
+     "fase": 5.17,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      2.166,
+      0.583
+     ],
+     "novo": [
+      2.166,
+      0.583
+     ]
+    },
+    "1": {
+     "fase": 6.17,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.558,
+      0.733
+     ],
+     "novo": [
+      1.558,
+      0.733
+     ]
+    },
+    "2": {
+     "fase": 4.83,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.084,
+      0.944
+     ],
+     "novo": [
+      1.084,
+      0.944
+     ]
+    },
+    "3": {
+     "fase": 7.5,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.704,
+      1.279
+     ],
+     "novo": [
+      0.662,
+      1.336
+     ]
+    },
+    "4": {
+     "fase": 7.67,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.325,
+      0.821
+     ],
+     "novo": [
+      1.24,
+      0.86
+     ]
+    },
+    "5": {
+     "fase": 5.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.678,
+      1.312
+     ],
+     "novo": [
+      0.678,
+      1.312
+     ]
+    },
+    "6": {
+     "fase": 3.17,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      0.894,
+      1.081
+     ],
+     "novo": [
+      0.998,
+      1.001
+     ]
+    },
+    "7": {
+     "fase": 9.67,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      1.563,
+      0.737
+     ],
+     "novo": [
+      1.396,
+      0.798
+     ]
+    },
+    "8": {
+     "fase": 4.33,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1.701,
+      0.69
+     ],
+     "novo": [
+      1.784,
+      0.667
+     ]
+    },
+    "9": {
+     "fase": 6.83,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      0.363,
+      2.035
+     ],
+     "novo": [
+      0.348,
+      2.098
+     ]
+    },
+    "11": {
+     "fase": 9.17,
+     "presos": 1,
+     "runs": 6,
+     "k": [
+      0.711,
+      1.27
+     ],
+     "novo": [
+      0.642,
+      1.364
+     ]
+    },
+    "13": {
+     "fase": 5.67,
+     "presos": 0,
+     "runs": 6,
+     "k": [
+      1.012,
+      0.991
+     ],
+     "novo": [
+      1.012,
+      0.991
+     ]
+    }
+   }
   }
  ],
  "nota2": "15/12: Corrompido (10) e Maquinista (12) saíram do ajuste automático (o robô não consegue jogá-los; valores da 1ª rodada). Dono testa no fim.",
@@ -1824,5 +2095,64 @@
  "nota3": "15/12: depois de 4 rodadas ruidosas, k de cada classe = média geométrica dos k das rodadas 2–5 (suavizado).",
  "nota4": "16/12: bot passou a usar Onda de Fogo/Martelos em Espiral/arremesso do martelo (Paladino) e escudada (Guardião); k do Paladino e Guardião voltaram a valores razoáveis porque o ajuste estava compensando o bot fraco. Faraó com 20% menos vida (FBHPM F3 1,25→1,0) contra lutas-maratona.",
  "nota5": "16/12: rodada 8 interrompida (reinício do container) e com robô trocado no meio; runs marcadas cls8x e fora do ajuste. Robô do Xamã agora canaliza o raio e o do Monge usa voadora/rajada no ar; k dos dois recomeçam de valores mais neutros.",
- "nota6": "16/12: k suavizados de novo (média geométrica das rodadas 8–10, que já usam o robô que joga as habilidades). Faraó: khopesh 16% → 11% e a cada 1,6 s (era 1,25 s) — a fase no chão é a janela do corpo a corpo e estava punindo demais. Sentinelas cansam da guarda em 22 s (era 30 s)."
+ "nota6": "16/12: k suavizados de novo (média geométrica das rodadas 8–10, que já usam o robô que joga as habilidades). Faraó: khopesh 16% → 11% e a cada 1,6 s (era 1,25 s) — a fase no chão é a janela do corpo a corpo e estava punindo demais. Sentinelas cansam da guarda em 22 s (era 30 s).",
+ "k_assado": {
+  "0": [
+   2.166,
+   0.583
+  ],
+  "1": [
+   1.558,
+   0.733
+  ],
+  "2": [
+   1.067,
+   0.955
+  ],
+  "3": [
+   0.675,
+   1.317
+  ],
+  "4": [
+   1.296,
+   0.834
+  ],
+  "5": [
+   0.678,
+   1.312
+  ],
+  "6": [
+   0.927,
+   1.054
+  ],
+  "7": [
+   1.553,
+   0.74
+  ],
+  "8": [
+   1.728,
+   0.682
+  ],
+  "9": [
+   0.367,
+   2.02
+  ],
+  "10": [
+   1.35,
+   0.811
+  ],
+  "11": [
+   0.711,
+   1.27
+  ],
+  "12": [
+   1.35,
+   0.811
+  ],
+  "13": [
+   1.012,
+   0.991
+  ]
+ },
+ "nota7": "Rodadas 11-12 (ganho .2). k final = média geométrica de k(r11), k(r12) e saída da r12; assado no SBS0 do index.html em 16/12. k zerado: novas rodadas partem do SBS0 novo. Fase média r11/r12 ~6, presos raros (Sentinelas fase 4 em classes corpo a corpo, Sepúlvia fase 5 no Xamã)."
 }

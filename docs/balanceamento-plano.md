@@ -227,3 +227,11 @@ pronto (decisão do dono).
   Guardião, Xamã e Monge recomeçam de valores razoáveis, porque estavam compensando o robô fraco.
   Rodada 8 interrompida (o container reiniciou) e com robô trocado no meio: runs marcadas `cls8x`,
   fora do ajuste.
+
+### 16/12 — rodadas 8 a 12 e fatores finais das classes
+- Faraó: golpe de khopesh mais leve (-11% da vida máx., a cada 1,6 s em vez de -16% a cada 1,25 s), porque escudo não bloqueia golpe de chefe e Paladino/Guardião travavam ali. HP do Faraó F3 1.25 → 1.0.
+- Sentinelas: cansam depois de 22 s de guarda (antes 30 s).
+- Rodadas 8–10 oscilaram muito (6 runs por classe); k suavizado pela média geométrica e ganho baixado para .2.
+- Rodadas 11–12: fase média ~6 em quase todas as classes. Presas raras: Sentinelas (fase 4) em classes corpo a corpo e Sepúlvia (fase 5) no Xamã.
+- k final (média geométrica de r11, r12 e saída da r12) assado no SBS0. Ver `docs/bal11-tabelas.json` → `k_assado`.
+- Para o dono testar: o Necromante ficou com o dano bem baixo, porque o robô joga bem com os lacaios; pode ficar fraco nas mãos de gente. Corrompido e Maquinista não foram ajustados (o robô não joga bem com eles).
