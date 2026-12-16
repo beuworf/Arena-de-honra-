@@ -1549,8 +1549,9 @@ function enRelE(e){if(!e)return;if(e.pssA){e.g.remove(e.pssA);e.pssA.material.di
 // limpa as animações de morte que ainda estão na tela
 function dyClear(){for(const d of DY){if(d.rig)ENP.release(d.rig);else{S.remove(d.g);d.m&&d.m.dispose&&d.m.dispose()}}DY.length=0}
 // curva de dificuldade por fase: [vida, dano, inimigos a mais por fase]. O solo tem curva própria (calibrada no laboratório de bots);
-// o cooperativo mantém a curva original.
-const DIF_ON=[.5,.3,2],DIF_SOLO=window.ARENA_DIF||[.5,.3,2];function difK(){return NET.on?DIF_ON:DIF_SOLO}
+// o cooperativo usa uma curva um tico mais suave (vida e dano crescem ~6% menos por fase: na fase 9 fica ~5% abaixo do solo),
+// de propósito quase imperceptível — no online a prioridade é a diversão do grupo.
+const DIF_ON=[.47,.28,2],DIF_SOLO=window.ARENA_DIF||[.5,.3,2];function difK(){return NET.on?DIF_ON:DIF_SOLO}
 // curva de dificuldade por fase (além do crescimento normal): multiplica vida × dano dos inimigos (metade em cada).
 // Começo leve; da fase 5 em diante aperta. Meta (laboratório 12/2026): Fácil ~80% chegam à fase 6 e ~60–70% à 9; Normal (e cooperativo) ~60% à 6 e ~35–40% à 9; Difícil ~40% à 6 e ~35% à 9. Depois da 8: +12% por fase. (15/12: fases 7 e 8 subiram para 1,55 e 1,70 — no laboratório ninguém morria nelas e o fim da run ficava sem desafio.)
 const PHK0=[1,1,1.05,1.05,1.4,1.45,1.55,1.7],PHK=window.ARENA_PHK||PHK0;
