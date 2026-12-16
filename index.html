@@ -5284,7 +5284,7 @@ function pad(){G.x=G.z=G.b=G.o=G.t=G.rx=G.ry=G.l2=G.r2=0;
 const BX=[],BWG=new THREE.RingGeometry(.86,1,48),BFG=new THREE.CircleGeometry(1,40);
 const bMesh=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.09;m.renderOrder=2;S.add(m);return m};
 // dificuldade crescente dos chefes finais (vitória esperada no solo: Brunilda 80% … Jack Geisel 20%): vida e dano de cada um
-const FBHPM={F1:2.2,F2:2.2,F3:1.25,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:4.2,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.2,F6:2.0,F8:2.3};
+const FBHPM={F1:2.2,F2:2.2,F3:1.0,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:4.2,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.2,F6:2.0,F8:2.3};
 // chefe final atual
 function fbCur(){for(const o of E)if(o.hp>0&&o.k[0]=='F'&&o.k!='Fk'){const k=o.k=='F4a'||o.k=='F4b'?'F4':o.k=='F6u'?'F6':o.k;if(FBDMM[k])return k}return null}
 // chefe acertou o jogador
