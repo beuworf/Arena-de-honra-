@@ -34,8 +34,8 @@
    0.62
   ],
   "8": [
-   1.762,
-   0.673
+   1.4,
+   0.79
   ],
   "9": [
    0.462,
@@ -46,8 +46,8 @@
    0.811
   ],
   "11": [
-   1.246,
-   0.857
+   1.0,
+   1.0
   ],
   "12": [
    1.35,
@@ -1330,5 +1330,6 @@
   "FBDMM_F7": 2.2
  },
  "nota3": "15/12: depois de 4 rodadas ruidosas, k de cada classe = média geométrica dos k das rodadas 2–5 (suavizado).",
- "nota4": "16/12: bot passou a usar Onda de Fogo/Martelos em Espiral/arremesso do martelo (Paladino) e escudada (Guardião); k do Paladino e Guardião voltaram a valores razoáveis porque o ajuste estava compensando o bot fraco. Faraó com 20% menos vida (FBHPM F3 1,25→1,0) contra lutas-maratona."
+ "nota4": "16/12: bot passou a usar Onda de Fogo/Martelos em Espiral/arremesso do martelo (Paladino) e escudada (Guardião); k do Paladino e Guardião voltaram a valores razoáveis porque o ajuste estava compensando o bot fraco. Faraó com 20% menos vida (FBHPM F3 1,25→1,0) contra lutas-maratona.",
+ "nota5": "16/12: rodada 8 interrompida (reinício do container) e com robô trocado no meio; runs marcadas cls8x e fora do ajuste. Robô do Xamã agora canaliza o raio e o do Monge usa voadora/rajada no ar; k dos dois recomeçam de valores mais neutros."
 }
