@@ -2754,7 +2754,7 @@ var SB=window.ARENA_SB||SB0;
 // itens recomendados, vence ~60% das vezes até o fim da fase 3 (30 partidas por classe, várias rodadas); vale também no cooperativo
 const SBS0=[[0.773,4.417,0.2],[1.045,1.066,0,0,0.26,0.05],[0.689,1.601,0,0,0,0.1],[0.892,1.014,0,0,0.04],[0.607,1.151,0,0,0.28,0.25],[1.417,1.96,0,0,0.28,0.08],[1.668,1.026,0,0,0.32,0.2],[0.671,2.643,0.15,0,0.25,0.12],[0.662,1.217],[0.167,3.979],[0.878,2.343,0,0,0.13,0.28],[0.387,2.963,0.12,0,0.7,0.1],[0.205,2.949,0.3,0,0.45],[1.162,2.196,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
 // dificuldade do solo: Fácil (mais dano, menos dano recebido, sem conquistas), Normal (o balanceamento) e Difícil (prêmio ao chegar na fase 6)
-var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.1,.9],[1,1],[1,1]],DIFN=['Fácil','Normal','Difícil'];
+var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.3,.7],[1,1],[.92,1.12]],DIFN=['Fácil','Normal','Difícil'];
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
 // [dano causado +a, dano recebido ÷(1+b), e mais +c / ÷(1+d) a cada fase depois da 6ª] (calibrado no laboratório de bots)
 const DLT=window.ARENA_DLT||[[.15,.15,.04,.04],[.3,.3,.1,.1],[.5,.5,.15,.15]];
@@ -5713,7 +5713,12 @@ const FBHPM={F1:2.2,F2:2.2,F3:1.0,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={
 // chefe final atual
 function fbCur(){for(const o of E)if(o.hp>0&&o.k[0]=='F'&&o.k!='Fk'){const k=o.k=='F4a'||o.k=='F4b'?'F4':o.k=='F6u'?'F6':o.k;if(FBDMM[k])return k}return null}
 // chefe acertou o jogador
-function bossHit(x,z,dm,stn,msg){if(p.inv>0||p.y>.45||dead||NET.gh)return;{const fk=fbCur();if(fk)dm*=FBDMM[fk]}if(dm<0)dm=-dm/100*PMX;hurt(dm,0,0);p.stn=Math.max(p.stn||0,stn*xcc());ring(p.x,p.z,1.4,0xffe27a);toast(msg)}
+// o jogador está virado para o chefe vivo mais perto?
+function bossFace(){let q=null,bd=1e9;for(const e of E){if(!e.boss||!(e.hp>0))continue;const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<bd){bd=d;q=e}}if(!q)return false;const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;return (dx*Math.sin(p.f)+dz*Math.cos(p.f))/d>.2}
+function bossHit(x,z,dm,stn,msg){if(p.inv>0||p.y>.45||dead||NET.gh)return;{const fk=fbCur();if(fk)dm*=FBDMM[fk]}if(dm<0)dm=-dm/100*PMX;
+  // defender de frente para o chefe segura parte do golpe (escudo: metade; quem defende sem escudo: 1/4) e encurta o atordoamento
+  {const bs=p.blk&&!(p.gbT>t)&&bossFace();if(bs){dm*=W[wi].par?.5:.75;stn*=.5;sfx('parry');ring(p.x,p.z,1.2,0x9ac8ff)}}
+  hurt(dm,0,0);p.stn=Math.max(p.stn||0,stn*xcc());ring(p.x,p.z,1.4,0xffe27a);toast(msg)}
 // ---- Chefe final da fase: o subchefe (e os chefes secretos, se acordarem) cai, o spawn para, os inimigos que restaram precisam ser
 // derrotados e então o chefe final entra; quando ele cai, abre o portal. Por enquanto só a Vila (Brunilda).
 var FBS={ph:0,t:0,done:0};const FBK={1:'F1',2:'F2',3:'F3',4:'F4',5:'F5',6:'F7',7:'F6',8:'F8'},
