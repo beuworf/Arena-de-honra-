@@ -23,10 +23,10 @@
 <meta name="apple-mobile-web-app-title" content="Arena de Honra">
 <title>Arena de Honra</title>
 <meta name="description" content="Action RPG de horda em 3D low-poly no navegador, com 8 classes, 8 raças e multiplayer online.">
-<meta name="theme-color" content="#141519">
+<meta name="theme-color" content="#2e2924">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Alegreya+Sans:wght@500;700;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -352,6 +352,74 @@ html.frot body{position:fixed;left:0;top:0;width:var(--fw,100vh);height:var(--fh
 #awk p{margin:0;color:#fff;font-size:clamp(13px,2.2vw,17px);line-height:1.35}
 @keyframes awIn{0%{opacity:0;transform:translateX(-50%) scale(.6)}8%{opacity:1;transform:translateX(-50%) scale(1.08)}14%{transform:translateX(-50%) scale(1)}86%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
 .cb .awl{display:block;font-style:normal;font-size:10.5px;color:#ffd35a;opacity:.92;margin-top:4px;line-height:1.3}
+
+/* ══ Tema "Ferro e areia" (16/12): a interface vem do mundo do jogo — placas de ferro batido da arena, areia do chão e
+   o pixel dos cenários. Cantos de pixel (borda dura sem canto, feita com sombras), chanfro em duas faixas no lugar de degradê,
+   sombra dura sem desfoque. Cinzel só nos títulos (é a letra do logo); texto e números em Alegreya Sans (números de largura fixa). */
+:root{--iron:#2e2924;--iron-hi:#40382f;--soot:#1a1511;--sand:#d8b06a;--sand-dk:#9c7535;--blood:#a3301f;--bone:#eee3cc;--bone-dim:#b3a78f;
+  --fb:'Alegreya Sans',system-ui,sans-serif;--fn:'Alegreya Sans',system-ui,sans-serif;
+  --ink:var(--bone);--muted:var(--bone-dim);--gold:var(--sand);--gold-hi:#ecca85;--gold-dk:var(--sand-dk);--ink-border:var(--soot);--bg:#14100d;--bg3:#2a2520;
+  --stone-card:linear-gradient(180deg,var(--iron-hi) 0 2px,var(--iron) 2px);
+  --gold-grad:linear-gradient(180deg,#ecca85 0 2px,var(--sand) 2px calc(100% - 4px),var(--sand-dk) calc(100% - 4px));
+  --stone-scrim:repeating-conic-gradient(#28231f 0 25%,#2b2622 0 50%) 0 0/4px 4px;
+  --px:0 -2px 0 var(--soot),0 2px 0 var(--soot),-2px 0 0 var(--soot),2px 0 0 var(--soot);
+  --px-drop:0 -2px 0 var(--soot),0 2px 0 var(--soot),-2px 0 0 var(--soot),2px 0 0 var(--soot),0 6px 0 rgba(10,7,5,.55)}
+html,body{font-family:var(--fb)}
+/* placas: botões do menu, filtros, botões das telas, voltar, cartões de classe */
+.mi,.bf,.btn,.bk,.cb{border:0!important;border-radius:0!important;background:var(--stone-card);box-shadow:var(--px-drop)!important;text-shadow:none;font-family:var(--fb)}
+.mi:hover,.bf:hover,.btn:hover,.bk:hover,.cb:hover{filter:none;transform:none;background:linear-gradient(180deg,#524840 0 2px,var(--iron-hi) 2px)}
+.mi.on,.bf.on,.btn.on,.cb.on{background:var(--gold-grad)!important;color:var(--soot)!important;box-shadow:var(--px-drop)!important}
+.mi:active,.bf:active,.btn:active,.bk:active{transform:translateY(2px);box-shadow:var(--px)!important}
+.mi:focus-visible,.btn:focus-visible,.bk:focus-visible,.bf:focus-visible,.cb:focus-visible{outline:2px solid var(--bone);outline-offset:4px}
+/* menu: uma ação principal, os modos online numa fileira, o resto pequeno e quieto */
+#mb:not(.sub){display:grid;grid-template-columns:repeat(6,1fr);gap:8px 8px;width:min(470px,calc(var(--vw,1vw)*92))}
+#mb:not(.sub)>.mi{grid-column:span 3;padding:7px 8px;font-size:14px;font-weight:700}
+#mb:not(.sub)>.mi.rj,#mb:not(.sub)>[data-m="0"]{grid-column:1/-1}
+#mb:not(.sub)>[data-m="0"]{padding:12px 16px;font-size:21px;font-weight:800;letter-spacing:.01em}
+#mb:not(.sub)>[data-m="1"],#mb:not(.sub)>[data-m="2"],#mb:not(.sub)>[data-m="3"]{grid-column:span 2;padding:9px 6px;font-size:15px}
+#mb:not(.sub)>[data-m="8"]{grid-column:1/-1;background:none!important;box-shadow:none!important;color:var(--bone-dim);font-weight:500;padding:3px}
+#mb:not(.sub)>[data-m="8"].on{color:var(--sand)!important;text-decoration:underline;text-underline-offset:4px}
+#mb .msh{font-family:var(--fb);font-size:14px;color:var(--bone-dim);opacity:1}
+/* telas cheias (conquistas, bestiário, configurações): fundo de ferro com pontilhado de pixel */
+#bst,#ach,#set{background:var(--stone-scrim)}
+#mt2,#mt3,.mt3{color:var(--bone);text-shadow:0 3px 0 var(--soot);letter-spacing:.03em}
+/* conquistas */
+.ac,.bc{border:0!important;border-radius:0!important;background:var(--iron);box-shadow:var(--px-drop)!important}
+.ac{border-left:6px solid #5c5248!important;padding-left:11px}
+.ac:has(.r1){border-left-color:#4f86a8!important}.ac:has(.r2){border-left-color:#8a63b8!important}.ac:has(.r3){border-left-color:var(--sand)!important}.ac:has(.r4){border-left-color:var(--blood)!important}
+.ac.on{background:linear-gradient(180deg,#4a3f2c 0 2px,#3a3226 2px)!important}
+.ac-c{text-transform:none;letter-spacing:0;font-weight:500;color:var(--bone-dim)}
+.ac-r,.ac-r[class*=r]{background:none!important;border:0!important;padding:0!important;font-size:12px;font-weight:700}
+.ac-r.r0{color:#b9ad98!important}.ac-r.r1{color:#7fb6d8!important}.ac-r.r2{color:#b993e6!important}.ac-r.r3{color:var(--sand)!important}.ac-r.r4{color:#e0624d!important}
+.ac-bar,#achBar{height:6px;border-radius:0!important;border:0!important;background:var(--soot)!important}
+.ac-bar i,.ac.on .ac-bar i,#achBarI{border-radius:0;background:repeating-linear-gradient(90deg,var(--sand) 0 6px,transparent 6px 8px)!important}
+#achTop{color:var(--bone)}
+/* aviso de conquista */
+#achPop{border-radius:0!important;border:0!important;background:var(--iron)!important;box-shadow:var(--px-drop)!important}
+#achPop .ap-i{border-radius:0;border:0;background:var(--soot)}
+#achPop .ap-k{text-transform:none;letter-spacing:0;font-size:12px;font-weight:700;color:var(--sand)}
+/* HUD: combo e avisos em placa de ferro; números em pixel */
+#cmb{border-radius:0!important;border:0!important;background:rgba(46,41,36,.92)!important;box-shadow:var(--px)!important}
+#hpt,#cmbCnt,#cmbMul,.ac-f span,#achTop span,#lv{font-family:var(--fn)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
+#hpt{font-weight:800}
+#toast{border-radius:0;background:rgba(26,21,17,.62);border-left:3px solid var(--sand)}
+#bb{border-radius:0;box-shadow:var(--px)}
+/* resto das telas e do HUD no mesmo tema */
+#achSum{border:0!important;border-radius:0!important;background:var(--iron)!important;box-shadow:var(--px-drop)!important}
+#lng button{border:0!important;border-radius:0!important;background:var(--stone-card)!important;box-shadow:var(--px)!important}
+#lng button.on{background:var(--gold-grad)!important;color:var(--soot)!important}
+#mnm{border:0!important;border-radius:0!important;background:var(--soot)!important;box-shadow:var(--px),inset 0 2px 0 rgba(0,0,0,.5)!important;color:var(--bone)}
+#mnm:focus{box-shadow:0 -2px 0 var(--sand),0 2px 0 var(--sand),-2px 0 0 var(--sand),2px 0 0 var(--sand)!important}
+#fsb{border:0!important;border-radius:0!important;background:var(--stone-card)!important;box-shadow:var(--px-drop)!important}
+#lv{border-radius:0;background:rgba(26,21,17,.7);box-shadow:var(--px)}
+#tut{border:0!important;border-radius:0!important;background:rgba(46,41,36,.9)!important;box-shadow:var(--px-drop)!important;text-shadow:none}
+#tut .th b{color:var(--sand)}
+/* despertar: o nome do poder é o título; a cor da classe fica numa faixa, sem brilho */
+#awk{border:0!important;border-radius:0!important;background:var(--iron)!important;box-shadow:var(--px-drop),inset 0 4px 0 var(--awc,var(--sand))!important;padding:14px 22px 16px}
+#awk i{font-size:15px;font-weight:700;letter-spacing:0;color:var(--bone-dim);text-shadow:none}
+#awk b{font-family:var(--fd);font-weight:800;text-shadow:0 3px 0 var(--soot);margin:2px 0}
+#awk small{color:var(--bone-dim)}
+@media (prefers-reduced-motion:reduce){.mi:active,.bf:active,.btn:active,.bk:active{transform:none}}
 </style>
 <style>
 /* ═══════════ BOTÕES DE IDIOMA (tela inicial) ═══════════ */
@@ -8917,7 +8985,7 @@ function awCheck(an){const n=cls<0||NET.pvp?0:awTier(XL.lv);if(n>AWK&&an)awShow(
 function awList(w){const a=AWT&&AWT[w];return a?'<i class="awl">⭐ '+a.slice(0,4).map((x,i)=>'<span>'+AWL[i]+': '+x[0]+'</span>').join(' · ')+(a.length>4?' · <span>40–90: +'+(a.length-4)+' despertares</span>':'')+'</i>':''}
 // tela grande do despertar
 function awShow(n){const w=wi,a=AWT[w]&&AWT[w][n-1];if(!a)return;let d=$('awk');if(!d){d=document.createElement('div');d.id='awk';document.body.appendChild(d)}
-  d.innerHTML='<i>⭐ DESPERTAR!</i><b>'+a[0]+'</b><small><span>Nível '+AWL[n-1]+'</span> · <span>'+W[w].n+'</span></small><p>'+a[1]+'</p>';d.style.setProperty('--awc','#'+AWC[w].toString(16).padStart(6,'0'));
+  d.innerHTML='<i>Despertar</i><b>'+a[0]+'</b><small><span>Nível '+AWL[n-1]+'</span> · <span>'+W[w].n+'</span></small><p>'+a[1]+'</p>';d.style.setProperty('--awc','#'+AWC[w].toString(16).padStart(6,'0'));
   d.style.display='block';d.style.animation='none';void d.offsetWidth;d.style.animation='awIn 5s forwards';clearTimeout(awShow.t);awShow.t=setTimeout(()=>{d.style.display='none'},5100);
   const c=AWC[w];ring(p.x,p.z,4,c);ring(p.x,p.z,2.2,0xffffff);puff(p.x,1,p.z,34,c,5,7,.9,.2);if(FXV){fxBurst('light_01.png',p.x,1.2,p.z,c,.8,4,.8,0,1,0,2,.9);fxBurst('star_08.png',p.x,1.6,p.z,0xffffff,.5,2.4,.6,0,1.5,0,4,.9)}sfx('lvl');shake=Math.max(shake,.4);hs=Math.max(hs,.06)}
 // ---- corte de ar (meia-lua que voa e atravessa). Cores: 0 azul, 1 branco, 2 vermelho, 3 dourado, 4 roxo
