@@ -63,9 +63,11 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
   // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
+  // área de chefe com aviso de pular ("pule!"): pula no fim do aviso em vez de tentar sair (são grandes demais para sair a pé)
+  if(pf.zona){const jz=BX.find(f=>!f.go&&f.warn>0&&f.t<f.warn&&f.m&&/pule/i.test(f.m)&&botInZone(f,p.x,p.z));if(jz){if(jz.warn-jz.t<.22&&p.y<=.2&&Math.random()<pf.zona)jump();return}}
   if(Math.random()<pf.zona){const z=zoneEsc();if(z){
     // golpe de chefe chegando sem esquiva pronta: quem defende vira para o chefe e segura a defesa (o escudo segura metade)
-    if(pf.esq&&(wi<3||wi==7||wi==8)&&z[2]<.3&&p.dcd>0&&p.y<=.2){const B=E.find(e=>e.boss&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<9);if(B){p.f=Math.atan2(B.x-p.x,B.z-p.z);J.x=J.z=0;hold('b',.45);applyHolds();ST.blkT=t+.45;return}}
+    if(pf.esq&&W[wi].par&&z[2]<.3&&p.dcd>0&&p.y<=.2){const B=E.find(e=>e.boss&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<9);if(B){p.f=Math.atan2(B.x-p.x,B.z-p.z);J.x=J.z=0;hold('b',.45);applyHolds();ST.blkT=t+.45;return}}
     delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);if(p.dcd<=0&&z[2]<.3&&!(wi==10&&p.lzOn))dodge();return}}
   // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
   if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
