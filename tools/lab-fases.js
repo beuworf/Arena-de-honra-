@@ -23,7 +23,7 @@ async function open(){const b=await chromium.launch({args:['--use-gl=swiftshader
   const env={};for(const k of['SBS','DIFK','DLT','PHK','SB'])if(process.env['LAB_'+k])env['ARENA_'+k]=JSON.parse(process.env['LAB_'+k]);
   await pg.addInitScript(e=>{Object.assign(window,e);try{localStorage.setItem('arena_set',JSON.stringify({v2:1,vm:0,cm:1,sh:0,ql:1}));localStorage.setItem('arena_tut','1');localStorage.setItem('arena_botn','0')}catch(x){}},env);
   await pg.goto('http://lab.local/index.html#lab');await pg.waitForFunction(()=>window.__X,null,{timeout:60000});await pg.waitForTimeout(4000);
-  const ev=s=>pg.evaluate(s=>__X.ev(s),s);await ev(fs.readFileSync(path.join(__dirname,'lab-bot.js'),'utf8'));return{b,pg,ev,errs}}
+  const ev=s=>pg.evaluate(s=>__X.ev(s),s);await ev(fs.readFileSync(process.env.LAB_BOT||path.join(__dirname,'lab-bot.js'),'utf8'));return{b,pg,ev,errs}}
 async function oneRun(w,dif,mode){const {b,pg,ev,errs}=await open();let s,stuck=0;const T0=Date.now();
   try{await ev(`if(!SLK_ON)console.warn('sem mira de toque');window.__STEP=1;LAB.begin(${w},${dif},'${mode}',${+(process.env.LAB_FASE||1)},${+(process.env.LAB_NV||1)},${+(process.env.LAB_PTS||0)});R.render=()=>{}`);await pg.waitForTimeout(500);
     for(let k=0;k<20000;k++){s=await ev('LAB.run(400)');if(process.env.LAB_TRACE)console.log(JSON.stringify({...s,ph:s.ph.length,inv:s.inv.length}));if(s.dead||s.LV>MAXF)break;if(s.ptr){await pg.waitForTimeout(1100);continue}
