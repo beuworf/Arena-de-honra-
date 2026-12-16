@@ -34,7 +34,7 @@ function shop(){const b={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};let n=0;
 function kit(q,d){const w=wi;
   if(w==9){if(Math.random()<.3){const ks=['z','m','s'];const k=ks[(Math.random()*3)|0];const m=NM[k];if(!m)nPress(k);else if(!m.alive)hold(k=='z'?'o':k=='m'?'t':'b',1);else nPress(k)}if(q&&d<3.5&&p.dcd<=0&&Math.random()<.3)dodge();if(p.hp<PMX*.5&&MN.some(m=>m.alive&&m.hp>m.max*.4))hold('t',1);return 1}
   if(w==12){if(mqTryBuild(q,d))return 1;if(q&&d<2.8)p.bl=.12;return 1}
-  if(w==11){if(!TOT.length||(TOT.length<(AWK>=5?4:3)&&Math.random()<.12))p.bs=.12;else if(p.hp<PMX*.55&&!(CD.wh>0))p.bh=.12;else if(q&&d<12)p.bl=.12;return 1}
+  if(w==11){if(!TOT.length||(TOT.length<(AWK>=5?4:3)&&Math.random()<.12))p.bs=.12;else if(p.hp<PMX*.55&&!(CD.wh>0))p.bh=.12;else if(q&&d<12){if(!p.zon)p.bl=.12;hold('o',1.6)}return 1}
   if(w==13){if(q&&d<9&&Math.random()<.2&&TRS.ch>0){TRS.sel=[0,1,2,3,4][(Math.random()*5)|0];trPlant()}else if(q&&d<10&&d>3&&Math.random()<.08)hold('o',.4);else if(q&&d<2.8){Math.random()<.6?p.bl=.12:p.bh=.12}return 1}
   if(w==6){if(q){const r=Math.random();if(r<.15&&!(CD.m0>0))p.bs=.12;else if(r<.45&&!(CD.m1>0))p.bh=.12;else p.bl=.12}if(Math.random()<.01)swap();return 1}
   if(w==5){if(q){const r=Math.random();if(r<.15&&CD.dh<=0&&d<12)p.bs=.12;else if(r<.3&&d>4)p.bh=.12;else if(d<2.6)p.bl=.12}return 1}
@@ -50,7 +50,7 @@ function press(q,d){const w=wi,r=Math.random();if(!ST.pf.mix){p.bl=.12;return}
   if(w==6){if(r<.15)p.bs=.12;else if(r<.4)p.bh=.12;else p.bl=.12;return}
   if(w==9){nPress(['z','m','s'][(r*3)|0]);return}
   if(w==10){if(r<.2&&!(CD.ct>0)&&d>3)p.bh=.12;else p.bl=.12;return}
-  if(w==11){if(!TOT.length&&r<.3)p.bs=.12;else if(p.hp<PMX*.5&&!(CD.wh>0))p.bh=.12;else p.bl=.12;return}
+  if(w==11){if(!TOT.length&&r<.3)p.bs=.12;else if(p.hp<PMX*.5&&!(CD.wh>0))p.bh=.12;else{if(!p.zon)p.bl=.12;hold('o',1.6)}return}
   if(w==12){p.bl=.12;return}
   if(w==0&&!(CD.sb>0)&&q&&d<9&&r<.35){shieldBash();return}
   if(w==7){if(!(CD.pfw>0)&&q&&d<9&&r<.5){p.f=Math.atan2(q.x-p.x,q.z-p.z);palWave();return}if(!(CD.psp>0)&&E.filter(e=>e.hp>0&&d2(e.x,e.z,p.x,p.z)<5).length>=2){palSpiral();return}if(r<.35)p.bh=.12;else p.bl=.12;return}
