@@ -207,3 +207,23 @@ pronto (decisão do dono).
   (dano baixo). **Etapa 4 adiantada** (as classes antes da curva das fases, porque a diferença entre
   classes domina): `tools/lab-classes.js` roda rodadas de 4 runs por classe e corrige um fator
   [dano causado, dano recebido] por classe sobre o `SBS0`; estado em `docs/bal11-tabelas.json`.
+- **15/12** — Rodadas 1–4 (224 runs): o que mais pesava era a **curva das fases**, não as classes.
+  Faraó (F3) era um muro (~30% das mortes e 14 lutas sem fim); o Nicolau (F6) dava golpes de
+  320+; nas fases 8–9 ninguém morria. Mudanças no jogo: Faraó leva 12% do dano enquanto flutua (era
+  5%) e a bola de fogo tira 9% (era 12%); `FBDMM` do Nicolau 2,6 → 2,2; `PHK0` das fases 7–8
+  1,45 → 1,55 / 1,70. Fatores das classes suavizados (média geométrica das rodadas 2–5, porque com
+  4 runs a fase alcançada oscila demais); Corrompido e Maquinista congelados em [1,35, 0,811] e fora
+  do ajuste automático (o robô não sabe jogar essas duas; o dono testa no fim).
+- **15–16/12** — Rodadas 5–7 (216 runs) com a curva nova: mortes espalhadas pelas fases 3–7, sem
+  muro único; 10–20 runs por rodada zeram o jogo. Sobraram as **lutas que não acabam** (13 presas
+  na rodada 7: Guardião, Paladino, Xamã). O ajuste automático só subia o dano dessas classes (Paladino
+  chegou a ×3,08), o que não resolve. Causa real: o **robô não usava as habilidades** dessas classes.
+  Corrigido no robô: Paladino usa Onda de Fogo Sagrado, Martelos em Espiral e arremessa o martelo no
+  Faraó flutuando (das 6 runs de teste, 3 zeraram o jogo, contra quase nenhuma antes); Guardião usa a
+  escudada; Xamã **segura o raio para canalizar** (cerca de 5× o dano do toque; ele era 2–3× mais
+  lento em todas as fases); Monge usa voadora e rajada no ar (Faraó em ~165 s em vez de ~520 s).
+  No jogo: Faraó com 20% menos vida (`FBHPM` F3 1,25 → 1,0) contra a luta-maratona. Testado e
+  descartado: janela corpo a corpo do Faraó de 9 → 11 s (não mudou nada). Fatores do Paladino,
+  Guardião, Xamã e Monge recomeçam de valores razoáveis, porque estavam compensando o robô fraco.
+  Rodada 8 interrompida (o container reiniciou) e com robô trocado no meio: runs marcadas `cls8x`,
+  fora do ajuste.
