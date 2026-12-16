@@ -53,6 +53,7 @@ function press(q,d){const w=wi,r=Math.random();if(!ST.pf.mix){p.bl=.12;return}
   if(w==11){if(!TOT.length&&r<.3)p.bs=.12;else if(p.hp<PMX*.5&&!(CD.wh>0))p.bh=.12;else{if(!p.zon)p.bl=.12;hold('o',1.6)}return}
   if(w==12){p.bl=.12;return}
   if(w==0&&!(CD.sb>0)&&q&&d<9&&r<.35){shieldBash();return}
+  if(w==8){if(p.y>.2){if(!(CD.pk>0)&&q&&d<14)p.bh=.12;else if(!(CD.pb>0))p.bl=.12;return}if(r<.2&&p.dcd<=0){jump();return}if(r<.5)p.bh=.12;else p.bl=.12;return}
   if(w==7){if(!(CD.pfw>0)&&q&&d<9&&r<.5){p.f=Math.atan2(q.x-p.x,q.z-p.z);palWave();return}if(!(CD.psp>0)&&E.filter(e=>e.hp>0&&d2(e.x,e.z,p.x,p.z)<5).length>=2){palSpiral();return}if(r<.35)p.bh=.12;else p.bl=.12;return}
   if(r<.33)p.bh=.12;else p.bl=.12}
 // um passo de decisão (chamado a cada 3 quadros)
@@ -75,7 +76,7 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   // Faraó (fase 3): enquanto ele flutua e conjura, fica na sombra de um obelisco (o mesmo lugar que o jogo marca no chão); no chão, bate
   if(pf.mix){const B=E.find(o=>o.k=='F3'&&o.hp>0),ra=BX.find(f=>f.k=='ra'&&!f.go);if((ra||(B&&B.phf!==0))&&PHO.ob.length){const sx=ra?ra.x:B.x,sz=ra?ra.z:B.z;let best=null,bd=1e9;
     for(const o of PHO.ob){const dx=o[0]-sx,dz=o[1]-sz,d=Math.hypot(dx,dz);if(d<2.2)continue;const ux=dx/d,uz=dz/d,off=o[2]+.3+2.2,tx=o[0]+ux*(off-.66),tz=o[1]+uz*(off-.66),pd=d2(tx,tz,p.x,p.z);if(pd<bd){bd=pd;best=[tx,tz]}}
-    if(best){if(bd>.5&&!(phCover(sx,sz,p.x,p.z)&&!ra&&bd<2))mv(best[0]-p.x,best[1]-p.z);const q2=near(3.2);if(q2&&!q2.boss)press(q2,d2(q2.x,q2.z,p.x,p.z));else if(wi==7&&B&&!ra&&!(CD.mh>0)&&bd<1)p.thq=.05;return}}}
+    if(best){if(bd>.5&&!(phCover(sx,sz,p.x,p.z)&&!ra&&bd<2))mv(best[0]-p.x,best[1]-p.z);const q2=near(3.2);if(q2&&!q2.boss)press(q2,d2(q2.x,q2.z,p.x,p.z));else if(wi==7&&B&&!ra&&!(CD.mh>0)&&bd<1)p.thq=.05;else if(wi==8&&B&&!ra&&bd<1){if(p.y>.2){if(!(CD.pb>0))p.bl=.12}else if(!(CD.pb>0))jump()}return}}}
   // 2) vida baixa: poção perto ou recuar
   if(pf.pocao&&p.hp<PMX*.4){let bp=null,bd=28;for(const o of DR)if(o.k=='p'||o.k=='h'){const dd=d2(o.x,o.z,p.x,p.z);if(dd<bd){bd=dd;bp=o}}if(bp){gx=bp.x;gz=bp.z;stop=.2;fight=d<2.2}else if(q&&d<5&&p.hp<PMX*.25){mv(p.x-q.x,p.z-q.z);if(p.dcd<=0&&Math.random()<.3)dodge();return}}
   // 3) fim de fase: loja e portal
