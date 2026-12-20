@@ -7330,13 +7330,17 @@ function corr(){p.bs=0;if(p.lzOn)return;if(p.bh>0){p.bh=0;if(!(CD.ct>0))cLeap()}
 function cLeap(){const q=nearest(16),a=q?aim(q):p.f,d=q?Math.max(0,Math.hypot(q.x-p.x,q.z-p.z)-1):6;CD.ct=1.5;p.f=p.dir=a;p.dg=.3;p.dv=d/.3;p.inv=.5;p.vy=7.5;p.clp=.3;p.clq=q;p.cbK='t';p.cbT=.9;p.att=0;sl.material.opacity=0;puff(p.x,.2,p.z,8,0xb44cff,3,2,.4,.14)}
 // forma gigante do Corrompido
 function giantOn(){p.gi=AWK>=4?55:40;p.gt=0;pst=100;p.inv=.8;pxFx('x-void-64',p.x,1.8,p.z,7,16);pxFx('x-fel-48',p.x,1.2,p.z,4,18);boom(p.x,p.z,7,3,20,cmbAction('GIANT','J'));ring(p.x,p.z,7,0xb44cff);ring(p.x,p.z,4,0x8dff5a);puff(p.x,.3,p.z,30,0xb44cff,8,6,.8,.22);shake=1;hs=.1;sfx('boss');toast('FORMA GIGANTE!');achFlag('cG',1)}
-// raio dos olhos (Corrompido)
-function corrDash(){const gi=p.gi>0,gm=gi?1.25:1;
-  if(p.lzOn){if(!p.lzc){p.lzc=1;toast('Raio concentrado!')}return true}
-  if(p.cbT>0&&p.cbK=='t'){const q=p.clq&&p.clq.hp>0?p.clq:nearest(9);p.cbT=0;if(!q)return false;const a=aim(q);dmgE(q,1.6*gm,2,p.x,p.z,cmbAction('CTENT','DASH'));hitFx(q,Math.sin(a),Math.cos(a),2);ring(p.x,p.z,1.4,0xb44cff);
+// perigo chegando no Corrompido (golpe carregando perto, área marcada em cima dele, projétil perto): aí a esquiva é sempre esquiva de verdade
+function crRisk(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.dorm)continue;if(Math.hypot(e.x-p.x,e.z-p.z)<(e.rng?12:(e.rr||1.6)+2.5*(e.sz||1)+(e.boss?3:0)))return 1}
+  for(const f of BX)if(!f.go&&f.warn>0&&f.t<f.warn&&botInZone(f,p.x,p.z))return 1;
+  for(const a of EP){if(!a.m||(a.tg&&a.tg!==p))continue;if(Math.hypot(a.m.position.x-p.x,a.m.position.z-p.z)<5)return 1}return 0}
+// raio dos olhos (Corrompido); com perigo perto: concentrar, teleporte e explosão final dão lugar à esquiva, e a onda sai junto com ela
+function corrDash(){const gi=p.gi>0,gm=gi?1.25:1,rk=crRisk();
+  if(p.lzOn&&!rk){if(!p.lzc){p.lzc=1;toast('Raio concentrado!')}return true}
+  if(p.cbT>0&&p.cbK=='t'&&!rk){const q=p.clq&&p.clq.hp>0?p.clq:nearest(9);p.cbT=0;if(!q)return false;const a=aim(q);dmgE(q,1.6*gm,2,p.x,p.z,cmbAction('CTENT','DASH'));hitFx(q,Math.sin(a),Math.cos(a),2);ring(p.x,p.z,1.4,0xb44cff);
     p.x=q.x+Math.sin(a)*4;p.z=q.z+Math.cos(a)*4;bound(p);p.f=a+Math.PI;p.inv=.35;p.dg=0;p.clp=0;p.dcd=.4;ring(p.x,p.z,1.6,0xb44cff);puff(p.x,1,p.z,10,0xb44cff,4,3,.4,.14);return true}
-  if(p.cbT>0&&p.cbK=='o'){if(CD.cw>0)return false;CD.cw=1.2;p.cbT=0;p.dcd=.3;{const cm=cmbAction('CWAVE','DASH'),ak=AWK>=1?1.2:1;for(const s of AWK>=1?[0,-.35,.35]:[0])shot(p.f+s,{dmg:1.5*gm*(s?.7:1),sp:15,t:1.15,pc:6,hr:1.9*(gi?1.6:1)*ak,g:WVG,m:WVM,sc:(gi?1.7:1)*ak,cmv:cm})}shake=Math.max(shake,.2);return true}
-  if(gi&&p.gi>1.3){p.gi=1.2;p.dcd=.6;p.inv=.5;boom(p.x,p.z,9,10,24,cmbAction('GFIN','DASH'));ring(p.x,p.z,9,0xb44cff);ring(p.x,p.z,6,0x8dff5a);ring(p.x,p.z,3,0xffffff);puff(p.x,1,p.z,40,0xb44cff,10,8,.9,.25);shake=1.2;hs=.12;sfx('boss');toast('Explosão final!');return true}
+  if(p.cbT>0&&p.cbK=='o'){if(CD.cw>0)return false;CD.cw=1.2;p.cbT=0;if(!rk)p.dcd=.3;{const cm=cmbAction('CWAVE','DASH'),ak=AWK>=1?1.2:1;for(const s of AWK>=1?[0,-.35,.35]:[0])shot(p.f+s,{dmg:1.5*gm*(s?.7:1),sp:15,t:1.15,pc:6,hr:1.9*(gi?1.6:1)*ak,g:WVG,m:WVM,sc:(gi?1.7:1)*ak,cmv:cm})}shake=Math.max(shake,.2);return !rk}
+  if(gi&&p.gi>1.3&&!rk){p.gi=1.2;p.dcd=.6;p.inv=.5;boom(p.x,p.z,9,10,24,cmbAction('GFIN','DASH'));ring(p.x,p.z,9,0xb44cff);ring(p.x,p.z,6,0x8dff5a);ring(p.x,p.z,3,0xffffff);puff(p.x,1,p.z,40,0xb44cff,10,8,.9,.25);shake=1.2;hs=.12;sfx('boss');toast('Explosão final!');return true}
   return false}
 // por quadro: Corrompido
 function corrUpd(dt){if(wi!=10){if(SF.length)sfUpd(dt);return}const gi=p.gi>0,gm=gi?1.25:1;p.cbT-=dt;p.evT-=dt;if(p.evT<=0)p.ev=0;

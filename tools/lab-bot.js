@@ -134,13 +134,12 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     // golpe de chefe chegando sem esquiva pronta: quem defende vira para o chefe e segura a defesa (o escudo segura metade)
     if(pf.esq&&W[wi].par&&z[2]<.3&&p.dcd>0&&p.y<=.2&&(!zv||zv.blk)){const B=E.find(e=>e.boss&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<9);if(B){p.f=Math.atan2(B.x-p.x,B.z-p.z);J.x=J.z=0;hold('b',.45);applyHolds();ST.blkT=t+.45;return}}
     delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);
-    // Corrompido: logo depois do combo ○ a esquiva vira onda; quem conhece a classe solta a onda antes e guarda a esquiva para o fim do aviso
-    if(wi==10&&p.cbT>0&&p.cbK=='o'&&!(CD.cw>0)&&z[2]<.7&&z[2]>.32&&(!pf.hum||pf.corr>=.5)){dodge();return}if(p.dcd<=0&&z[2]<.3+(zv?zv.off:0)&&!(wi==10&&p.lzOn))dodge();return}}
+    // Corrompido (20/12): com perigo perto a esquiva dele é sempre esquiva de verdade (a onda sai junto), então não precisa de truque aqui
+    if(p.dcd<=0&&z[2]<.3+(zv?zv.off:0))dodge();return}}
   // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
   if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
   {const dg=pf.hum?(t>ST.dodgeT?hDanger():null):pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq?danger():null;if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=(pf.hum&&!pf.tm?.4:.22)&&!dg[2].boss&&(pf.hum?dg[3].blk:(p.dcd>0||Math.random()<.5))&&p.y<=.2;
     if(blk){p.f=Math.atan2(dg[2].x-p.x,dg[2].z-p.z);J.x=J.z=0;hold('b',.4);applyHolds();ST.blkT=t+.4;ST.dodgeT=t+.5;return}
-    if(wi==10&&(!pf.hum||pf.corr>=.5)&&(p.lzOn||p.gi>1.3||p.cbT>0&&p.cbK=='o'&&!(CD.cw>0))){delete ST.hold.b;tb=0;mv(dg[0],dg[1]);ST.dodgeT=t+.15;return}
     if(p.dcd<=0){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
@@ -194,7 +193,8 @@ function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=n
 function hitCtx(dm){const zall=BX.filter(f=>botInZone(f,p.x,p.z)||f.k=='zp'&&d2(f.x,f.z,p.x,p.z)<1.6).map(f=>f.k+(f.go?'!':'')).join(',');const ne=E.filter(e=>e.hp>0&&!e.dorm).map(e=>[e,d2(e.x,e.z,p.x,p.z)]).sort((a,b)=>a[1]-b[1])[0];const zs=BX.filter(f=>!f.go&&botInZone(f,p.x,p.z)).map(f=>f.k).join('');
   const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0,za:zall,dg:p.dg>0?1:0}}
 function run(n){const hu=ST.pf.hum;for(let i=0;i<n;i++){let w=i%3==0;if(hu&&ST.dq.length){const n0=ST.dq.length;ST.dq=ST.dq.filter(a=>a>t);if(ST.dq.length<n0)w=true}if(w)think();const h0=p.hp;try{loopBody(last+50)}catch(err){errLog(err)}if(hu)hSweep();ST.T+=.05;if(h0-p.hp>PMX*.08){ST.hits.push(hitCtx(h0-p.hp));if(ST.hits.length>8)ST.hits.shift()}
-    if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
+    if(FBS.ph==2&&ST.fb0==null)ST.fb0=ST.T;   // começo da luta com o chefe final (fbs = segundos de luta)
+    if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),fbs:ST.fb0!=null?Math.round(ST.T-ST.fb0):-1,abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.fb0=null;ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
   return st()}
 function st(){return{LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length}}

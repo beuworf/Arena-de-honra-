@@ -207,7 +207,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 46 | Outros inimigos (ninja, online) | `nDeco`, `ninAI`, `onAI` |
 | 47 | Chefes de fase e animação dos inimigos | `infAI`, `horAI`, `eAnim`, `dieAnim` |
 | 48 | IK dos braços | `armIK`, `armPose` |
-| 49 | Corrompido e Xamã | `corr`, `corrUpd`, `TOT`, `zCast`, `mkWolf` |
+| 49 | Corrompido e Xamã | `corr`, `corrUpd`, `corrDash`, `crRisk`, `TOT`, `zCast`, `mkWolf` |
 | 50 | Maquinista | `MQK`, `MCS`, `mqBuild`, `mqUpd` |
 | 51 | Armadilheiro | `TRPN`, `trPlant`, `trTrig`, `trUpd`, `trCombo`, `trLogHit` (tora rolante), `trEmit`/`trRemote` (efeitos no online) |
 | 52 | Óleo, alvo dos inimigos, Xamã | `ccTick`, `csTarget`, `sham` |
