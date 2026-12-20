@@ -194,7 +194,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 33 | Modelos extras e itens no chão | `DR`, `dropLoot`, `drUpd` |
 | 34 | Online | `NET`, `nemit`, `npres`, `netTick`, `onEv`, `onCmd`, `netSnap` |
 | 35 | Fases e portal | `LV`, `portOpen`, `lvlUp` |
-| 36 | Controle e chefes finais | `pad`, `FBS`, `brAI` … `sepAI`, `bossAI` |
+| 36 | Controle e chefes finais | `pad`, `FBS`, `brAI` … `sepAI`, `bossAI`; avisos de mecânica do chefe num lugar fixo, um por vez (`bmsg`/`bcall`/`bcDraw`, caixa `#phh`; o guia do Faraó `phHint` divide o mesmo lugar e o Sol de Rá tem prioridade; conquistas esperam o fim da luta em `achPopNext`) |
 | 37 | Recorde, pausa, números de dano | `setPause`, `dmgNum` |
 | 38 | Chefes secretos (modelos) | `SEC`, `cerbBuild` |
 | 39 | Missões | `MSD`, `msStart`, `msUpd` |

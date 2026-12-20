@@ -4,9 +4,25 @@
 //   'bom'        joga direito com golpes simples: esquiva de golpe carregado e de projétil, sai das áreas marcadas, pega poção, faz missão, abre baú, compra na loja
 //   'estrategico' o 'bom' + usa o kit da classe (invocações, torretas, totens, armadilhas, magias): é a régua das classes de estratégia
 //   'descuidado' vai reto no inimigo mais perto, só aperta ○, não desvia, não pega poção (mas faz a missão, senão o chefe nunca vem)
+//   'noob' / 'mediano' / 'pro' (20/12) jogadores "de gente": cada aviso é visto ou não (sorteio único), com tempo de reação humano; parâmetros na tabela HU abaixo
 // Nada aqui muda o jogo: o robô só mexe nas mesmas entradas do jogador (J, tO/tT/tb, p.bl/bh/bs/br, dodge, jump) e nas mesmas funções dos botões.
 window.LAB=(()=>{
 const P={bom:{esq:.85,zona:.95,pocao:1,kit:0,mix:1,reac:.75},estrategico:{esq:.85,zona:.95,pocao:1,kit:1,mix:1,reac:.75},descuidado:{esq:0,zona:0,pocao:0,kit:0,mix:0,reac:0}};
+// Perfis humanos: tudo o que muda entre noob, mediano e pro fica aqui (LAB_HU='{"noob":{"ve":.3}}' troca valores sem editar)
+//  ve / vz / vp  chance de reagir a um golpe carregado / área marcada no chão / projétil (sorteada uma vez por aviso)
+//  rt            tempo de reação em segundos [média, desvio], contado de quando o aviso aparece
+//  tm            1 = espera o fim da carga para esquivar (quem conhece o tempo do golpe); 0 = esquiva assim que reage
+//  tim           erro de tempo (s) ao esquivar/pular no fim de uma área marcada; bloq = chance de defender (classes com escudo/defesa)
+//  pocao/pocaoP  vida (fração) em que lembra de ir atrás de poção e a chance de lembrar; foge/fogeP/fogeS = vida, chance e segundos de recuar
+//  ataque        chance de apertar golpe a cada decisão (0,15 s) com inimigo ao alcance; tri = chance de △ no lugar do ○ (quem só aperta ○)
+//  mix           mistura golpes e habilidades simples da classe; kit = chance por decisão de usar o kit de estratégia; corr = truques do Corrompido
+//  foco          vai no chefe/curandeiro primeiro; bau = abre o baú; zah = chance de desviar de área marcada no caminho
+//  dist          distância de tiro de quem não sabe se posicionar (0 = a da classe); mash = chance de apertar esquiva quando agarrado
+const HU={
+  noob:   {ve:.2, vz:.35,vp:.1, rt:[.55,.15],tm:0,tim:.25,bloq:0,  pocao:.2, pocaoP:.4, foge:.15,fogeP:.35,fogeS:3,ataque:.7, tri:.15,mix:0,kit:.03,corr:0, foco:0,bau:0,zah:0,  dist:4,mash:.4},
+  mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6},
+  pro:    {ve:.9, vz:.95,vp:.75,rt:[.25,.05],tm:1,tim:.05,bloq:.5, pocao:.4, pocaoP:1,  foge:.25,fogeP:1,  fogeS:6,ataque:1,  tri:0,  mix:1,kit:1,  corr:1, foco:1,bau:1,zah:.95,dist:0,mash:.7}};
+for(const k in HU)P[k]=Object.assign({hum:1,esq:1,zona:1,pocao:1},HU[k],(window.LAB_HU||{})[k]||{});
 const RNG=[3,6,9,11];                  // classes que lutam de longe (Arqueiro, Mago, Necromante, Xamã); o Maquinista bate de chave e deixa as torretas atirarem
 const ST={pf:P.bom,mode:'bom',hold:{},wp:null,wpT:0,shopLV:-1,stuck:0,lx:0,lz:0,dodgeT:0,log:[],ph:[],lvIn:1,tIn:0,kills0:0,dmg0:0,hrt0:0,el:0};
 const d2=(a,b,x,z)=>Math.hypot(a-x,b-z);
@@ -22,10 +38,43 @@ function danger(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.wind>.35||e.rng
   // bolas de fogo e projéteis de chefe (área que anda: k 'zp')
   for(const f of BX){if(f.k!='zp'||f.go||!f.vx&&!f.vz)continue;const d=d2(f.x,f.z,p.x,p.z);if(d>4.5)continue;const v=Math.hypot(f.vx,f.vz)||1;if(((p.x-f.x)*f.vx+(p.z-f.z)*f.vz)/v/d>.8)return [-f.vz,f.vx]}
   for(const a of EP){if(a.vis||!a.m||(a.tg&&a.tg!==p))continue;const x=a.m.position.x,z=a.m.position.z,d=d2(x,z,p.x,p.z);if(d>4)continue;const v=Math.hypot(a.vx,a.vz)||1;if(((p.x-x)*a.vx+(p.z-z)*a.vz)/v/d>.7)return [-a.vz,a.vx]}return null}
+// perfis humanos: sorteio normal (Box-Muller) e tempo de reação de uma pessoa
+function hG(){return Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(PI2*Math.random())}
+function hRt(){const r=ST.pf.rt;return Math.max(.15,r[0]+r[1]*hG())}
+// novo aviso visto: sorteia se a pessoa vai reagir, quando (ago = há quanto tempo o aviso já existe) e o erro de tempo dela
+function hNew(o,c,ago){const pf=ST.pf,v={ok:Math.random()<c,at:t-(ago||0)+hRt(),off:hG()*pf.tim,blk:Math.random()<pf.bloq};ST.ev.set(o,v);ST.hc[0]++;if(v.ok)ST.hc[1]++;if(v.ok&&v.at>t)ST.dq.push(v.at)}
+// aviso a que a pessoa já reagiu (viu e o tempo de reação passou)
+function hOk(o){const v=ST.ev.get(o);return v&&v.ok&&t>=v.at?v:null}
+// varredura de cada quadro: anota cada golpe carregado que começa, cada área marcada e cada projétil novo
+function hSweep(){const pf=ST.pf,n=new Set();
+  for(const e of E){const w=e.hp>0&&e.wind>0?e.wind:0,o=ST.wv.get(e)||0;if(w>o+.01&&!e.rng)hNew(e,pf.ve);ST.wv.set(e,w)}
+  for(const f of BX){n.add(f);if(!ST.bs.has(f))hNew(f,f.k=='zp'?pf.vp:pf.vz,f.warn>0?Math.min(f.t||0,f.warn):0)}
+  for(const a of EP){n.add(a);if(!ST.bs.has(a))hNew(a,pf.vp)}ST.bs=n;
+  if(p.dg>0&&!ST.dg0)ST.hc[2]++;ST.dg0=p.dg>0;if(p.pdT>t+1.1&&p.pdT!==ST.pd0){ST.pd0=p.pdT;ST.hc[3]++}}
+// perigo que a pessoa viu: golpe carregado perto (pro espera o fim da carga) ou projétil chegando
+function hDanger(){const pf=ST.pf;
+  for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.rng)continue;const v=hOk(e);if(!v||pf.tm&&e.wind>.35+v.off)continue;const d=d2(e.x,e.z,p.x,p.z);if(d<(e.rr||1.6)+1.6*(e.sz||1)+(e.boss?1.5:0))return [p.x-e.x,p.z-e.z,e,v]}
+  for(const f of BX){if(f.k!='zp'||f.go||!f.vx&&!f.vz)continue;const d=d2(f.x,f.z,p.x,p.z);if(d>4.5)continue;const v=Math.hypot(f.vx,f.vz)||1;if(((p.x-f.x)*f.vx+(p.z-f.z)*f.vz)/v/d>.8&&hOk(f))return [-f.vz,f.vx,null,hOk(f)]}
+  for(const a of EP){if(a.vis||!a.m||(a.tg&&a.tg!==p))continue;const x=a.m.position.x,z=a.m.position.z,d=d2(x,z,p.x,p.z);if(d>4)continue;const v=Math.hypot(a.vx,a.vz)||1;if(((p.x-x)*a.vx+(p.z-z)*a.vz)/v/d>.7&&hOk(a))return [-a.vz,a.vx,null,hOk(a)]}return null}
 // área marcada no chão que ainda vai explodir: direção para sair (igual ao BOT aliado)
-function zoneEsc(){for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||!botInZone(f,p.x,p.z))continue;let ax=p.x-f.x,az=p.z-f.z;if(f.k=='zu'){ax=f.x-p.x;az=f.z-p.z}if(Math.hypot(ax,az)<.25){ax=1;az=.3}
-    const left=f.warn-f.t;if(f.k=='zl'){let mx_=Math.cos(f.f),mz_=-Math.sin(f.f);if((p.x-f.x)*mx_+(p.z-f.z)*mz_<0){mx_=-mx_;mz_=-mz_}return[mx_,mz_,left]}return[ax,az,left]}return null}
+function zoneEsc(ok){for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||!botInZone(f,p.x,p.z)||ok&&!ok(f))continue;let ax=p.x-f.x,az=p.z-f.z;if(f.k=='zu'){ax=f.x-p.x;az=f.z-p.z}if(Math.hypot(ax,az)<.25){ax=1;az=.3}
+    const left=f.warn-f.t;if(f.k=='zl'){let mx_=Math.cos(f.f),mz_=-Math.sin(f.f);if((p.x-f.x)*mx_+(p.z-f.z)*mz_<0){mx_=-mx_;mz_=-mz_}return[mx_,mz_,left,f]}return[ax,az,left,f]}return null}
 function zoneAhead(dx,dz){const l=Math.hypot(dx,dz)||1;for(const f of BX){if(f.go||!(f.warn>0)||f.t>=f.warn||f.k=='zu')continue;if(botInZone(f,p.x+dx/l*1.2,p.z+dz/l*1.2))return 1}return 0}
+// linha reta livre de obstáculos (círculos de OB, como o phCover do jogo, com folga do corpo)
+function lineFree(x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,L2=dx*dx+dz*dz||1;for(const o of OB){const u=((o[0]-x0)*dx+(o[1]-z0)*dz)/L2;if(u<0||u>1)continue;if(Math.hypot(o[0]-x0-dx*u,o[1]-z0-dz*u)<o[2]+.45)return false}return true}
+// desvio de obstáculo (todos os perfis): ao travar, contorna pela tangente para o lado do alvo por 1,5–2 s ou até a linha ficar livre;
+// 3 travadas seguidas sem sair = vai a um ponto aleatório a 6–10 m antes de voltar ao alvo. luta=1: sem o pulo de emergência
+function nav(gx,gz,luta){const A=ST.av,mvg=Math.hypot(J.x,J.z)>.1;
+  if(A&&mvg){if(A.rw){const dx=A.rw[0]-p.x,dz=A.rw[1]-p.z;if(t>A.end||Math.hypot(dx,dz)<1.2)ST.av=null;else mv(dx,dz)}
+    else{const o=A.o,rx=p.x-o[0],rz=p.z-o[1],rl=Math.hypot(rx,rz)||1;if(t>A.end||t>A.t0+.4&&lineFree(p.x,p.z,gx,gz))ST.av=null;else{const tx=-rz/rl*A.s,tz=rx/rl*A.s,c=rl<o[2]+.9?.35:rl>o[2]+1.8?-.25:0;mv(tx+rx/rl*c,tz+rz/rl*c)}}}
+  if(t-ST.nt<.14)return;const md=Math.hypot(p.x-ST.lx,p.z-ST.lz);ST.lx=p.x;ST.lz=p.z;ST.nt=t;
+  if(!mvg||md>.08||p.att>0||p.dg>0||ST.blkT>t||p.y>.2||luta&&lineFree(p.x,p.z,gx,gz)){ST.stuck=0;return}if(++ST.stuck<4)return;ST.stuck=0;
+  if(t-ST.avT>10)ST.avN=0;ST.avT=t;ST.nStk=(ST.nStk||0)+1;
+  if(++ST.avN>=3){ST.avN=0;let b=null;for(let k=0;k<8;k++){const a=Math.random()*PI2,r=6+Math.random()*4,x=p.x+Math.sin(a)*r,z=p.z+Math.cos(a)*r;if(Math.hypot(x,z)>58)continue;b=[x,z];if(lineFree(p.x,p.z,x,z))break}if(b){ST.av={rw:b,end:t+3};mv(b[0]-p.x,b[1]-p.z);return}}
+  let ob=null,bs=1.1;for(const o of OB){const dd=Math.hypot(p.x-o[0],p.z-o[1])-o[2];if(dd<bs){bs=dd;ob=o}}
+  if(!ob){if(!luta){const a=J.x;J.x=-J.z;J.z=a;jump()}return}
+  const rx=p.x-ob[0],rz=p.z-ob[1],gdx=gx-p.x,gdz=gz-p.z;let s=(-rz*gdx+rx*gdz)>=0?1:-1;if(ST.avO===ob)s=-ST.avS;ST.avO=ob;ST.avS=s;
+  ST.av={o:ob,s,t0:t,end:t+1.5+Math.random()*.5};nav(gx,gz,luta)}
 // loja: mesma lógica de compra dos BOTs (plano IREC da classe), comprando de verdade pelo vdBuy
 function shop(){const b={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};let n=0;
   for(let k=0;k<10;k++){b.pt=XL.pt;b.inv=XL.inv;const id=botWant(b);if(id==null)break;VND.flt='';VND.items=vdItems();let i=VND.items.indexOf(id);if(i<0)break;const pt0=XL.pt,n0=XL.inv.length;vdBuy(i);if(XL.pt===pt0&&XL.inv.length===n0)break;n++}
@@ -56,7 +105,7 @@ function corrB(q,d){if(wi!=10||!ST.pf.mix||!q)return 0;const gi=p.gi>0,near_=r=>
     if(q.boss||n>=3){p.f=a;hold('b',q.boss?1.2:.9);applyHolds();return 1}}
   return 0}
 // golpes "normais" por classe (perfil bom): uma mistura simples que qualquer jogador usa
-function press(q,d){const w=wi,r=Math.random();if(!ST.pf.mix){p.bl=.12;return}
+function press(q,d){const w=wi,r=Math.random(),pf=ST.pf;if(!pf.mix&&!(pf.hum&&Math.random()<pf.kit)){if(pf.hum&&r<pf.tri)p.bh=.12;else p.bl=.12;return}
   if(w==10&&(E.some(e=>e.hp>0&&e.boss&&e.wind>0&&!e.rng&&d2(e.x,e.z,p.x,p.z)<6*(e.sz||1))||zoneEsc()))return;
   if(w==3){if(d<2.5&&r<.4)p.bs=.12;else if(r<.12&&!(CD.cone>0))p.br=.12;else p.bl=.12;return}
   if(w==4){if(r<.3)p.bh=.12;else if(r<.45)p.bs=.12;else p.bl=.12;return}
@@ -75,34 +124,40 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   if(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);
   // Corrompido: segundo pulo no ar com a barra cheia = forma gigante
   if(wi==10&&ST.cgJ>t&&p.y>.3&&!(p.gi>0)&&pst>=100){jump();ST.cgJ=0;return}
-  if(p.mmg||p.dgr){if(Math.random()<.7)dodge();return}
+  if(p.mmg||p.dgr){if(Math.random()<(pf.mash||.7))dodge();return}
   // 1) perigo: área marcada e golpe/projétil chegando
   // sai andando; se não der tempo, rola na hora do golpe (a esquiva tem invencibilidade)
   // área de chefe com aviso de pular ("pule!"): pula no fim do aviso em vez de tentar sair (são grandes demais para sair a pé)
-  if(pf.zona){const jz=BX.find(f=>!f.go&&f.warn>0&&f.t<f.warn&&f.m&&/pule/i.test(f.m)&&botInZone(f,p.x,p.z));if(jz){if(jz.warn-jz.t<.22&&p.y<=.2&&Math.random()<pf.zona)jump();return}}
-  if(Math.random()<pf.zona){const z=zoneEsc();if(z){
+  if(pf.zona){const jz=BX.find(f=>!f.go&&f.warn>0&&f.t<f.warn&&f.m&&/pule/i.test(f.m)&&botInZone(f,p.x,p.z)&&(!pf.hum||hOk(f)));if(jz){const v=pf.hum?hOk(jz):null;if(jz.warn-jz.t<.22+(v?v.off:0)&&p.y<=.2&&(v||Math.random()<pf.zona))jump();return}}
+  // perfis humanos: só as áreas que a pessoa viu, depois do tempo de reação
+  const z=pf.hum?zoneEsc(hOk):Math.random()<pf.zona?zoneEsc():null,zv=z&&pf.hum?hOk(z[3]):null;{if(z){
     // golpe de chefe chegando sem esquiva pronta: quem defende vira para o chefe e segura a defesa (o escudo segura metade)
-    if(pf.esq&&W[wi].par&&z[2]<.3&&p.dcd>0&&p.y<=.2){const B=E.find(e=>e.boss&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<9);if(B){p.f=Math.atan2(B.x-p.x,B.z-p.z);J.x=J.z=0;hold('b',.45);applyHolds();ST.blkT=t+.45;return}}
+    if(pf.esq&&W[wi].par&&z[2]<.3&&p.dcd>0&&p.y<=.2&&(!zv||zv.blk)){const B=E.find(e=>e.boss&&e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<9);if(B){p.f=Math.atan2(B.x-p.x,B.z-p.z);J.x=J.z=0;hold('b',.45);applyHolds();ST.blkT=t+.45;return}}
     delete ST.hold.b;tb=0;ST.blkT=0;mv(z[0],z[1]);
     // Corrompido: logo depois do combo ○ a esquiva vira onda; quem conhece a classe solta a onda antes e guarda a esquiva para o fim do aviso
-    if(wi==10&&p.cbT>0&&p.cbK=='o'&&!(CD.cw>0)&&z[2]<.7&&z[2]>.32){dodge();return}if(p.dcd<=0&&z[2]<.3&&!(wi==10&&p.lzOn))dodge();return}}
+    if(wi==10&&p.cbT>0&&p.cbK=='o'&&!(CD.cw>0)&&z[2]<.7&&z[2]>.32&&(!pf.hum||pf.corr>=.5)){dodge();return}if(p.dcd<=0&&z[2]<.3+(zv?zv.off:0)&&!(wi==10&&p.lzOn))dodge();return}}
   // classes com defesa (Guardião, Disciplinado, Berserk, Paladino, Monge): contra golpe corpo a corpo de frente, defende na hora (parry) metade das vezes
   if(pf.esq&&(ST.blkT>t)){J.x=J.z=0;return}
-  if(pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq){const dg=danger();if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=.22&&!dg[2].boss&&(p.dcd>0||Math.random()<.5)&&p.y<=.2;
+  {const dg=pf.hum?(t>ST.dodgeT?hDanger():null):pf.esq&&t>ST.dodgeT&&Math.random()<pf.esq?danger():null;if(dg){const blk=(wi<3||wi==7||wi==8)&&dg[2]&&dg[2].wind<=(pf.hum&&!pf.tm?.4:.22)&&!dg[2].boss&&(pf.hum?dg[3].blk:(p.dcd>0||Math.random()<.5))&&p.y<=.2;
     if(blk){p.f=Math.atan2(dg[2].x-p.x,dg[2].z-p.z);J.x=J.z=0;hold('b',.4);applyHolds();ST.blkT=t+.4;ST.dodgeT=t+.5;return}
-    if(wi==10&&(p.lzOn||p.gi>1.3||p.cbT>0&&p.cbK=='o'&&!(CD.cw>0))){delete ST.hold.b;tb=0;mv(dg[0],dg[1]);ST.dodgeT=t+.15;return}
+    if(wi==10&&(!pf.hum||pf.corr>=.5)&&(p.lzOn||p.gi>1.3||p.cbT>0&&p.cbK=='o'&&!(CD.cw>0))){delete ST.hold.b;tb=0;mv(dg[0],dg[1]);ST.dodgeT=t+.15;return}
     if(p.dcd<=0){mv(dg[0],dg[1]);dodge();ST.dodgeT=t+.6;return}}}
   let q=near(40),d=q?d2(q.x,q.z,p.x,p.z):1e9,gx=null,gz=null,stop=1.2,fight=true;
   // jogador bom foca o chefe (e o curandeiro/estandarte) quando não tem ninguém colado nele
-  if(pf.mix&&q&&d>2){let bq=null,bs=1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.k=='fz')continue;const k=e.boss?.5:(e.k=='pb'||e.k=='h'||e.k=='v')?.6:1;if(k==1)continue;const dd=d2(e.x,e.z,p.x,p.z)*k;if(dd<bs){bs=dd;bq=e}}if(bq&&bs<d){q=bq;d=d2(q.x,q.z,p.x,p.z)}}
+  if((pf.hum?pf.foco:pf.mix)&&q&&d>2){let bq=null,bs=1e9;for(const e of E){if(!(e.hp>0)||e.dorm||e.k=='fz')continue;const k=e.boss?.5:(e.k=='pb'||e.k=='h'||e.k=='v')?.6:1;if(k==1)continue;const dd=d2(e.x,e.z,p.x,p.z)*k;if(dd<bs){bs=dd;bq=e}}if(bq&&bs<d){q=bq;d=d2(q.x,q.z,p.x,p.z)}}
   // Faraó (fase 3): enquanto ele flutua e conjura, fica na sombra de um obelisco (o mesmo lugar que o jogo marca no chão); no chão, bate
-  if(pf.mix){const B=E.find(o=>o.k=='F3'&&o.hp>0),ra=BX.find(f=>f.k=='ra'&&!f.go);if((ra||(B&&B.phf!==0))&&PHO.ob.length){const sx=ra?ra.x:B.x,sz=ra?ra.z:B.z;let best=null,bd=1e9;
+  if(pf.mix||pf.hum){const B=E.find(o=>o.k=='F3'&&o.hp>0),ra=BX.find(f=>f.k=='ra'&&!f.go);if((ra?!pf.hum||hOk(ra):B&&B.phf!==0&&(!pf.hum||pf.foco))&&PHO.ob.length){const sx=ra?ra.x:B.x,sz=ra?ra.z:B.z;let best=null,bd=1e9;
     for(const o of PHO.ob){const dx=o[0]-sx,dz=o[1]-sz,d=Math.hypot(dx,dz);if(d<2.2)continue;const ux=dx/d,uz=dz/d,off=o[2]+.3+2.2,tx=o[0]+ux*(off-.66),tz=o[1]+uz*(off-.66),pd=d2(tx,tz,p.x,p.z);if(pd<bd){bd=pd;best=[tx,tz]}}
     if(best){if(bd>.5&&!(phCover(sx,sz,p.x,p.z)&&!ra&&bd<2))mv(best[0]-p.x,best[1]-p.z);const q2=near(3.2);if(q2&&!q2.boss)press(q2,d2(q2.x,q2.z,p.x,p.z));else if(wi==7&&B&&!ra&&!(CD.mh>0)&&bd<1)p.thq=.05;else if(wi==8&&B&&!ra&&bd<1){if(p.y>.2){if(!(CD.pb>0))p.bl=.12}else if(!(CD.pb>0))jump()}return}}}
   // 2) vida baixa: poção perto ou recuar
-  if(pf.pocao&&p.hp<PMX*.4){let bp=null,bd=28;for(const o of DR)if(o.k=='p'||o.k=='h'){const dd=d2(o.x,o.z,p.x,p.z);if(dd<bd){bd=dd;bp=o}}if(bp){gx=bp.x;gz=bp.z;stop=.2;fight=d<2.2}else if(q&&d<5&&p.hp<PMX*.25){mv(p.x-q.x,p.z-q.z);if(p.dcd<=0&&Math.random()<.3)dodge();return}}
+  // perfis humanos: lembra (ou não) da poção uma vez por aperto; às vezes recua por alguns segundos com a vida muito baixa
+  if(pf.hum){const lo=p.hp<PMX*pf.pocao;if(p.hp>PMX*(pf.pocao+.15))ST.lowE=0;else if(lo&&!ST.lowE){ST.lowE=1;ST.lowP=Math.random()<pf.pocaoP}
+    if(p.hp>PMX*(pf.foge+.15))ST.fgE=0;else if(p.hp<PMX*pf.foge&&!ST.fgE){ST.fgE=1;ST.fgT=Math.random()<pf.fogeP?t+pf.fogeS:0}
+    if(lo&&ST.lowP){let bp=null,bd=28;for(const o of DR)if(o.k=='p'||o.k=='h'){const dd=d2(o.x,o.z,p.x,p.z);if(dd<bd){bd=dd;bp=o}}if(bp){gx=bp.x;gz=bp.z;stop=.2;fight=d<2.2}}
+    if(gx===null&&q&&d<6&&ST.fgT>t){mv(p.x-q.x,p.z-q.z);if(p.dcd<=0&&Math.random()<pf.ve*.3)dodge();return}}
+  else if(pf.pocao&&p.hp<PMX*.4){let bp=null,bd=28;for(const o of DR)if(o.k=='p'||o.k=='h'){const dd=d2(o.x,o.z,p.x,p.z);if(dd<bd){bd=dd;bp=o}}if(bp){gx=bp.x;gz=bp.z;stop=.2;fight=d<2.2}else if(q&&d<5&&p.hp<PMX*.25){mv(p.x-q.x,p.z-q.z);if(p.dcd<=0&&Math.random()<.3)dodge();return}}
   // Corrompido: fragmento de alma por perto (cura e enche a barra) — vai buscar quando ninguém está colado
-  if(gx===null&&wi==10&&pf.mix&&SF.length&&!(p.gi>0)&&(p.hp<PMX*.85||pst<100)){let bf=null,bd=12;for(const f of SF){const dd=d2(f.x,f.z,p.x,p.z);if(dd<bd){bd=dd;bf=f}}if(bf&&(d>2.5||p.hp<PMX*.5)){gx=bf.x;gz=bf.z;stop=.3;fight=d<2.2}}
+  if(gx===null&&wi==10&&pf.mix&&(!pf.hum||pf.corr>=.5)&&SF.length&&!(p.gi>0)&&(p.hp<PMX*.85||pst<100)){let bf=null,bd=12;for(const f of SF){const dd=d2(f.x,f.z,p.x,p.z);if(dd<bd){bd=dd;bf=f}}if(bf&&(d>2.5||p.hp<PMX*.5)){gx=bf.x;gz=bf.z;stop=.3;fight=d<2.2}}
   // 3) fim de fase: loja e portal
   if(gx===null&&typeof PGT!='undefined'&&PGT){if(VND.g&&ST.shopLV!==LV){gx=VND.x;gz=VND.z;stop=2.4;fight=d<3;if(d2(VND.x,VND.z,p.x,p.z)<3.4)shop()}else{gx=PGT.x;gz=PGT.z;stop=0;fight=false}}
   // 4) missão (o chefe só aparece com ela feita)
@@ -112,25 +167,24 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     else if(D.t=='e'&&MS.npc){const n=MS.npc,dn=d2(n.x,n.z,p.x,p.z);const qn=near(9,e=>d2(e.x,e.z,n.x,n.z)<7);if(qn){q=qn;d=d2(q.x,q.z,p.x,p.z)}else if(dn>4){gx=n.x;gz=n.z;stop=2;fight=d<3}}
     else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}}}
   // Maquinista estratégico: desmonta o que quebrou (devolve peças) e monta de novo
-  if(gx===null&&pf.kit&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
+  if(gx===null&&(pf.hum?pf.kit>=.25:pf.kit)&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
-  if(gx===null&&pf.pocao&&MS.on&&MS.bx&&!MS.bx[2]&&MS.bg&&(!q||d>7)){gx=MS.bx[0];gz=MS.bx[1];stop=.4;fight=false}
+  if(gx===null&&(pf.hum?pf.bau:pf.pocao)&&MS.on&&MS.bx&&!MS.bx[2]&&MS.bg&&(!q||d>7)){gx=MS.bx[0];gz=MS.bx[1];stop=.4;fight=false}
   // 6) luta
-  if(gx===null&&q){const dx=q.x-p.x,dz=q.z-p.z,rg=RNG.includes(wi)&&pf.mix;let want=rg?(wi==9?5:wi==12?6:7):1.6+(q.sz||1)*.4;
-    if(d>want+.6)mv(dx,dz);else if(rg&&d<want-2.5)mv(-dx,-dz);else if(rg&&pf.mix)mv(-dz*.5,dx*.5);
-    if(pf.zona&&zoneAhead(J.x,J.z)){J.x=-J.x;J.z=-J.z}
+  if(gx===null&&q){const dx=q.x-p.x,dz=q.z-p.z,rg=RNG.includes(wi)&&(pf.mix||pf.hum);let want=rg?(pf.dist||(wi==9?5:wi==12?6:7)):1.6+(q.sz||1)*.4;
+    if(d>want+.6){mv(dx,dz);nav(q.x,q.z,1)}else if(rg&&pf.mix&&d<want-2.5)mv(-dx,-dz);else if(rg&&pf.mix)mv(-dz*.5,dx*.5);
+    if((pf.hum?Math.random()<pf.zah:pf.zona)&&zoneAhead(J.x,J.z)){J.x=-J.x;J.z=-J.z}
     // vira para o alvo quando está parado (a mira do toque faz o resto)
     if(Math.hypot(J.x,J.z)<.1)p.f=Math.atan2(dx,dz);
-    if(wi==10&&d<16&&corrB(q,d))return;
-    const reach=rg?(wi==9?14:12):want+1.4;if(d<reach&&Math.random()<(pf.reac||.6)+.25){if(!(pf.kit&&kit(q,d)))press(q,d)}return}
+    if(wi==10&&d<16&&(!pf.hum||Math.random()<pf.corr)&&corrB(q,d))return;
+    const reach=rg?(wi==9?14:12):want+1.4;if(d<reach&&Math.random()<(pf.hum?pf.ataque:(pf.reac||.6)+.25)){if(!((pf.hum?Math.random()<pf.kit:pf.kit)&&kit(q,d)))press(q,d)}return}
   if(gx===null){if(!ST.wp||t>ST.wpT||d2(ST.wp[0],ST.wp[1],p.x,p.z)<2){const a=Math.random()*PI2,r=Math.random()*25;ST.wp=[Math.sin(a)*r,Math.cos(a)*r];ST.wpT=t+5}gx=ST.wp[0];gz=ST.wp[1]}
-  const dx=gx-p.x,dz=gz-p.z,dd=Math.hypot(dx,dz);if(dd>stop)mv(dx,dz);
-  if(pf.zona&&zoneAhead(J.x,J.z)){const a=J.x;J.x=-J.z;J.z=a}
+  const dx=gx-p.x,dz=gz-p.z,dd=Math.hypot(dx,dz);if(dd>stop){mv(dx,dz);nav(gx,gz,0)}else ST.av=null;
+  if((pf.hum?Math.random()<pf.zah:pf.zona)&&zoneAhead(J.x,J.z)){const a=J.x;J.x=-J.z;J.z=a}
   // anda preso num obstáculo: pula/esquiva de lado
-  if(Math.hypot(p.x-ST.lx,p.z-ST.lz)<.05&&dd>stop+.5){if(++ST.stuck>6){ST.stuck=0;const a=J.x;J.x=-J.z;J.z=a;jump()}}else ST.stuck=0;ST.lx=p.x;ST.lz=p.z;
   if(fight&&q&&d<3)press(q,d)}
 // começa uma run: classe w, raça 0 (Humano), dificuldade dif, perfil pf, sem BOTs aliados
-function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};
+function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=null;ST.avN=0;ST.avT=0;ST.nt=0;ST.nStk=0;ST.avO=null;ST.ev=new WeakMap();ST.wv=new WeakMap();ST.bs=new Set();ST.dq=[];ST.lowE=ST.fgE=0;ST.fgT=0;ST.hc=[0,0,0,0];ST.dg0=0;ST.pd0=0;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};
   try{localStorage.setItem('arena_dif',String(dif))}catch(e){}DIFS=dif;BOT.n=0;CAMV=0;setRace(0);showScr('play');start(w);const c=document.getElementById('cls');if(c)c.style.display='none';
   // atalho para as fases do fim: pula direto para a fase 'fase' com nível 'nv' e 'pts' pontos para a loja (compra o plano da classe na hora)
   if(fase>1){for(let i=1;i<fase;i++)lvlUp();if(nv>1)xGain(Math.max(0,(()=>{let s_=0;for(let l=XL.lv;l<nv;l++)s_+=10+l*8;return s_-XL.xp})()),0);while(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);if(pts){XL.pt+=pts;VND.g=VND.g||null;const b_={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};for(let k=0;k<10;k++){b_.pt=XL.pt;const id=botWant(b_);if(id==null)break;VND.flt='';VND.items=vdItems();const i=VND.items.indexOf(id);if(i<0)break;const p0=XL.pt;vdBuy(i);if(XL.pt===p0)break}}}
@@ -139,9 +193,9 @@ function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.ph=[
 // o que tirou vida neste quadro (para saber do que o robô morre)
 function hitCtx(dm){const zall=BX.filter(f=>botInZone(f,p.x,p.z)||f.k=='zp'&&d2(f.x,f.z,p.x,p.z)<1.6).map(f=>f.k+(f.go?'!':'')).join(',');const ne=E.filter(e=>e.hp>0&&!e.dorm).map(e=>[e,d2(e.x,e.z,p.x,p.z)]).sort((a,b)=>a[1]-b[1])[0];const zs=BX.filter(f=>!f.go&&botInZone(f,p.x,p.z)).map(f=>f.k).join('');
   const ep=EP.some(a=>!a.vis&&a.m&&d2(a.m.position.x,a.m.position.z,p.x,p.z)<2);return{dm:Math.round(dm),T:Math.round(ST.T),f:LV,fb:FBS.ph,e:ne?ne[0].k+(ne[0].boss?'*':'')+'@'+ne[1].toFixed(1):'',z:zs,pj:ep?1:0,inv:p.inv>0?1:0,za:zall,dg:p.dg>0?1:0}}
-function run(n){for(let i=0;i<n;i++){if(i%3==0)think();const h0=p.hp;try{loopBody(last+50)}catch(err){errLog(err)}ST.T+=.05;if(h0-p.hp>PMX*.08){ST.hits.push(hitCtx(h0-p.hp));if(ST.hits.length>8)ST.hits.shift()}
+function run(n){const hu=ST.pf.hum;for(let i=0;i<n;i++){let w=i%3==0;if(hu&&ST.dq.length){const n0=ST.dq.length;ST.dq=ST.dq.filter(a=>a>t);if(ST.dq.length<n0)w=true}if(w)think();const h0=p.hp;try{loopBody(last+50)}catch(err){errLog(err)}if(hu)hSweep();ST.T+=.05;if(h0-p.hp>PMX*.08){ST.hits.push(hitCtx(h0-p.hp));if(ST.hits.length>8)ST.hits.shift()}
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
   return st()}
-function st(){return{LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length}}
+function st(){return{LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length}}
 return{begin,run,st,ST}})();
