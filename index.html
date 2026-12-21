@@ -317,13 +317,17 @@ body.led #xup{display:flex!important;z-index:31;pointer-events:auto}
 #rank td:first-child,#rank th:first-child{text-align:left}#rank tr.top td{color:var(--gold-hi);font-weight:700}#rsum{font-size:13px;color:var(--muted)}
 html.frot{--sat:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-left,0px);--sal:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-bottom,0px)}
 html.frot body{position:fixed;left:0;top:0;width:var(--fw,100vh);height:var(--fh,100vw);transform:translate(var(--fh,100vw),0) rotate(90deg);transform-origin:0 0}
-/* combo compacto (só a letra e a barra), tamanho do HUD (--hs) e aviso de conquista compacto */
-#cmbMeta,#cmbMsg,#cmbMsg.on{display:none!important}
-#cmb.on{display:flex;align-items:center;gap:7px;justify-self:start;width:max-content;padding:3px 8px 3px 6px;border-radius:8px;border-width:1px;gap:6px}
+/* combo compacto (letra, barra e multiplicador; a mensagem aparece numa plaquinha logo abaixo e some sozinha), tamanho do HUD (--hs) e aviso de conquista compacto */
+#cmbMeta{display:none!important}
+#cmb.on{display:flex;align-items:center;gap:7px;justify-self:start;width:max-content;padding:3px 8px 3px 6px;border-radius:8px;border-width:1px;gap:6px;position:relative}
 #cmbTop{display:contents}
 #cmbRank{font-size:19px;min-width:22px}
 #cmbBar{width:78px;height:6px}
-@media (pointer:coarse){#cmb.on{padding:2px 7px 2px 5px}#cmbRank{font-size:15px;min-width:18px}#cmbBar{width:62px;height:5px}}
+#cmbX{font-family:var(--fn);font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;min-width:30px}#cmbX.up{color:var(--gold)}
+#cmbMsg{position:absolute;left:0;top:calc(100% + 5px);white-space:nowrap;padding:2px 7px;font-size:11.5px;line-height:1.25;background:rgba(26,21,17,.86);box-shadow:var(--px);text-shadow:none;pointer-events:none}
+#cmbMsg.on{animation:cmbMsgF .15s ease-out backwards;transition:opacity .3s}#cmbMsg.out{opacity:0}
+@keyframes cmbMsgF{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+@media (pointer:coarse){#cmb.on{padding:2px 7px 2px 5px}#cmbRank{font-size:15px;min-width:18px}#cmbBar{width:62px;height:5px}#cmbX{font-size:9.5px;min-width:25px}#cmbMsg{font-size:10px;top:calc(100% + 4px);padding:1px 6px}}
 #hud{transform:scale(var(--hs,1));transform-origin:0 0}
 #lv{transform:translateX(-50%) scale(var(--hs,1));transform-origin:50% 0}
 #bb{transform:translateX(-50%) scale(var(--hs,1));transform-origin:50% 50%}
@@ -623,7 +627,7 @@ try{const sx=(JSON.parse(localStorage.getItem('arena_set')||'{}').sx|0)?'f':'m',
 (()=>{const s=document.getElementById('splash');let d=0;const end=()=>{if(d)return;d=1;setTimeout(window.__lateGo,0);s.classList.add('out');setTimeout(()=>s.remove(),650)};window.__spEnd=end;if(location.hash=='#dbg')end();setTimeout(()=>{if(!window.__spWait)end()},3600);setTimeout(end,16000);s.addEventListener('pointerdown',e=>{if(e.target.closest('a'))return;end()});addEventListener('keydown',end,{once:true})})()</script>
 <!-- ═══ HUD DA PARTIDA: fase, contador de inimigos, barra do chefe, vida, experiência, ajuda ═══ -->
 <div id="lv" class="notr"></div><div id="ecnt" class="notr" title="Inimigos vivos"><b>👹</b><span id="ecn">0</span></div><div id="bb"><i id="bbi"></i><i id="bbp"></i></div>
-<div id="hud"><div class="bar"><i id="hp"></i><span id="hpt" class="notr"></span></div><div id="xpw"><span id="xl">Nv 1</span><div id="xb"><i id="xi"></i></div></div><div class="bar sm" id="mshb" style="display:none"><i id="msh"></i></div><div class="bar sm" id="sb"><i id="st"></i></div><div class="bar sm" id="ab"><i id="ah"></i></div><div class="bar sm" id="eb"><i id="ae"></i></div><div id="mn"></div><div id="info">Abates: <b id="k">0</b> &nbsp; <span id="fps"></span> <span id="npg" class="notr"></span> <span id="hand"></span></div><div id="cmb"><div id="cmbTop"><b id="cmbRank">-</b><div id="cmbMeta"><span id="cmbCnt">0 golpes</span><span id="cmbMul">0,70× dano</span><span id="cmbSpd">⚡ +0% vel. atq</span></div></div><div id="cmbBar"><i id="cmbFill"></i></div><div id="cmbMsg"></div></div></div>
+<div id="hud"><div class="bar"><i id="hp"></i><span id="hpt" class="notr"></span></div><div id="xpw"><span id="xl">Nv 1</span><div id="xb"><i id="xi"></i></div></div><div class="bar sm" id="mshb" style="display:none"><i id="msh"></i></div><div class="bar sm" id="sb"><i id="st"></i></div><div class="bar sm" id="ab"><i id="ah"></i></div><div class="bar sm" id="eb"><i id="ae"></i></div><div id="mn"></div><div id="info">Abates: <b id="k">0</b> &nbsp; <span id="fps"></span> <span id="npg" class="notr"></span> <span id="hand"></span></div><div id="cmb"><div id="cmbTop"><b id="cmbRank">-</b><div id="cmbMeta"><span id="cmbCnt">0 golpes</span><span id="cmbMul">0,70× dano</span><span id="cmbSpd">⚡ +0% vel. atq</span></div></div><div id="cmbBar"><i id="cmbFill"></i></div><b id="cmbX" class="notr"></b><div id="cmbMsg"></div></div></div>
 <div id="help">WASD mover, J golpe rápido, K golpe forte, L bloqueio, Espaço pular, Shift esquivar, 1-4 elemento do Mago, C reinicia a fase (troca classe e build), E cone do arco, Q compra no mercador (toque troca, segure compra). Mouse: botão esquerdo e direito mudam com a classe (projéteis primeiro; no corpo a corpo, o esquerdo faz o combo mais longo). Aceita controle de PlayStation, Xbox ou Switch. Câmera: clique na tela e mova o mouse, ou analógico direito</div>
 <!-- ═══ CONTROLES DE TOQUE: analógico (joy/base/knob) e botões △ ○ ✕ □ R1 L1 R2 L2 (ver §10 no script) ═══ -->
 <div id="joy"></div><div id="base"></div><div id="knob"></div>
@@ -4642,7 +4646,7 @@ const cmbSpd=()=>cmbAtkSpd(CMB_S.hits);
 // cria a "assinatura" de um golpe para o sistema de combo
 function cmbAction(mv,btn){const a={move:mv,btn:btn,seq:++CMB_SEQ};if(!NET.gh&&!VOXNO.has(btn)&&!VOXNO.has(mv))vox('a',btn=='L'||btn=='AL'?.3:.7);p.cmv=a;return a}
 // mensagem do combo (ex.: "Combo perdido!")
-function cmbMsg(txt,dur=1.1){CMB_MSG=txt;CMB_MSGT=dur;cmbUI()}
+function cmbMsg(txt,dur=1.1){CMB_MSG=txt;CMB_MSGT=dur;const e=$('cmbMsg');if(e){e.classList.remove('on','out');void e.offsetWidth}cmbUI()}   // tira o 'on' antes para a plaquinha entrar de novo
 // atualiza o quadro do combo no HUD
 function cmbUI(pop){
  const box=$('cmb');if(!box)return;
@@ -4655,35 +4659,36 @@ function cmbUI(pop){
  $('cmbMul').textContent=m.toFixed(2).replace('.',',')+'× dano'+(r.max?' · MÁX':'');
  $('cmbSpd').textContent='⚡ +'+Math.round((sp-1)*100)+'% vel. atq';
  $('cmbFill').style.width=cmbPct(h)+'%';
+ const x=$('cmbX');if(x){x.textContent='×'+m.toFixed(2).replace('.',',');x.classList.toggle('up',m>1)}
  const msg=$('cmbMsg');
  if(CMB_MSGT>0&&CMB_MSG){msg.textContent=CMB_MSG;msg.classList.add('on')}
- else{msg.textContent='';msg.classList.remove('on')}
+ else{msg.textContent='';msg.classList.remove('on','out')}
 }
 // por quadro: tempo da mensagem do combo
-function cmbTick(dt){if(CMB_MSGT>0){CMB_MSGT-=dt;if(CMB_MSGT<=0){CMB_MSGT=0;CMB_MSG='';cmbUI()}}}
+function cmbTick(dt){if(CMB_MSGT>0){CMB_MSGT-=dt;if(CMB_MSGT<=0){CMB_MSGT=0;CMB_MSG='';cmbUI()}else if(CMB_MSGT<.3)$('cmbMsg').classList.add('out')}}   // nos últimos 0,3 s a mensagem esmaece
 // um golpe acertou: tenta somar no combo
 function cmbHit(cmv,silent){
  if(NET.gh||!cmv||silent)return{ok:false,silent:true};
  const res=cmbStep(CMB_S,cmv);
- if(res.ok){CMB_MSG='';CMB_MSGT=0;cmbUI(1);achCombo(res.hits);if(!(W[wi].C&&Object.keys(W[wi].C).length)&&res.hits%3==0)PAS.finT=t+.5}
- else if(res.cap&&t>(CMB_S.tip||0)){CMB_S.tip=t+5;cmbMsg('Varie o golpe!',1.1)}   // só uma dica: repetir já levou ao S
+ if(res.ok){cmbUI(1);achCombo(res.hits);if(!(W[wi].C&&Object.keys(W[wi].C).length)&&res.hits%3==0)PAS.finT=t+.5}
+ else if(res.cap&&t>(CMB_S.tip||0)){CMB_S.tip=t+5;cmbMsg('Varie o golpe!',1.4)}   // só uma dica: repetir já levou ao S
  return res;
 }
 // Maquinista: cada tipo de máquina (k = 'MQT:'+ty torreta, 'MQG:'+ty golem) é um golpe; o mesmo tipo seguido não soma. Cada tipo soma no máximo
 // 1 a cada MQCT s e as máquinas juntas 1 a cada MQCG s, só até CMB_REP (rank S): 1 tipo = 1 golpe, 2 tipos = ~1/s, 3 ou mais = ~1,5-2/s
 const MQCT=2,MQCG=.5,MQCM=0;
 function mqCmb(k){const s=CMB_S;if(NET.gh||wi!=12||!k)return;const T=s.mqT||(s.mqT={});if(t<(T[k]||0)||t<(s.mqG||0))return;
- if(k===s.lmq){if(t>(s.tip||0)&&t-(s.mqD||-9)>5&&(s.hits|0)<CMB_REP){s.tip=t+12;cmbMsg('Varie as máquinas!',1.1);toast('⚙️ Varie as máquinas: cada tipo de torreta e de golem sobe o combo',1)}return}
- if((s.hits|0)>=CMB_REP)return;T[k]=t+MQCT;s.mqG=t+MQCG;s.lmq=k;s.mqD=t;s.hits=(s.hits|0)+1;CMB_MSG='';CMB_MSGT=0;cmbUI(1);achCombo(s.hits)}
+ if(k===s.lmq){if(t>(s.tip||0)&&t-(s.mqD||-9)>5&&(s.hits|0)<CMB_REP){s.tip=t+12;cmbMsg('Varie as máquinas!',1.4);toast('⚙️ Varie as máquinas: cada tipo de torreta e de golem sobe o combo',1)}return}
+ if((s.hits|0)>=CMB_REP)return;T[k]=t+MQCT;s.mqG=t+MQCG;s.lmq=k;s.mqD=t;s.hits=(s.hits|0)+1;cmbUI(1);achCombo(s.hits)}   // a mensagem do combo não some no acerto: fica o tempo dela (cmbTick)
 // bônus do medidor no dano das máquinas: MQCM do que passa de ×1; nunca tira dano (no Normal o medidor começa em ×0,7). Em 0 o medidor
 // só reforça a chave (dano e velocidade): no boneco, 0 = +14% no DPS com 3 torretas + golem, 0,2 = +19%, 0,4 = +23%
 const mqMul=()=>1+Math.max(0,cmbMul()-1)*MQCM;
 // o jogador levou dano: perde o combo
 function cmbBreak(){
  if((CMB_S.hits|0)>0){
-  if(XL.cb&&Math.random()<Math.min(.6,XL.cb)){cmbMsg('Combo protegido!',.9);return false}
-  if(hasP('cgl')&&CMB_S.hits>1&&t>=(PAS.cgl||0)){PAS.cgl=t+6;CMB_S.hits=Math.floor(CMB_S.hits/2);cmbMsg('Ritmo: metade do combo mantida',1.1);cmbUI(1);return true}
-  cmbClearState(CMB_S);cmbMsg('Combo perdido!',1.1);return true}
+  if(XL.cb&&Math.random()<Math.min(.6,XL.cb)){cmbMsg('Combo protegido!',1.2);return false}
+  if(hasP('cgl')&&CMB_S.hits>1&&t>=(PAS.cgl||0)){PAS.cgl=t+6;CMB_S.hits=Math.floor(CMB_S.hits/2);cmbMsg('Ritmo: metade do combo mantida',1.5);cmbUI(1);return true}
+  cmbClearState(CMB_S);cmbMsg('Combo perdido!',1.4);return true}
  return false;
 }
 const ACH_S=achCreate((()=>{try{return JSON.parse(localStorage.getItem('arena_ach')||'{}')}catch(e){return{}}})());
