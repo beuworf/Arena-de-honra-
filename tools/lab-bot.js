@@ -21,6 +21,8 @@ const P={bom:{esq:.85,zona:.95,pocao:1,kit:0,mix:1,reac:.75},estrategico:{esq:.8
 //  mq            Maquinista (21/12): B chance de montar por decisão · A raio da base (fica perto das torretas; 0 = não) · G raio para buscar peças no chão
 //                F conserta torreta quebrada · U melhora pelo menu · L monta golem · R remonta a base quando a missão leva longe · P marca o chefe (△)
 //                S monta virado para os inimigos · T segue um plano de montagem (senão sorteia o tipo)
+//  dica          Maquinista (21/12, opcional, nenhum perfil liga): lê o aviso "Monte torretas perto da Brunilda" e monta 1 ou 2 torretas baratas ali
+//                (1 = só tenta montar; no limite vê o aviso de limite e desiste · 2 = no limite desmonta pelo menu a torreta mais longe e monta). Ex.: LAB_HU='{"noob":{"dica":2}}'
 const HU={
   noob:   {ve:.2, vz:.35,vp:.1, rt:[.55,.15],tm:0,tim:.25,bloq:0,  pocao:.2, pocaoP:.4, foge:.15,fogeP:.35,fogeS:3,ataque:.7, tri:.15,mix:0,kit:.03,corr:0, foco:0,bau:0,zah:0,  dist:4,mash:.4,mq:{B:.03,A:0,G:0,F:0,U:0,L:0,R:0,P:0,S:0,T:0}},
   mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6,mq:{B:.3,A:9,G:4,F:.5,U:.3,L:.5,R:0,P:0,S:1,T:0}},
@@ -133,6 +135,15 @@ function mqBrain(q,d){const M=ST.pf.mq,bs=mqBase(),free=!p.mqB&&p.att<=0&&p.y<=.
   if(M.A&&bs&&q&&q.k!='fz'&&q.id!==MS.e&&!(MS.on&&!MS.st&&msD().t=='e')&&t>(ST.mqNoA||0)){const dq=d2(q.x,q.z,bs[0],bs[1]),dp=d2(bs[0],bs[1],p.x,p.z);
     if(dq>M.A+2.5&&dp<20){if(d<ST.mqLd-.3||d<2.5)ST.mqWt=t;ST.mqLd=d;if(t-(ST.mqWt||t)>8){ST.mqNoA=t+6;ST.mqWt=t;return 0}const l=dq||1;return[bs[0]+(q.x-bs[0])/l*1.5,bs[1]+(q.z-bs[1])/l*1.5,.8,d<2.2&&p.hp>PMX*.45]}ST.mqWt=t;ST.mqLd=d}
   return 0}
+// Maquinista que lê a dica da Brunilda (HU dica): viu o aviso na tela = monta 1–2 torretas que atacam, baratas, ali perto dela (onde estiver, sem escolher lugar)
+function mqDica(q,d){const v=ST.pf.dica,F=E.find(e=>e.k=='F1'&&e.hp>0);if(!F)return 0;
+  if(BCA.u>t&&/Monte torretas/.test(BCA.s)&&!(ST.dcT>t)){ST.dcT=t+20;ST.dcN=Math.random()<.5?1:2;ST.dcV=(ST.dcV||0)+1}
+  if(!(ST.dcT>t))return 0;const near_=MCS.filter(c=>c.t=='T'&&!c.br&&c.ty!=6&&d2(c.x,c.z,F.x,F.z)<14).length;if(near_>=ST.dcN){ST.dcT=0;return 0}
+  if(p.mqB||p.att>0||p.y>.2||p.dg>0||d2(F.x,F.z,p.x,p.z)>7)return 0;
+  const A=[0,1,2,3,4],L=A.filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);
+  if(!L.length){if(v>=2&&!A.some(k=>mqCanBuild(k))){const o=MCS.filter(c=>c.t=='T'&&!c.free).sort((a,b)=>d2(b.x,b.z,F.x,F.z)-d2(a.x,a.z,F.x,F.z))[0];if(o&&d2(o.x,o.z,F.x,F.z)>=14){csKill(o);ST.dcK=(ST.dcK||0)+1;return 1}}
+    if(!(ST.dcF>t)){ST.dcF=t+3;MQ.sel=A[(Math.random()*5)|0];mqBuild()}return 0}   // no limite: aperta montar, vê o aviso e segue lutando
+  const c=L.sort((a,b)=>MQK[a][3]-MQK[b][3]).slice(0,3);MQ.sel=c[(Math.random()*c.length)|0];p.f=Math.atan2(F.x-p.x,F.z-p.z)+(Math.random()-.5)*1.2;mqBuild();if(p.mqB){ST.dcB=(ST.dcB||0)+1;return 1}return 0}
 // Corrompido (bom e estratégico): briga de perto (cada golpe cura e aumenta a esquiva), raio dos olhos no chefe ou numa fila de inimigos,
 // salto explosivo seguido do teleporte com golpe, onda no fim do combo ○, forma gigante com a barra cheia numa briga grande, explosão final antes do gigante acabar
 function corrB(q,d){if(wi!=10||!ST.pf.mix||!q)return 0;const gi=p.gi>0,near_=r=>E.filter(e=>e.hp>0&&!e.dorm&&d2(e.x,e.z,p.x,p.z)<r).length;
@@ -208,6 +219,7 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     else if(D.t=='e'&&MS.npc){const n=MS.npc,dn=d2(n.x,n.z,p.x,p.z);const qn=near(9,e=>d2(e.x,e.z,n.x,n.z)<7);if(qn){q=qn;d=d2(q.x,q.z,p.x,p.z)}else if(dn>4){gx=n.x;gz=n.z;stop=2;fight=d<3}}
     else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}}}
   // Maquinista estratégico: desmonta o que quebrou (devolve peças) e monta de novo
+  if(gx===null&&wi==12&&pf.dica&&mqDica(q,d))return;
   if(gx===null&&wi==12&&pf.mq){const r=mqBrain(q,d);if(r===1)return;if(r){gx=r[0];gz=r[1];stop=r[2];fight=r[3]}}
   else if(gx===null&&(pf.hum?pf.kit>=.25:pf.kit)&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
@@ -242,5 +254,5 @@ let w=i%3==0;if(hu&&ST.dq.length){const n0=ST.dq.length;ST.dq=ST.dq.filter(a=>a>
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),fbs:ST.fb0!=null?Math.round(ST.T-ST.fb0):-1,abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.fb0=null;ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
   return st()}
-function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length}}
+function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length,dc:ST.dcV?[ST.dcV,ST.dcB|0,ST.dcK|0]:undefined}}
 return{begin,run,st,ST}})();
