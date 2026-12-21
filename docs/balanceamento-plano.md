@@ -260,3 +260,31 @@ pronto (decisão do dono).
 ### 17/12 — aparências liberadas por conquista
 - As 48 aparências (15 cores, 9 trajes, 4 armas alternativas, 6 escudos, 10 armaduras) foram espalhadas entre conquistas antigas e novas, do fácil ao lendário: 11 do começo, 13 das primeiras fases e chefes, 9 do meio, 7 difíceis e 3 lendárias. Antes, quase todas vinham das conquistas fáceis.
 - Quem já tinha liberado alguma aparência pela regra antiga continua com ela (vale a conquista antiga liberada antes desta versão, pela hora guardada na conquista).
+
+### 20/12 — rodada E2: dificuldades pelas definições do dono (robôs noob, mediano e pro)
+Medido na versão `SWV` 1220a (o `SWV` não mudou), com o jogo de hoje (Faraó 14 s no chão, Cavaleiro 12 s a pé, guarda mais fraca e
+avisos da Brunilda 40% mais longos no Fácil, esquiva do Corrompido consertada). ~600 partidas: retrato de antes (175), testes C1–C7
+com `LAB_*` e cópias do jogo, conferência no `index.html` final. Dados no scratchpad da sessão (`equipe/teste4/*.jsonl`), não em `bal11-runs.jsonl`.
+  O laboratório ganhou `LAB_SBM`, `LAB_EGR` e `LAB_BCAP`; o robô grava o tempo de luta com o chefe final (`fbs`) e a vida máxima em cada golpe (`mx`).
+- **O que se descobriu:** o dano dos chefes é decidido pelo **teto por golpe** (`bossCap`), não pelo `FBDMM`: os chefes batem 3 a 6 vezes
+  acima do teto, então todo golpe de chefe tirava 1/5 da vida (1/3 nas classes de longe) no Fácil e no Normal. Por isso mexer no `FBDMM`
+  ou no `DIFK` quase não mudava nada contra os chefes. O teto virou tabela por dificuldade.
+- **Muro da Brunilda:** o noob morria nela em ~100% das partidas no Fácil, e o mediano do Arqueiro, Mago e Paladino em 100% no Normal.
+  Ela precisava de 3 janelas de cansaço (15 golpes dela) e o iniciante leva quase todos.
+- **Mudanças (antigo → novo):**
+  - `BCAPK` (novo, teto do golpe de chefe, [corpo a corpo, longe]): Fácil 1/5, 1/3 → **1/14, 1/11**; Normal 1/5, 1/3 → **1/7, 1/5**; Difícil igual (1/3, 1/2).
+  - `ZWD` (novo, tempo de aviso das áreas dos chefes; era `ZW=.75` fixo): **Fácil 1, Normal .85, Difícil .75**. O anfitrião manda o tempo pronto, o online usa o do Normal.
+  - `DIFK` Fácil [1.3, .7] → **[1.5, .45]**. `EZG` Fácil [.45,.25,.12] → **[1.2,.6,.3]**; Normal [.35,.2,.1] → **[.5,.3,.15]**.
+  - Brunilda: cansada perde até **50%** da vida por janela (era 36%: 2 janelas em vez de 3); `FBHPM.F1` 2.2 → **1.2**; `FBDMM.F1` 4.2 → 3.6.
+  - Cavaleiro Sombrio montado leva **15% do dano** (antes nada); `FBHPM.F2` 2.2 → **1.5**. Textos do aviso e do bestiário nos 6 idiomas.
+  - Demônio (fase 5): fora da janela leva 8% do dano (era 4%); `FBHPM.F5` 1.4 → **1.2**.
+  - Paladino: `SBS0[7]` dano .57 → **.66**; `SBM[7]` .37 → **.52** (fase 5 em diante o dano fica igual ao de .6 e o dano recebido um pouco maior).
+  - Xamã: `SBS0[11]` [.298, 3.49, .12, 0, .7, .1] → **[.55, 4.0, .12, 0, .6, .1]** (bate ~1,8× mais e recebe 15% mais: as lutas com chefe eram 2× mais longas que as das outras classes).
+  - Mago: `SBS0[6]` [1.668, 1.026, 0, 0, .32, .2] → **[1.668, .85, 0, .08, .5, .2]** (recebe 17% menos; bate +32% na fase 1, que some até a fase 5; o reforço final compensa).
+- **Resultado (passar cada fase, de quem chegou nela):** Fácil noob F1 10% → ~85% (Mago 16/22 = 72%, as outras 80–100%; Maquinista 0/7), F2–F4 70–95%;
+  Fácil mediano 84% → 100% até a fase 5. Normal noob F1 0% → ~25%; Normal mediano F1 36% → ~85% (Paladino 3/4, Arqueiro 2/4 a 4/4);
+  Normal pro F1–F6 ~95%; Difícil pro 70–95% nas fases 1–5, 45% na 6; Difícil mediano F1 20% → 44%, morre até a fase 3.
+- **Lutas com chefe:** Cavaleiro do Arqueiro 356 s → ~155 s; Faraó do Paladino 262 s → ~190 s; Demônio do Xamã 508 s → ~260–290 s (ainda a luta mais longa).
+- **Para o dono decidir:** o Normal ficou fácil para o robô pro (passa ~95% das fases 1–6, a régua pedia 70–90%); se jogando ele achar
+  fácil, o ajuste é o teto do Normal em `BCAPK` (1/7 → 1/6) ou um fator geral do Normal. O Guardião morre sempre no Nicolau (fase 6)
+  no Difícil (16 de 16 partidas): os golpes dele são em % da vida e batem no teto de 1/3. O Maquinista com robô morre na fase 1 (robô).

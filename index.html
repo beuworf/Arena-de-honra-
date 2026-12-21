@@ -1827,15 +1827,13 @@ function foe(e,dx,dz,d,pj){if(p.dgg>0&&!dead&&!NET.gh&&!(p.pdT>t)){p.dgg=0;p.pdT
   hurt(e.dm*rs,nx,nz);if(e.k=='l'){pst=Math.max(0,pst-35*xcc());puff(p.x,1.2,p.z,8,0xfff04a,4,3,.4,.1);toast('⚡ O Ladrão roubou sua energia!')}}
 // resistência a controle: atordoamento, empurrão e roubo de energia duram/valem menos
 function xcc(){if(wi==2&&AWK>=8&&p.hp<PMX*.4)return 0;return 1-Math.min(.6,XL.rc+(RC.rc||0))}
-// Chefes no Fácil e no Normal: nenhum golpe tira mais que 1/5 da vida máxima das classes corpo a corpo
-// (5 golpes para cair) nem mais que 1/3 das classes à distância (3 golpes). Vale enquanto houver chefe vivo
-// (chefes de fase, secretos e finais). No Difícil continua como está.
-const BCAPR=new Set([3,6,9,12,13]);
+// Chefes: nenhum golpe tira mais que 1/n da vida máxima (BCAPK por dificuldade; as classes à distância de BCAPR têm o limite mais alto).
+// Vale enquanto houver chefe vivo (chefes de fase, secretos e finais). Os chefes batem bem acima do limite, então é ele que decide o dano.
+const BCAPR=new Set([3,6,9,12,13]),BCAPK=window.ARENA_BCAP||[[14,11],[7,5],[3,2]];   // golpe de chefe tira no máximo 1/n da vida: [corpo a corpo, à distância] no Fácil, Normal e Difícil
 // golpes que chegam juntos (vários acertos do mesmo ataque, área + impacto) contam como um ataque só: 0,3 s dividem o mesmo limite
 const BCW={t:-9,s:0};
-// limita o dano que um chefe tira por golpe (no Fácil/Normal)
-// no Difícil o limite é mais folgado (1/3 da vida, 1/2 à distância) em vez de não existir: um combo de chefe não mata de uma vez
-function bossCap(d){if(!(d>0)||!E.some(e=>e.boss&&e.hp>0))return d;const hd=difS()>=2,cap=PMX/(BCAPR.has(wi)?(hd?2:3):(hd?3:5));if(t-BCW.t>.3||t<BCW.t){BCW.t=t;BCW.s=0}d=Math.min(d,Math.max(0,cap-BCW.s));BCW.s+=d;return d}
+// limita o dano que um chefe tira por golpe, por dificuldade (BCAPK): Fácil 1/14 (1/11 à distância), Normal 1/7 (1/5), Difícil 1/3 (1/2)
+function bossCap(d){if(!(d>0)||!E.some(e=>e.boss&&e.hp>0))return d;const cap=PMX/BCAPK[difS()][BCAPR.has(wi)?1:0];if(t-BCW.t>.3||t<BCW.t){BCW.t=t;BCW.s=0}d=Math.min(d,Math.max(0,cap-BCW.s));BCW.s+=d;return d}
 // o jogador perde n de vida (escudos absorvem antes; pode derrubar da montaria)
 // ---- Resumo do fim da run: quem mais te machucou, o golpe final e de onde veio o seu dano (básico, combos, habilidades, invocações).
 // DSRC = categoria forçada enquanto roda a atualização das invocações ('inv') ou de quem não é você ('x': BOTs, outros jogadores);
@@ -2899,16 +2897,16 @@ const SB0=[[1.68,0.33,0],[1.98,0.69,0],[2.98,0.5,0],[1.72,0.84,0.11],[2.26,0.61,
 var SB=window.ARENA_SB||SB0;
 // ajuste extra por build [dano causado, dano recebido]; recalibrado em 01/12 com os itens do mercador: bot jogando bem, com a raça que mais combina e comprando os
 // itens recomendados, vence ~60% das vezes até o fim da fase 3 (30 partidas por classe, várias rodadas); vale também no cooperativo
-const SBS0=[[0.744,4.536,0.2],[1.045,1.066,0,0,0.26,0.05],[0.629,1.707,0,0,0,0.1],[0.928,0.984,0,0,0.04],[0.607,1.151,0,0,0.28,0.25],[1.498,1.886,0,0,0.28,0.08],[1.668,1.026,0,0,0.32,0.2],[0.57,2.96,0.15,0,0.25,0.12],[0.728,1.132],[0.167,3.979],[0.878,2.343,0,0,0.13,0.28],[0.298,3.49,0.12,0,0.7,0.1],[0.205,2.949,0.3,0,0.45],[1.162,2.196,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
+const SBS0=[[0.744,4.536,0.2],[1.045,1.066,0,0,0.26,0.05],[0.629,1.707,0,0,0,0.1],[0.928,0.984,0,0,0.04],[0.607,1.151,0,0,0.28,0.25],[1.498,1.886,0,0,0.28,0.08],[1.668,0.85,0,0.08,0.5,0.2],[0.66,2.96,0.15,0,0.25,0.12],[0.728,1.132],[0.167,3.979],[0.878,2.343,0,0,0.13,0.28],[0.55,4.0,0.12,0,0.6,0.1],[0.205,2.949,0.3,0,0.45],[1.162,2.196,0,0,0.02]],SBS=window.ARENA_SBS||SBS0,SBC=[1,1,0];
 // dificuldade do solo: Fácil (mais dano, menos dano recebido, sem conquistas), Normal (o balanceamento) e Difícil (prêmio ao chegar na fase 6)
-var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.3,.7],[1,1],[.92,1.12]],DIFN=['Fácil','Normal','Difícil'];
+var DIFS=(()=>{try{const v=localStorage.getItem('arena_dif');return v==='0'||v==='2'?+v:1}catch(e){return 1}})();const DIFK=window.ARENA_DIFK||[[1.5,.45],[1,1],[.92,1.12]],DIFN=['Fácil','Normal','Difícil'];
 // fim da run mais suave (curva gradual até o último chefe), por dificuldade, a partir da 6ª fase:
 // [dano causado +a, dano recebido ÷(1+b), e mais +c / ÷(1+d) a cada fase depois da 6ª] (calibrado no laboratório de bots)
 const DLT=window.ARENA_DLT||[[.15,.15,.04,.04],[.3,.3,.1,.1],[.5,.5,.15,.15]];
 // começo mais tranquilo: nas fases 1, 2 e 3 o herói causa +g e recebe ÷(1+g) — a folga some aos poucos e o desafio cresce de forma gradual
 // ajuste fino por classe (dano causado ×m, recebido ÷m) que entra aos poucos: nada nas fases 1 e 2, completo da fase 5 em diante — o começo fica igual para todos
-const SBM=window.ARENA_SBM||[0.405,0.661,0.8,0.909,0.689,0.71,1.185,0.37,0.58,0.515,0.6,0.541,0.39,0.63];
-const EZG=window.ARENA_EGR||[[.45,.25,.12],[.35,.2,.1],[.35,.2,.1]];
+const SBM=window.ARENA_SBM||[0.405,0.661,0.8,0.909,0.689,0.71,1.185,0.52,0.58,0.515,0.6,0.541,0.39,0.63];
+const EZG=window.ARENA_EGR||[[1.2,.6,.3],[.5,.3,.15],[.35,.2,.1]];
 // dificuldade em uso (no online é sempre Normal)
 function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0}
 // multiplicadores de balanceamento da classe atual na dificuldade atual
@@ -4836,7 +4834,7 @@ var BST=[
  ['😈','Demônio do Castelo','Chefe final','Fase 5 (depois do chefe e da arena limpa)','Usa a força de todos os chefes, uma de cada vez: fúria com combo e cansaço, voo com mergulhos, chamas com a Chama Infernal e a própria sombra que protege a guarda dele.','Na fúria espere ele cansar; no voo atordoe, congele ou derrube; nas chamas esconda-se atrás dos pilares; na sombra faça um acertar o outro. Cada janela tira até um quarto da vida dele.'],
  ['🛡️','Sentinelas do Portão','Chefe final','Fase 4 (depois do chefe e da arena limpa)','Duas guerreiras de armadura, uma de machado duplo e outra de marreta: golpes em meia-lua enormes, tremores e investidas, às vezes juntas. Com a guarda alta quase não sentem dano.','Fique entre as duas e desvie: quando o golpe ou a investida de uma acerta a outra, a guarda quebra e elas levam dano. Se uma cair, a outra fica furiosa e sem guarda.'],
  ['𓂀','Faraó','Chefe final','Fase 3 (depois do chefe e da arena limpa)','Flutua no centro do deserto lançando bolas de fogo, areia movediça e o Sol de Rá, que queima quem estiver à vista. Enquanto conjura quase não sente os golpes.','No Sol de Rá, esconda-se atrás das ruínas ou dos obeliscos. Quando a mana acaba ele desce para lutar com o khopesh: é a hora de bater.'],
- ['🐎','Cavaleiro Sombrio','Chefe final','Fase 2 (depois do chefe e da arena limpa)','Esqueleto de armadura preta num cavalo de olhos vermelhos: investidas, lançada que empurra, pisoteio e relincho. Montado não sente golpes nem controle.','Atordoe, congele, derrube ou assuste o cavalo (ou espere ele cansar depois de 4 investidas): o cavaleiro cai e aí leva dano. Ele volta para a sela depois de um tempo.'],
+ ['🐎','Cavaleiro Sombrio','Chefe final','Fase 2 (depois do chefe e da arena limpa)','Esqueleto de armadura preta num cavalo de olhos vermelhos: investidas, lançada que empurra, pisoteio e relincho. Montado quase não sente golpes e não sente controle.','Atordoe, congele, derrube ou assuste o cavalo (ou espere ele cansar depois de 4 investidas): o cavaleiro cai e aí leva dano. Ele volta para a sela depois de um tempo.'],
  ['🪓','Brunilda, a Gigante Bárbara','Chefe final','Fase 1 (depois do chefe e da arena limpa)','Gigante com um tacape de espinhos: tacapaço em cone, tacape no chão que atordoa, giro em volta dela e investida. Enquanto ataca quase não sente os golpes.','Desvie do combo e espere ela cansar (fica agachada e brilhando): é a hora de bater. Três vezes e ela cai.'],
  ['🔥','Rei Esqueleto Infernal','Chefe','Fase 5','Chamas verdes e roxas: lâmina em cone, chuva de fogo, exército e prisão de ossos. Com metade da vida se enfurece.','Fuja das poças de fogo, quebre a prisão e pule a onda da fúria.'],
  ['💀','Esqueleto Rei','Chefe secreto','Mate qualquer chefe em menos de 40 s','Golpes pesados e invoca esqueletos; luta junto com o Cérbero.','Separe os dois chefes e foque um de cada vez.'],
@@ -5887,7 +5885,7 @@ function pad(){G.x=G.z=G.b=G.o=G.t=G.rx=G.ry=G.l2=G.r2=0;
 const BX=[],BWG=new THREE.RingGeometry(.86,1,48),BFG=new THREE.CircleGeometry(1,40);
 const bMesh=(g,c,o)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=.09;m.renderOrder=2;S.add(m);return m};
 // dificuldade crescente dos chefes finais (vitória esperada no solo: Brunilda 80% … Jack Geisel 20%): vida e dano de cada um
-const FBHPM={F1:2.2,F2:2.2,F3:1.0,F4:1.15,F5:1.4,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:4.2,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.2,F6:2.0,F8:2.3};
+const FBHPM={F1:1.2,F2:1.5,F3:1.0,F4:1.15,F5:1.2,F7:1.45,F6:1.45,F8:1.5},FBDMM={F1:3.6,F2:4.6,F3:1.75,F4:1.55,F5:2.7,F7:2.2,F6:2.0,F8:2.3};
 // chefe final atual
 function fbCur(){for(const o of E)if(o.hp>0&&o.k[0]=='F'&&o.k!='Fk'){const k=o.k=='F4a'||o.k=='F4b'?'F4':o.k=='F6u'?'F6':o.k;if(FBDMM[k])return k}return null}
 // chefe acertou o jogador
@@ -6113,7 +6111,7 @@ function brAI(dt){for(const e of E){if(e.k!='F1'||e.hp<=0)continue;
   e.sp=e.wind>0||e.dash?0:e.sp0;e.fa-=dt;if(e.fa>0||e.wind>0||e.dash)continue;
   const [tg,d]=secNear(secT(),e.x,e.z);if(!tg){e.fa=.5;continue}
   const L=BRC[Math.min(e.fc,2)];
-  if(e.fi>=L.length){e.fs='t';e.ft=Math.max(4.5,6-e.fc*.5);e.tired=e.ft;e.wfl=Math.max(0,e.hp-e.mx*.36);e.vul=e.ft;e.sp=0;
+  if(e.fi>=L.length){e.fs='t';e.ft=Math.max(4.5,6-e.fc*.5);e.tired=e.ft;e.wfl=Math.max(0,e.hp-e.mx*.5);e.vul=e.ft;e.sp=0;
     secFx({a:'zm',m:'😮‍💨 A Brunilda está cansada! Ataque agora!'});secFx({a:'br',id:e.id,du:+e.ft.toFixed(1)});continue}
   let mv=L[e.fi++];if(mv=='charge'&&d<6)mv='slam';else if(mv!='charge'&&d>9)mv='charge';
   const f=Math.atan2(tg.x-e.x,tg.z-e.z),k=Math.pow(.88,Math.min(e.fc,3))*(difS()==0?1.4:1),D=e.dm;e.fmv=mv;
@@ -6122,7 +6120,7 @@ function brAI(dt){for(const e of E){if(e.k!='F1'||e.hp<=0)continue;
   else if(mv=='spin'){zc(e.x,e.z,5.2,1.1*k,D*1.1,0,0xffd040,'Giro do tacape!');e.wind=1.1*k;e.fa=1.1*k+.7*k}
   else{const L2=Math.min(13,d+2);zl(e,f,L2,2.6,.8*k,D*.9,.5,0xff3030,'Investida da Brunilda!');e.wind=.8*k;e.dash={sx:e.x,sz:e.z,tx:e.x+Math.sin(f)*L2,tz:e.z+Math.cos(f)*L2,t:-.8*k,T:.4};e.fa=.8*k+.4+.6*k}}}
 
-// Cavaleiro Sombrio (Caminho): montado, golpes de avanço que empurram e não sente dano nem controle; o controle que os jogadores
+// Cavaleiro Sombrio (Caminho): montado, golpes de avanço que empurram, leva só 15% do dano e não sente controle; o controle que os jogadores
 // aplicam vai para o cavalo. Cavalo atordoado (controle acumulado) ou exausto (depois de 4 investidas) derruba o cavaleiro: a pé ele
 // leva dano (no máximo 36% da vida a cada queda; fica 12 s a pé, era 10) e depois volta para a sela.
 function dkRider(e,on){secFx({a:'dr',id:e.id,on:on?1:0})}
@@ -6130,8 +6128,8 @@ function dkRider(e,on){secFx({a:'dr',id:e.id,on:on?1:0})}
 function dkAI(dt){for(const e of E){if(e.k!='F2'||e.hp<=0)continue;const F=v=>+v.toFixed(1),D=e.dm;
   if(e.ms===undefined){e.ms='m';e.pool=e.hp;e.pmx=e.mx;e.hcc=0;e.hccT=0;e.chN=0;e.ab=2;e.nohit=1;e.sp0=e.sp}
   if(e.ms=='m'){
-    // montado: ignora o dano; controle vira desgaste do cavalo
-    if(e.hp<e.pool){if(Math.random()<.35)puff(e.x,2.4,e.z,3,0xd0d4e0,4,2,.25,.08);if(!(e.imT>0)){e.imT=7;secFx({a:'zm',m:'🛡️ Montado ele não sente os golpes: atordoe ou canse o cavalo!'})}}e.hp=e.pool;e.dlh=e.hp;e.imT-=dt;
+    // montado: leva 15% do dano (com o multiplicador da classe); controle vira desgaste do cavalo
+    if(e.hp<e.pool){if(Math.random()<.35)puff(e.x,2.4,e.z,3,0xd0d4e0,4,2,.25,.08);if(!(e.imT>0)){e.imT=7;secFx({a:'zm',m:'🛡️ Montado ele quase não sente os golpes: atordoe ou canse o cavalo!'})}}if(e.hp<e.pool)e.pool=Math.max(1,e.pool-(e.pool-e.hp)*.15*sbOf()[0]*eRes(e));e.hp=e.pool;e.dlh=e.hp;e.imT-=dt;
     const g=Math.min(2,e.stun>0?e.stun:0)+Math.min(2,e.ice>0?e.ice:0)+Math.min(2,e.fear>0?e.fear:0)+Math.min(2,e.kd>0?e.kd:0)+Math.min(1,e.slow>0?e.slow*.3:0);
     e.hccT-=dt;if(g>0&&e.hccT<=0){e.hcc+=Math.min(g,2.5);e.hccT=.25;puff(e.x,1.2,e.z,4,0x5ab4ff,3,2,.4,.1)}e.stun=e.ice=e.fear=e.kd=e.slow=0;
     e.mT=(e.mT||0)+dt;if(e.hcc>=3||e.chN>=4||e.mT>22){const cc=e.hcc>=3;e.mT=0;e.ms='d';e.hcc=0;e.chN=0;e.dT=12;e.chg=null;e.sp=0;dkRider(e,0);
@@ -6279,7 +6277,7 @@ function dmNext(e){if(PHO.m.length)secFx({a:'ob',on:0});const sh=E.find(o=>o.k==
 // O Demônio do Castelo (chefe final do Castelo): comportamento
 function dmAI(dt){for(const e of E){if(e.k!='F5'||e.hp<=0)continue;const D=e.dm,F=v=>+v.toFixed(1);
   if(e.dpi===undefined){e.dpi=-1;e.vw=0;e.bhp=e.hp;e.nohit=1;e.sp0=e.sp;dmNext(e)}
-  {const ls=e.bhp-e.hp;if(ls>0){if(e.vw>0){if(e.hp<e.wfl){e.hp=e.wfl;e.vw=Math.min(e.vw,.6)}}else{e.hp=e.bhp-ls*.04;if(Math.random()<.3)puff(e.x,2.6,e.z,3,0xff6040,3,2,.3,.08)}}e.bhp=e.hp}
+  {const ls=e.bhp-e.hp;if(ls>0){if(e.vw>0){if(e.hp<e.wfl){e.hp=e.wfl;e.vw=Math.min(e.vw,.6)}}else{e.hp=e.bhp-ls*.08;if(Math.random()<.3)puff(e.x,2.6,e.z,3,0xff6040,3,2,.3,.08)}}e.bhp=e.hp}
   e.cd=9;const ph=DMP[e.dpi];
   if(e.vw>0){e.vw-=dt;e.sp=0;if(e.vw<=0)dmNext(e);continue}
   if(e.dash){const q=e.dash;q.t+=dt;if(q.t>0){const u=Math.min(1,q.t/q.T);e.x=q.sx+(q.tx-q.sx)*u;e.z=q.sz+(q.tz-q.sz)*u;bound(e);e.kx=e.kz=0;if(u>=1){e.dash=null;shake=Math.max(shake,.4);if(ph=='voo')e.dv++}}}
@@ -6314,7 +6312,8 @@ function dmAnim(e,dt){const g=e.g;if(!g.qd&&!(g.qdf>performance.now())&&QDM.ok){
   if(q){q.mx.update(dt*(e.dvw?.35:1));const at=e.wind>0;g.rotation.x=at?-.25:e.dash?.35:e.dvw?.3:0;
     if(!q.ms){q.ms=[];q.sc=g.children[g.children.length-1];g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&!q.ms.includes(o.material))q.ms.push(o.material)})}
     const em=e.dvw?0x1a6a2a:e.fl>0?0x6a2a2a:0x2a0400;for(const m of q.ms)m.emissive.setHex(em)}}
-var ZW=1;function bossAI(dt){for(const e of E)if(e.wb)e.bhp=e.hp;ZW=.75;try{sepAI(dt);brAI(dt);dkAI(dt);dkFoot(dt);phAI(dt);twAI(dt);dmAI(dt);vrAI(dt);vuAI(dt);oAI(dt)}finally{ZW=1}fbTick(dt);secAI(dt);zAI(dt);nAI(dt);ninAI(dt);mimAI(dt);if(NET.on)onAI(dt);
+// tempo de aviso das áreas dos chefes por dificuldade (Fácil, Normal, Difícil); o online usa o do Normal (o anfitrião manda o tempo pronto)
+const ZWD=[1,.85,.75];var ZW=1;function bossAI(dt){for(const e of E)if(e.wb)e.bhp=e.hp;ZW=ZWD[difS()];try{sepAI(dt);brAI(dt);dkAI(dt);dkFoot(dt);phAI(dt);twAI(dt);dmAI(dt);vrAI(dt);vuAI(dt);oAI(dt)}finally{ZW=1}fbTick(dt);secAI(dt);zAI(dt);nAI(dt);ninAI(dt);mimAI(dt);if(NET.on)onAI(dt);
   for(const e of E){if(!e.boss||e.k!='B'||e.hp<=0||e.stun>0||e.ice>0||e.fear>0)continue;e.ab=(e.ab===undefined?5:e.ab)-dt;if(e.ab>0||e.wind>0||e.sw>0||e.ch>0||e.chw>0)continue;
     const C2=[];if(!dead&&!NET.gh)C2.push(p);if(NET.on)for(const r of NET.rp)if(r.alive)C2.push(r);let tg=null,d=1e9;for(const c of C2){const dd=Math.hypot(c.x-e.x,c.z-e.z);if(dd<d){d=dd;tg=c}}if(!tg){e.ab=1;continue}
     const mn=E.find(o=>!o.boss&&o.k!='b'&&o.hp>0&&!o.thr&&Math.hypot(o.x-e.x,o.z-e.z)<8);
@@ -6751,15 +6750,15 @@ function mntClip(a,mv){const c=mv>1?(a.cl('Gallop')||a.cl('Run')||a.cl('Walk')):
 // por quadro: andando montado
 function mntRide(dt){const a=p.mnt,o=a.o,D=MNTD[a.nm];
   if(dead||NET.gh||a.i!==THM.cur||p.att>0||p.dg>0||p.blk||(p.vy||0)>.5||p.mmg||p.dgr){mntOff();return}
-  if(p.mdh)mntDashUpd(dt,a,D);
-  o.position.x=p.x;o.position.z=p.z;o.rotation.y=p.f+a.fo;const sp=p.mdh?9:Math.hypot(p.mvx||0,p.mvz||0);mntClip(a,sp>4?2:sp>.3?1:0);
+  if(p.mnd)mntDashUpd(dt,a,D);
+  o.position.x=p.x;o.position.z=p.z;o.rotation.y=p.f+a.fo;const sp=p.mnd?9:Math.hypot(p.mvx||0,p.mvz||0);mntClip(a,sp>4?2:sp>.3?1:0);
   if(sp>3){const fx=Math.sin(p.f),fz=Math.cos(p.f);for(const e of E){if(e.hp<=0||e.dorm||e.k=='fz'||e.mkb>t)continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01;if(d>a.len*.45+.9||(dx*fx+dz*fz)/d<.1)continue;
     e.mkb=t+.8;e.hp-=D.dm*(1+.06*(XL.lv-1));e.kx=dx/d*D.kb*(e.boss?.15:1);e.kz=dz/d*D.kb*(e.boss?.15:1);if(!e.boss)e.stun=Math.max(e.stun||0,.6);eHit(e,.4,.12);hitFx(e,dx/d,dz/d,1);puff(e.x,.4,e.z,8,0xcdb58a,4,2,.4,.14);shake=Math.max(shake,.25);hs=Math.max(hs,.04);sfx('hit')}}}
 // montado, R1 = investida: o animal dispara para a frente (~8 m) e derruba quem atropela (como a investida do lobo do Xamã)
-function mntDash(){if(p.mdh)return;if(CD.md>0){toast('Investida em recarga: '+Math.ceil(CD.md)+' s');return}const q=ptarget(12),a=q?aim(q):p.f;p.f=p.dir=a;
-  p.mdh={t:.42,hit:new Set(),cmv:cmbAction('MOUNTDASH','DASH')};CD.md=3;p.inv=Math.max(p.inv||0,.45);puff(p.x,.3,p.z,14,0xcdb58a,5,2,.45,.16);shake=Math.max(shake,.2);sfx('dash')}
+function mntDash(){if(p.mnd)return;if(CD.md>0){toast('Investida em recarga: '+Math.ceil(CD.md)+' s');return}const q=ptarget(12),a=q?aim(q):p.f;p.f=p.dir=a;
+  p.mnd={t:.42,hit:new Set(),cmv:cmbAction('MOUNTDASH','DASH')};CD.md=3;p.inv=Math.max(p.inv||0,.45);puff(p.x,.3,p.z,14,0xcdb58a,5,2,.45,.16);shake=Math.max(shake,.2);sfx('dash')}
 // por quadro: a investida montada (avança, para em obstáculo, atropela e derruba)
-function mntDashUpd(dt,a,D){const h=p.mdh;h.t-=dt;if(h.t<=0){p.mdh=null;return}const fx=Math.sin(p.f),fz=Math.cos(p.f),st=20*dt;p.x+=fx*st;p.z+=fz*st;bound(p);
+function mntDashUpd(dt,a,D){const h=p.mnd;h.t-=dt;if(h.t<=0){p.mnd=null;return}const fx=Math.sin(p.f),fz=Math.cos(p.f),st=20*dt;p.x+=fx*st;p.z+=fz*st;bound(p);
   for(const b of OB){if(b[3]!==undefined&&b[3]<1)continue;const dx=p.x-b[0],dz=p.z-b[1],d=Math.hypot(dx,dz),r=b[2]+.7;if(d<r&&d>.001){p.x=b[0]+dx/d*r;p.z=b[1]+dz/d*r;h.t=0}}
   if(Math.random()<dt*20)puff(p.x-fx*.8,.2,p.z-fz*.8,2,0xcdb58a,2,1,.35,.12);
   const mul=cmbMul(),R0=a.len*.45+1.2;for(const e of E){if(e.hp<=0||e.dorm||e.k=='fz'||h.hit.has(e))continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01;if(d>R0+.4*((e.sz||1)-1))continue;h.hit.add(e);
