@@ -174,7 +174,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 13 | Projéteis e mira | `PR`, `shot`, `projUpd`, `aim`, `ptarget`, `AIMFREE`, `pvAs` |
 | 14 | Balanceamento e Caçador | `SB0`, `DIFS`, `boom`, `arch` |
 | 15 | Animal do Selvagem | `an`, `anUpd` |
-| 16 | HUD e Mago | `bars`, `SP`, `mage`, `dmg`, `area` |
+| 16 | HUD e Mago | `bars`, `SP`, `mage`, `dmg`, `area`; brilho do cristal do cajado `orbGl`; clones da Ilusão com o herói 3D `clMk`/`clAnim`/`clCast`/`clRm` |
 | 17 | Tela de seleção | `CLS`, `BLD`, `pickUI`, `start`, `cpvShow` |
 | 18 | Paladino, Arqueiro, Monge, Necromante, Urso-trovão | `pala`, `volley`, `pugil`, `necro`, `mnUpd` |
 | 19 | Raças e perfis de animação | `RACES`, `heroPickAnim` |
