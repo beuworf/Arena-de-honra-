@@ -7497,7 +7497,7 @@ var MQ={pc:12,sel:0,ts:0,gs:7,cmd:1,prio:null,prT:0},MCS=[],MQD=[],MQB=[];   // 
 const MQM={base:L(0x55565e),dark:L(0x3a3b44),gold:new THREE.MeshLambertMaterial({color:0xd8b040,emissive:0x302000}),brk:L(0x333338)};
 const GEAR=new THREE.TorusGeometry(.16,.06,4,8),CSRG=new THREE.RingGeometry(.96,1,40),MQBG=new THREE.SphereGeometry(.18,6,5);
 // peças no chão: uma malha instanciada só (1 desenho para todas); a engrenagem é a placa dentada da base da GearCannon_1 (pacote de torretas), o anel GEAR só até o pacote carregar
-var MQGI=null;function mqGear(){if(MQGI){if(MQGI.geometry===GEAR&&TMOD){MQGI.geometry=mqGearGeo();MQGI.material=MQM.gr}return MQGI}MQGI=new THREE.InstancedMesh(TMOD?mqGearGeo():GEAR,TMOD?MQM.gr:MQM.gold,160);MQGI.frustumCulled=false;MQGI.castShadow=true;MQGI.count=0;S.add(MQGI);return MQGI}
+var MQGI=null;function mqGear(){if(MQGI){if(MQGI.geometry===GEAR&&TMOD){MQGI.geometry=mqGearGeo();MQGI.material=MQM.gr}return MQGI}MQGI=new THREE.InstancedMesh(TMOD?mqGearGeo():GEAR,TMOD?MQM.gr:MQM.gold,160);MQGI.frustumCulled=false;MQGI.castShadow=QL>1;MQGI.count=0;S.add(MQGI);return MQGI}
 // geometria da engrenagem: a placa dentada rente ao chão (dourada) e o cubo do meio (aço escuro) da base da GearCannon_1, em pé (eixo em z), com 42 cm e mais grossa para ler de longe
 function mqGearGeo(){const a=tmGeo('GearCannon_1','B','Light').attributes.position.array,b=tmGeo('GearCannon_1','B','Dark').attributes.position.array,o=[],cl=[],cg=new THREE.Color(0xf0bc40),cd=new THREE.Color(0x3a3b44);
   for(let i=0;i<a.length;i+=9){if(Math.max(Math.abs(a[i+1]),Math.abs(a[i+4]),Math.abs(a[i+7]))>=.05)continue;for(let j=0;j<9;j+=3){o.push(a[i+j],a[i+j+1],a[i+j+2]);cl.push(cg.r,cg.g,cg.b)}}
