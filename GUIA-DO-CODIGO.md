@@ -209,7 +209,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 48 | IK dos braços | `armIK`, `armPose` |
 | 49 | Corrompido e Xamã | `corr`, `corrUpd`, `corrDash`, `crRisk`, `TOT`, `zCast`, `mkWolf` |
 | 50 | Maquinista | `MQK`, `MCS`, `mqBuild`, `mqUpd`, `mqGhost` (holograma da montagem), `csBar` (barra e anel de alcance só quando importam), `glAnim`/`glTurn` (passo e giro dos golens), `mqGear`/`mqGearGeo` (peças no chão = engrenagem instanciada), `csPop`/`csFlash`/`csAura`/`csUpFx`/`csMeFx` (efeitos de melhoria e do Mecha, também nas máquinas dos outros jogadores) |
-| 51 | Armadilheiro | `TRPN`, `trPlant`, `trTrig`, `trUpd`, `trCombo`, `trLogHit` (tora rolante), `trEmit`/`trRemote` (efeitos no online) |
+| 51 | Armadilheiro | `TRPN`, `trPlant`, `trTrig`, `trUpd`, `trCombo`, `trLogHit` (tora rolante), `trEmit`/`trRemote` (efeitos no online), `trBomb` (bomba 3D do KayKit por tipo), `trLog`/`trLogG` (tronco 3D da natureza 2; cilindro na qualidade Baixa) |
 | 52 | Óleo, alvo dos inimigos, Xamã | `ccTick`, `csTarget`, `sham` |
 | 53 | Animação simples, rastro, partículas | `poseUpd`, `trailUpd`, `puff` (manchas viradas para a câmera; as rápidas esticam), `hitFx`, `HITC` (cor da faísca por build) |
 | 54 | Câmera | `camUpd`, `occUpd` (recorte e chefe grande transparente, `ocFade`), `menuFrame` (herói fora de trás dos botões do menu) |
