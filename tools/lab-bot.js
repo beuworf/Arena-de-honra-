@@ -213,7 +213,8 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
   if(gx===null&&(pf.hum?pf.bau:pf.pocao)&&MS.on&&MS.bx&&!MS.bx[2]&&MS.bg&&(!q||d>7)){gx=MS.bx[0];gz=MS.bx[1];stop=.4;fight=false}
   // 6) luta
-  if(gx===null&&q){const dx=q.x-p.x,dz=q.z-p.z,rg=RNG.includes(wi)&&(pf.mix||pf.hum);let want=rg?(pf.dist||(wi==9?5:wi==12?6:7)):1.6+(q.sz||1)*.4;
+  if(gx===null&&q){const dx=q.x-p.x,dz=q.z-p.z,rg=RNG.includes(wi)&&(pf.mix||pf.hum);let want=rg?(pf.dist||(wi==9?5:wi==12?6:7)):1.6+(q.sz||1)*.4;if(wi==12&&!rg)want=Math.min(want,W[12].L.r-.8);   // chave do Maquinista (2,3 m): para dentro do alcance (antes ficava a 2,6–3,2 m dos grandes e errava)
+    
     if(d>want+.6){mv(dx,dz);nav(q.x,q.z,1)}else if(rg&&pf.mix&&d<want-2.5)mv(-dx,-dz);else if(rg&&pf.mix)mv(-dz*.5,dx*.5);
     if((pf.hum?Math.random()<pf.zah:pf.zona)&&zoneAhead(J.x,J.z)){J.x=-J.x;J.z=-J.z}
     // vira para o alvo quando está parado (a mira do toque faz o resto)

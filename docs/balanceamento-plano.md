@@ -288,3 +288,21 @@ com `LAB_*` e cópias do jogo, conferência no `index.html` final. Dados no scra
 - **Para o dono decidir:** o Normal ficou fácil para o robô pro (passa ~95% das fases 1–6, a régua pedia 70–90%); se jogando ele achar
   fácil, o ajuste é o teto do Normal em `BCAPK` (1/7 → 1/6) ou um fator geral do Normal. O Guardião morre sempre no Nicolau (fase 6)
   no Difícil (16 de 16 partidas): os golpes dele são em % da vida e batem no teto de 1/3. O Maquinista com robô morre na fase 1 (robô).
+
+### 21/12 — rodada D2: Maquinista (robôs noob, mediano e pro)
+Medido na versão `SWV` 1220a (o `SWV` não mudou), no `index.html` de verdade (já com o visual novo do Maquinista), fases 1–5, ~270 partidas
+(retrato de antes 72, testes com `LAB_SBS`/`LAB_SBM` 70, conferência final 72 + 16). Dados no scratchpad da sessão (`equipe/maq2/*.jsonl`), não em `bal11-runs.jsonl`.
+- **Aprovado pelo dono e aplicado:** chave ○/△ do Maquinista +20% (`W[12]` m 1,2 → **1,44**, dentro da exceção de ±20% do kit); vida das torretas
+  cresce com a vida do herói (`mqPlace`: `TRT[ty][2]×PMX/100`; conserto, melhoria, barra e online usam porcentagem e continuam certos); o Maquinista
+  saiu de `BCAPR` (golpe de chefe tira no máximo 1/14 no Fácil e 1/7 no Normal, como o corpo a corpo); texto "Torreta quebrada!" (5 idiomas).
+- **Força da classe (aprovado [0,25; 2,2] e afinado depois):** `SBS0[12]` [.205, 2.949, .3, 0, .45] → **[.75, 2.2, .2, 0, .45]**; `SBM[12]` .39 → **.75**.
+  Com o dano aprovado (.25) o pro no Normal só passava da fase 1 em 2 de 8 partidas (morria antes do chefe, cercado, com as torretas quebradas).
+  No boneco (Normal, 60 s), o pro com o kit faz 16,6 de dano/s na fase 1 (Necromante 8,1; Armadilheiro 49) e 14 na fase 5 (Necromante 5,3; Armadilheiro 45,5).
+  `SBM` .6 deixava a fase 5 longa (434 s, chefe 260 s) e com 4 de 7 passando; .75 → 218 s.
+- **Robô:** o Maquinista parava a 2,6–3,2 m dos inimigos grandes (Brunilda, Bruto) e a chave só alcança 2,3 m; agora para dentro do alcance (`tools/lab-bot.js`, só a classe 12).
+- **Resultado (pro, Normal, passa cada fase):** F1 2/8 → 8/8 e 7/8; F2–F4 ~100%; F5 4/7 (SBM .6) e 4/5 (.75). Mediano Normal F1 5/8 → 7/8 (e 3/8 numa repetição: o sorteio pesa).
+  Fácil pro e mediano ~100% até a fase 4. Difícil pro passa 80–100% das fases 1–5 (como as outras classes depois da E2).
+- **Não resolvido:** o noob no Fácil continua morrendo na Brunilda (1 de 8 passa), mesmo com 4× o dano. O dano nela vem da janela de cansaço
+  (4 s depois de quebrar a guarda), e a chave do noob tira ~5% da vida por janela (as outras classes tiram até 36%): o medidor de combo do Maquinista
+  fica em ×0,75 (não tem combos) e a chave é fraca. Precisa de decisão do dono (mexer no kit além de ±20%, ou o medidor não tirar dano no Fácil
+  também no Maquinista, ou aceitar que o iniciante precisa montar torretas). Fases 6–9 não foram medidas nesta rodada.
