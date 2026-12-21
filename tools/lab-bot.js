@@ -18,10 +18,14 @@ const P={bom:{esq:.85,zona:.95,pocao:1,kit:0,mix:1,reac:.75},estrategico:{esq:.8
 //  mix           mistura golpes e habilidades simples da classe; kit = chance por decisão de usar o kit de estratégia; corr = truques do Corrompido
 //  foco          vai no chefe/curandeiro primeiro; bau = abre o baú; zah = chance de desviar de área marcada no caminho
 //  dist          distância de tiro de quem não sabe se posicionar (0 = a da classe); mash = chance de apertar esquiva quando agarrado
+//  mq            Maquinista (21/12): B chance de montar por decisão · A raio da base (fica perto das torretas; 0 = não) · G raio para buscar peças no chão
+//                F conserta torreta quebrada · U melhora pelo menu · L monta golem · R remonta a base quando a missão leva longe · P marca o chefe (△)
+//                S monta virado para os inimigos · T segue um plano de montagem (senão sorteia o tipo)
 const HU={
-  noob:   {ve:.2, vz:.35,vp:.1, rt:[.55,.15],tm:0,tim:.25,bloq:0,  pocao:.2, pocaoP:.4, foge:.15,fogeP:.35,fogeS:3,ataque:.7, tri:.15,mix:0,kit:.03,corr:0, foco:0,bau:0,zah:0,  dist:4,mash:.4},
-  mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6},
-  pro:    {ve:.9, vz:.95,vp:.75,rt:[.25,.05],tm:1,tim:.05,bloq:.5, pocao:.4, pocaoP:1,  foge:.25,fogeP:1,  fogeS:6,ataque:1,  tri:0,  mix:1,kit:1,  corr:1, foco:1,bau:1,zah:.95,dist:0,mash:.7}};
+  noob:   {ve:.2, vz:.35,vp:.1, rt:[.55,.15],tm:0,tim:.25,bloq:0,  pocao:.2, pocaoP:.4, foge:.15,fogeP:.35,fogeS:3,ataque:.7, tri:.15,mix:0,kit:.03,corr:0, foco:0,bau:0,zah:0,  dist:4,mash:.4,mq:{B:.03,A:0,G:0,F:0,U:0,L:0,R:0,P:0,S:0,T:0}},
+  mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6,mq:{B:.3,A:9,G:4,F:.5,U:.3,L:.5,R:0,P:0,S:1,T:0}},
+  pro:    {ve:.9, vz:.95,vp:.75,rt:[.25,.05],tm:1,tim:.05,bloq:.5, pocao:.4, pocaoP:1,  foge:.25,fogeP:1,  fogeS:6,ataque:1,  tri:0,  mix:1,kit:1,  corr:1, foco:1,bau:1,zah:.95,dist:0,mash:.7,mq:{B:1,A:4.5,G:10,F:1,U:1,L:1,R:1,P:1,S:1,T:1}}};
+P.estrategico.mq=HU.pro.mq;   // o estratégico joga o Maquinista como o pro
 for(const k in HU)P[k]=Object.assign({hum:1,esq:1,zona:1,pocao:1},HU[k],(window.LAB_HU||{})[k]||{});
 const RNG=[3,6,9,11];                  // classes que lutam de longe (Arqueiro, Mago, Necromante, Xamã); o Maquinista bate de chave e deixa as torretas atirarem
 const ST={pf:P.bom,mode:'bom',hold:{},wp:null,wpT:0,shopLV:-1,stuck:0,lx:0,lz:0,dodgeT:0,log:[],ph:[],lvIn:1,tIn:0,kills0:0,dmg0:0,hrt0:0,el:0};
@@ -82,7 +86,7 @@ function shop(){const b={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};let n=0;
 // kit da classe (perfil estratégico): o que um jogador que conhece a classe faz
 function kit(q,d){const w=wi;
   if(w==9){if(Math.random()<.3){const ks=['z','m','s'];const k=ks[(Math.random()*3)|0];const m=NM[k];if(!m)nPress(k);else if(!m.alive)hold(k=='z'?'o':k=='m'?'t':'b',1);else nPress(k)}if(q&&d<3.5&&p.dcd<=0&&Math.random()<.3)dodge();if(p.hp<PMX*.5&&MN.some(m=>m.alive&&m.hp>m.max*.4))hold('t',1);return 1}
-  if(w==12){if(mqTryBuild(q,d))return 1;if(q&&d<2.8)p.bl=.12;return 1}
+  if(w==12){if(!ST.pf.mq&&mqTryBuild(q,d))return 1;if(q&&d<2.8)p.bl=.12;return 1}
   if(w==11){if(!TOT.length||(TOT.length<(AWK>=5?4:3)&&Math.random()<.12))p.bs=.12;else if(p.hp<PMX*.55&&!(CD.wh>0))p.bh=.12;else if(q&&d<12){if(!p.zon)p.bl=.12;hold('o',1.6)}return 1}
   if(w==13){if(q&&d<9&&Math.random()<.2&&TRS.ch>0){TRS.sel=[0,1,2,3,4][(Math.random()*5)|0];trPlant()}else if(q&&d<10&&d>3&&Math.random()<.08)hold('o',.4);else if(q&&d<2.8){Math.random()<.6?p.bl=.12:p.bh=.12}return 1}
   if(w==6){if(q){const r=Math.random();if(r<.15&&!(CD.m0>0))p.bs=.12;else if(r<.45&&!(CD.m1>0))p.bh=.12;else p.bl=.12}if(Math.random()<.01)swap();return 1}
@@ -91,6 +95,44 @@ function kit(q,d){const w=wi;
 // Maquinista: monta uma construção que ainda cabe (variando o tipo, como pede o limite de iguais) quando ninguém está colado
 function mqTryBuild(q,d){if(p.mqB||p.att>0||(q&&d<1.8&&MCS.length>1))return 0;const L=[...mqWOpts('T'),...mqWOpts('G')].filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);if(!L.length)return 0;
   const tq=q||near(20);if(tq)p.f=Math.atan2(tq.x-p.x,tq.z-p.z);MQ.sel=L[(Math.random()*L.length)|0];mqBuild();return 1}
+// Maquinista (21/12): plano de montagem do jogador que conhece a classe (torretas: chamas, gelo, flechas, veneno, explosiva; golens: resistência, reparador, distração, força, agilidade)
+const MQPT=[0,4,1,3,2],MQPG=[7,11,10,8,9];
+// centro das torretas inteiras e quantas são (null sem torreta)
+function mqBase(){let n=0,x=0,z=0;for(const c of MCS)if(c.t=='T'&&!c.br){x+=c.x;z+=c.z;n++}return n?[x/n,z/n,n]:null}
+// próxima construção do plano ('T' ou 'G'): o tipo que cabe com menos montados (empate: ordem do plano); -1 = junta peças para ele
+function mqNext(tp){const L=(tp=='T'?MQPT:MQPG).filter(k=>mqCanBuild(k)),n=k=>MCS.filter(c=>c.t==MQK[k][0]&&c.ty==(tp=='T'?k:k-7)&&!c.free).length;if(!L.length)return -1;const k=L.sort((a,b)=>n(a)-n(b))[0];return MQ.pc>=MQK[k][3]?k:-1}
+// inimigos vivos a menos de r m do herói
+function nearN(r){return E.filter(e=>e.hp>0&&!e.dorm&&e.k!='fz'&&e.k!='bx'&&d2(e.x,e.z,p.x,p.z)<r).length}
+// o que o Maquinista faz neste passo: 1 = agiu (montou/consertou), [x,z,parada,luta] = vai até lá, 0 = segue a luta normal
+function mqBrain(q,d){const M=ST.pf.mq,bs=mqBase(),free=!p.mqB&&p.att<=0&&p.y<=.2&&!(p.dg>0);
+  const B=E.find(e=>e.boss&&e.hp>0&&!e.dorm&&d2(e.x,e.z,p.x,p.z)<18);
+  // △ no chefe: torretas e golens focam nele
+  if(M.P&&B&&MQ.prio!==B&&free&&!csNear(1.9)&&t>(ST.mqPT||0)){ST.mqPT=t+3;p.f=Math.atan2(B.x-p.x,B.z-p.z);mqTri()}
+  // montar (plano): 2 torretas inteiras por perto; depois o 1º golem quando der para ficar 4 s parado (ninguém a 6 m); com briga perto, mais torretas no lugar
+  // dele; limite cheio de torretas quebradas/longe = desmonta a pior pelo menu (R) para montar aqui
+  if(!p.mqB&&p.y<=.2&&!(p.dg>0)&&Math.random()<M.B){let k=-1;const nTn=MCS.filter(c=>c.t=='T'&&!c.br&&d2(c.x,c.z,p.x,p.z)<12).length,nG=MCS.filter(c=>c.t=='G'&&!c.br).length,calm=nearN(6)==0;
+    if(M.T){const kT=mqNext('T'),kG=M.L&&calm?mqNext('G'):-1;
+      if(nTn<2||!calm&&nTn<4)k=kT;else if(nG<1&&M.L)k=kG;else k=kT>=0?kT:kG;
+      if(k<0&&(nTn<2||!calm&&nTn<3)&&M.R&&!MQPT.some(q=>mqCanBuild(q))){const o=MCS.filter(c=>c.t=='T'&&!c.free&&(c.br||d2(c.x,c.z,p.x,p.z)>12)).sort((a,b)=>((b.br?1:0)-(a.br?1:0))||d2(b.x,b.z,p.x,p.z)-d2(a.x,a.z,p.x,p.z))[0];if(o)csKill(o)}}
+    else{const L=[...mqWOpts('T'),...(Math.random()<M.L?mqWOpts('G'):[])].filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);if(L.length)k=L[(Math.random()*L.length)|0]}
+    // torreta: monta com o inimigo mais perto a 1,8 m ou mais (golpe no meio: espera ele acabar sem bater de novo); o noob (S=0) monta onde estiver, até colado no chefe
+    if(k>=0&&(!M.S||nearN(MQK[k][0]=='G'?6:1.8)==0)){if(p.att>0)return M.S?1:0;if(M.S){const tq=near(25);if(bs&&d2(bs[0],bs[1],p.x,p.z)>2.5&&d2(bs[0],bs[1],p.x,p.z)<M.A+3)p.f=Math.atan2(bs[0]-p.x,bs[1]-p.z);else if(tq)p.f=Math.atan2(tq.x-p.x,tq.z-p.z)}
+      MQ.sel=k;mqBuild();if(p.mqB)return 1}}
+  // melhorar pelo menu (não precisa ficar parado): a torreta de nível mais baixo, sobrando peças para o próximo golem
+  if(M.U&&Math.random()<M.U*.25){const T=MCS.filter(c=>c.t=='T'&&!c.br&&!c.free&&!(c.upT>0)&&(c.lv||1)<csMax(c)).sort((a,b)=>(a.lv||1)-(b.lv||1))[0],nG=MCS.filter(c=>c.t=='G').length;
+    if(T&&MQ.pc>=csUpC(T)+(M.L&&nG<1?22:0)&&MCS.filter(c=>c.t=='T'&&!c.free).length>=Math.min(3,mqMax('T')))csUpTry(T,0)}
+  // torreta quebrada: conserta com ○ (de perto a chave conserta sem mirar) ou desmonta com △
+  const br=MCS.find(o=>o.br&&d2(o.x,o.z,p.x,p.z)<14);if(br&&(!q||d>3.5)){if(!ST.mqFv.has(br))ST.mqFv.set(br,Math.random()<M.F?1:Math.random()<(ST.pf.kit>=.25?1:0)?2:0);const v=ST.mqFv.get(br),db=d2(br.x,br.z,p.x,p.z);
+    if(v==1){if(db<1.4){J.x=J.z=0;p.f=Math.atan2(br.x-p.x,br.z-p.z);p.bl=.12;return 1}return[br.x,br.z,1.1,d<2.5]}
+    if(v==2){if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri();return 1}return[br.x,br.z,1.2,d<2.5]}}
+  // peças no chão
+  if(M.G&&MQD.length&&(!q||d>2.5)){let bg=null,bd=M.G;for(const g of MQD){const dd=d2(g.m.position.x,g.m.position.z,p.x,p.z);if(dd<bd&&g.t>dd/8){bd=dd;bg=g}}if(bg)return[bg.m.position.x,bg.m.position.z,.2,d<2.2]}
+  // base longe (a missão levou para outro canto): desmonta a torreta mais longe pelo menu para montar de novo aqui
+  if(M.R&&bs){const db=d2(bs[0],bs[1],p.x,p.z);if(db<14||MCS.some(c=>c.t=='T'&&!c.br&&d2(c.x,c.z,p.x,p.z)<10))ST.mqFar=t;else if(t-(ST.mqFar||t)>5&&!MQPT.some(k=>mqCanBuild(k))){const L=MCS.filter(c=>c.t=='T'&&!c.free).sort((a,b)=>d2(b.x,b.z,p.x,p.z)-d2(a.x,a.z,p.x,p.z));if(L[0]){csKill(L[0]);ST.mqFar=t}}}
+  // fica perto da base: inimigo fora do alcance das torretas = espera na frente delas (ele vem, e as torretas atiram); 8 s sem ninguém chegar = vai atrás
+  if(M.A&&bs&&q&&q.k!='fz'&&q.id!==MS.e&&!(MS.on&&!MS.st&&msD().t=='e')&&t>(ST.mqNoA||0)){const dq=d2(q.x,q.z,bs[0],bs[1]),dp=d2(bs[0],bs[1],p.x,p.z);
+    if(dq>M.A+2.5&&dp<20){if(d<ST.mqLd-.3||d<2.5)ST.mqWt=t;ST.mqLd=d;if(t-(ST.mqWt||t)>8){ST.mqNoA=t+6;ST.mqWt=t;return 0}const l=dq||1;return[bs[0]+(q.x-bs[0])/l*1.5,bs[1]+(q.z-bs[1])/l*1.5,.8,d<2.2&&p.hp>PMX*.45]}ST.mqWt=t;ST.mqLd=d}
+  return 0}
 // Corrompido (bom e estratégico): briga de perto (cada golpe cura e aumenta a esquiva), raio dos olhos no chefe ou numa fila de inimigos,
 // salto explosivo seguido do teleporte com golpe, onda no fim do combo ○, forma gigante com a barra cheia numa briga grande, explosão final antes do gigante acabar
 function corrB(q,d){if(wi!=10||!ST.pf.mix||!q)return 0;const gi=p.gi>0,near_=r=>E.filter(e=>e.hp>0&&!e.dorm&&d2(e.x,e.z,p.x,p.z)<r).length;
@@ -166,7 +208,8 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     else if(D.t=='e'&&MS.npc){const n=MS.npc,dn=d2(n.x,n.z,p.x,p.z);const qn=near(9,e=>d2(e.x,e.z,n.x,n.z)<7);if(qn){q=qn;d=d2(q.x,q.z,p.x,p.z)}else if(dn>4){gx=n.x;gz=n.z;stop=2;fight=d<3}}
     else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}}}
   // Maquinista estratégico: desmonta o que quebrou (devolve peças) e monta de novo
-  if(gx===null&&(pf.hum?pf.kit>=.25:pf.kit)&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
+  if(gx===null&&wi==12&&pf.mq){const r=mqBrain(q,d);if(r===1)return;if(r){gx=r[0];gz=r[1];stop=r[2];fight=r[3]}}
+  else if(gx===null&&(pf.hum?pf.kit>=.25:pf.kit)&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
   if(gx===null&&(pf.hum?pf.bau:pf.pocao)&&MS.on&&MS.bx&&!MS.bx[2]&&MS.bg&&(!q||d>7)){gx=MS.bx[0];gz=MS.bx[1];stop=.4;fight=false}
   // 6) luta
@@ -183,7 +226,7 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   // anda preso num obstáculo: pula/esquiva de lado
   if(fight&&q&&d<3)press(q,d)}
 // começa uma run: classe w, raça 0 (Humano), dificuldade dif, perfil pf, sem BOTs aliados
-function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=null;ST.avN=0;ST.avT=0;ST.nt=0;ST.nStk=0;ST.avO=null;ST.ev=new WeakMap();ST.wv=new WeakMap();ST.bs=new Set();ST.dq=[];ST.lowE=ST.fgE=0;ST.fgT=0;ST.hc=[0,0,0,0];ST.dg0=0;ST.pd0=0;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};
+function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=null;ST.avN=0;ST.avT=0;ST.nt=0;ST.nStk=0;ST.avO=null;ST.ev=new WeakMap();ST.wv=new WeakMap();ST.bs=new Set();ST.dq=[];ST.lowE=ST.fgE=0;ST.fgT=0;ST.hc=[0,0,0,0];ST.dg0=0;ST.pd0=0;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};ST.mqFv=new WeakMap();ST.mqPT=ST.mqFar=ST.mqWt=ST.mqNoA=0;ST.mqLd=1e9;
   try{localStorage.setItem('arena_dif',String(dif))}catch(e){}DIFS=dif;BOT.n=0;CAMV=0;setRace(0);showScr('play');start(w);const c=document.getElementById('cls');if(c)c.style.display='none';
   // atalho para as fases do fim: pula direto para a fase 'fase' com nível 'nv' e 'pts' pontos para a loja (compra o plano da classe na hora)
   if(fase>1){for(let i=1;i<fase;i++)lvlUp();if(nv>1)xGain(Math.max(0,(()=>{let s_=0;for(let l=XL.lv;l<nv;l++)s_+=10+l*8;return s_-XL.xp})()),0);while(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);if(pts){XL.pt+=pts;VND.g=VND.g||null;const b_={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};for(let k=0;k<10;k++){b_.pt=XL.pt;const id=botWant(b_);if(id==null)break;VND.flt='';VND.items=vdItems();const i=VND.items.indexOf(id);if(i<0)break;const p0=XL.pt;vdBuy(i);if(XL.pt===p0)break}}}

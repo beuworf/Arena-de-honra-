@@ -215,7 +215,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 54 | Câmera | `camUpd`, `occUpd` (recorte e chefe grande transparente, `ocFade`), `menuFrame` (herói fora de trás dos botões do menu) |
 | 55 | Tela cheia, sombras, contorno, desenho | `fsGo`, `shApply`, `POST`, `renderFrame` |
 | 56 | Editor de layout | `LAY`, `ledOpen` |
-| 57 | Modelos 3D | `VRMS`, `HERO`, `outfit`, `EMD`, `emAttach`, `emAnim`, `MGLB`, `SWV`; animação do herói em `heroDrive` (`HWV`: andar e trote misturados pela velocidade; `hFlinch`/`hNearDir`: reação ao dano pelo lado do golpe; `HVAR`: variação dos golpes de abertura) |
+| 57 | Modelos 3D | `VRMS`, `HERO`, `outfit`, `EMD`, `emAttach`, `emAnim`, `MGLB`, `SWV`; animação do herói em `heroDrive` (`HWV`: andar e trote misturados pela velocidade; `hFlinch`/`hNearDir`: reação ao dano pelo lado do golpe; `HVAR`: variação dos golpes de abertura; `hHammer`/`HMP`: Maquinista montando ajoelhado e martelando com a chave, faísca e som baixo no impacto) |
 | 58 | Empunhadura das armas | `HGS`, `hGrip` |
 | 59 | Laço principal | `loop`, `loopBody`, `errLog` |
 | 60 | Lacaios 3D e avatares online | `minion3d`, `avHero`, `avWait` (sem boneco de blocos enquanto o modelo baixa) |

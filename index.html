@@ -3106,7 +3106,7 @@ function mage(){const k=p.bs>0?0:p.bh>0?1:p.bl>0?2:-1;if(k<0)return;p.bs=p.bh=p.
   const c=SP[el][k][0],cd=SP[el][k][1],cl=el==3&&k==0;if(cl&&CD.cl>0)return toast('Clones em recarga: '+Math.ceil(CD.cl)+' s');if(CD['m'+k]>0)return;if(pst<c&&!(p.awTor>t)){if(t-(p.nmT||0)>4){p.nmT=t;toast('Sem mana: golpes de cajado')}return atk(k==1?'H':'L')}
   p.mCmv=cmbAction('MAG:'+el+':'+k,['S','H','L'][k]);AWSC=wi==6&&AWK>=1?1.25:1;let sr;try{sr=SPELL[el][k]()}finally{AWSC=1}if(sr===false)return toast('Sem alvo');p.ga=cl?'kCastLong':'spell';pst-=p.awTor>t?0:c;if(AWK)awMage(k,cl);if(p.icR){pst=Math.min(100,pst+p.icR);p.icR=0}if(cl){CD.cl=20;CD.m0=.5}else CD['m'+k]=cd}
 // por quadro: apaga os anéis e efeitos simples
-function fxUpd(dt){fxBurstUpd(dt);pxUpd(dt);dsUpd(dt);for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t-=dt;if(f.r){const u=1-Math.max(0,f.t)/f.T;f.m.scale.setScalar(f.r*(.7+.35*(1-(1-u)*(1-u))));f.m.material.opacity=1-u*u}else f.m.material.opacity=Math.max(0,f.t);if(f.t<=0){S.remove(f.m);f.m.material.dispose();FX.splice(i,1)}}
+function fxUpd(dt){fxBurstUpd(dt);pxUpd(dt);dsUpd(dt);if(typeof csPopUpd=='function')csPopUpd(dt);for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t-=dt;if(f.r){const u=1-Math.max(0,f.t)/f.T;f.m.scale.setScalar(f.r*(.7+.35*(1-(1-u)*(1-u))));f.m.material.opacity=1-u*u}else f.m.material.opacity=Math.max(0,f.t);if(f.t<=0){S.remove(f.m);f.m.material.dispose();FX.splice(i,1)}}
   MD.t-=dt;if(p.sh>0)p.sh-=dt;for(const mm of [body.material,SK,legM,HR,BT]){mm.transparent=true;mm.opacity=p.sh>0?.35:1}
   if(p.sh>0){const scmv={move:'SHORB',btn:'S',seq:0};for(const e of E)if(e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<1.6)dmg(e,2.5*dt,scmv,1,1)}
   for(let i=CL.length-1;i>=0;i--){const c=CL[i];c.t-=dt;c.cd-=dt;
@@ -3842,7 +3842,7 @@ const vxRate=()=>VOXR[race]||1;
 function vox(q,ch){if(Math.random()>ch)return;const n=performance.now(),c=q=='h'?'h':'a';if(n<VOXT[c])return;VOXT[c]=n+(q=='h'?750:q=='j'?700:480);if(q!='h')VOXT.h=Math.max(VOXT.h,n+250);else VOXT.a=Math.max(VOXT.a,n+400);
   sfx(q=='h'?(sex?'voxf':'voxm'):(sex?'vxf':'vxm')+q,vxRate())}
 // toca um som gravado (sorteia uma das variações)
-function sfxBuf(k,rt){
+function sfxBuf(k,rt,vg){
   const sp=SFX_M[k];if(!sp||!AC||!AU.fx)return false;
   const list=sp[0],ready=[];for(let i=0;i<list.length;i++)if(AUD_B[list[i]])ready.push(i);
   if(!ready.length){list.forEach(audLoadOne);return false}
@@ -3852,12 +3852,12 @@ function sfxBuf(k,rt){
   const src=AC.createBufferSource(),g=AC.createGain(),jit=sp[2]||0;
   src.buffer=AUD_B[list[idx]];
   src.playbackRate.value=(rt||1)*(1+(Math.random()*2-1)*jit);
-  g.gain.value=sp[1];
+  g.gain.value=sp[1]*(vg||1);
   src.connect(g);g.connect(AU.fx);src.start(0);
   return true;
 }
-// toca o efeito sonoro k (gravado ou sintetizado)
-function sfx(k,rt){if(MUTE||VOL<=0||SFXV<=0)return;const n=performance.now();if(n-(lastS[k]||0)<45)return;lastS[k]=n;if(!acx())return;try{if(!sfxBuf(k,rt))(SFX[k]||SFX.click)()}catch(e){}}
+// toca o efeito sonoro k (gravado ou sintetizado); vg = volume (0..1, som baixo não cai no sintetizado)
+function sfx(k,rt,vg){if(MUTE||VOL<=0||SFXV<=0)return;const n=performance.now();if(n-(lastS[k]||0)<45)return;lastS[k]=n;if(!acx())return;try{if(!sfxBuf(k,rt,vg)&&!vg)(SFX[k]||SFX.click)()}catch(e){}}
 // Trilha sonora situacional (menu, combate e chefe) via faixas CC0 com transição suave e fallback WebAudio
 const MU={on:0,step:0,nt:0,mode:'menu',ph:[],iv:null,el:{},vol:{menu:0,combat:0,boss:0},err:{},needPlay:0},SCL=[0,1,3,5,7,8,10],PRG=[[0,3,7],[-4,0,3],[-2,2,5],[0,3,7]];
 const sMf=m=>440*Math.pow(2,(m-69)/12);
@@ -5049,7 +5049,7 @@ function bkAnG(ty){anLook(ty);const g=an.g.clone(true),mt=AM2.clone();if(an.g.qd
 function bkKit(b,dt,q,bd){b.kcd=(b.kcd||0)-dt;
   if(b.dsh){const D=b.dsh;D.t+=dt;const k=Math.min(1,D.t/D.T);b.x=D.sx+(D.tx-D.sx)*k;b.z=D.sz+(D.tz-D.sz)*k;b.y=D.arc?Math.sin(Math.PI*k)*D.arc:0;{const r={x:b.x,z:b.z,k:'_',sz:1,rr:.5};bound(r);b.x=r.x;b.z=r.z}if(k>=1){b.dsh=null;b.y=0;if(D.cb)D.cb()}return true}
   if(q&&bd<16&&!(b.atT>0)&&!b.bld&&t>(b.spT||0)){const r=Math.random()<[.35,.65,.9,1][BOT.iq]?bkSpc(b,q,bd):1;b.spT=t+(r===undefined?.5:r*(1.3-.1*BOT.iq));if(b.dsh)return true}
-  if(b.bld){const B=b.bld;B.t+=dt;b.ga='spell';if(Math.random()<dt*12)puff(B.x,.5,B.z,1,0xffd34d,2,2,.3,.08);
+  if(b.bld){const B=b.bld;B.t+=dt;if(Math.random()<dt*12)puff(B.x,.5,B.z,1,0xffd34d,2,2,.3,.08);
     if(B.t>=B.T){b.bld=null;if(B.up){const c=B.up;if(BKT.includes(c)){c.lv++;c.mx*=c.lv<=3?1.5:1.3;c.hp=c.mx;csLook(c);if(c.g.rg)c.g.rg.scale.setScalar(bkR(c));ring(c.x,c.z,1.6,0xffd34d);puff(c.x,1.2,c.z,18,0xffd34d,5,4,.6,.14)}}else bkAdd(b,B.k,B.x,B.z)}return true}
   if(b.kcd>0)return false;b.kcd=.8+Math.random()*.6;const fight=q&&bd<18,iq=BOT.iq;
   if(b.w==9){ // Necromante: invoca o que falta (zumbi, escudeiro, mago); quem caiu volta depois de um tempo
@@ -5579,7 +5579,9 @@ function avUpd(r,dt){const g=r.av,R=g.R;if(!R)return;const Vx=r.vx??r.x,Vy=r.vy?
   if(VRV&&!g.hv&&(g.hvN=(g.hvN||0)-(dt||.016))<=0){g.hvN=1;avHero(g,{sx:g.rc>=RN})}avWait(g,R,dt||.016);if(g.hv){const on=!!VRV;g.hv.scene.visible=on;R.body.visible=R.legL.visible=R.legR.visible=!on;if(on){g.rotation.x=0;avHeroAnim(r,g.hv,dt||.016,sp);avGrip(g,R,r)}}}
 // invocações e animal dos outros jogadores (só visual; o dano chega pela rede)
 function rpMinions(r,pr,dt){r.mns=r.mns||{};const seen={};const list=(pr.mn||'').split(';').filter(Boolean);list.forEach((s2,i)=>{const [k,x,z,hh,af]=s2.split(','),cl=k[0]=='c',cs=/^[TGAB]/.test(k),key=cl?k:cs?k[0]+k[1]+i:k+i;seen[key]=1;let o=r.mns[key];
-    if(cs){if(!o){const g=mkCons(k);g.position.set(+x,0,+z);S.add(g);o=r.mns[key]={g,x:+x,z:+z,k:'',cs:k[0]=='T'||k[0]=='G'||k[0]=='B',mn:1,fl:0,i,peer:r.peer}}o.i=i;if(o.k!==k){o.k=k;const c={t:k[0],ty:+k[1],lv:+k[2]||1,br:k.includes('x'),g:o.g};if(o.g.pips||o.g.rg||o.g.md)csLook(c)}o.br=k.includes('x');if(o.g.rg)o.g.rg.visible=Math.hypot(o.x-p.x,o.z-p.z)<3.2;o.tr=k[0]=='B'?10:k[0]=='T'&&k[1]=='6'?10+2*((+k[2]||1)-1):k[0]=='G'?GLT[+k[1]][4]:0;
+    if(cs){if(!o){const g=mkCons(k);g.position.set(+x,0,+z);S.add(g);o=r.mns[key]={g,x:+x,z:+z,k:'',cs:k[0]=='T'||k[0]=='G'||k[0]=='B',mn:1,fl:0,i,peer:r.peer}}o.i=i;if(o.k!==k){const l0=o.k?+o.k[2]||1:0,m0=!!o.me,s0=o.g.scale.x;o.k=k;const c={t:k[0],ty:+k[1],lv:+k[2]||1,br:k.includes('x'),g:o.g,x:o.x,z:o.z};if(o.g.pips||o.g.rg||o.g.md)csLook(c);
+      // melhoria e Mecha do outro jogador: mesmos efeitos de quem montou (o 'm' no fim da chave = Mecha ligado)
+      if(c.t=='T'||c.t=='G'){o.me=k.includes('m');const b=c.t=='G'?o.g.scale.x:1,s1=o.me?b*1.3:b;if(l0&&c.lv>l0)csUpFx(c,s0,s1);else if(l0&&o.me&&!m0)csMeFx(c,s0,s1);else if(l0&&m0!==o.me)csPop(o.g,s0,s1,.4,0);else o.g.scale.setScalar(s1);csAura(o.g,o.me)}}o.br=k.includes('x');if(o.g.rg)o.g.rg.visible=Math.hypot(o.x-p.x,o.z-p.z)<3.2;o.tr=k[0]=='B'?10:k[0]=='T'&&k[1]=='6'?10+2*((+k[2]||1)-1):k[0]=='G'?GLT[+k[1]][4]:0;
       if(hh!==undefined&&hh!==o.ph){o.ph=hh;o.hp=+hh;o.lhp=o.hp}if(o.k[0]=='B'){o.hp=1e9;o.lhp=1e9}if(NET.h&&o.lhp!==undefined&&o.hp<o.lhp-.05&&o.k[0]!='B'){nemit('ev',{t:'csh',to:r.peer,i:o.i,dm:+(o.lhp-o.hp).toFixed(2)});o.lhp=o.hp}
       const kk=Math.min(1,10*dt),dx=+x-o.x,dz=+z-o.z;o.x+=dx*kk;o.z+=dz*kk;o.g.position.set(o.x,0,o.z);const mvr=Math.hypot(dx,dz)>.02;if(o.g.b&&mvr)glTurn(o.g,Math.atan2(dx,dz),dt);if(o.g.md){const sw=k[0]=='G'&&af==='1';glAnim(o.g,dt,mvr?3:0,sw&&!o.swA,0,o.br);o.swA=sw}
       // torreta do outro jogador: a cabeça gira para onde ela mira (a isca gira sozinha)
@@ -5633,7 +5635,7 @@ function netTick(dt){const R=NET.R;if(!R)return;const ps=R.peers();
     r.tx=pr.x||0;r.tz=pr.z||0;const k=Math.min(1,12*dt);r.x+=(r.tx-r.x)*k;r.z+=(r.tz-r.z)*k;r.y=pr.y||0;r.f=pr.f||0;
     // jogo usa a posição mais nova (r.x/r.z); o boneco é desenhado com a interpolada (r.vx...), sem trancos
     if(pr!==r.lp){r.lp=pr;nbPush(r,nClk(r,pr._t,pr._r),[r.tx,r.tz,r.y,r.f])}{const sm=nbAt(r,nRt(r),4);if(sm){const q=nSm(r,sm[1],sm[2],dt);r.vx=q[0];r.vz=q[1];r.vy=sm[3];r.vf=sm[4]}}r.hp=pr.hp==null?100:pr.hp;r.alive=!pr.d;r.sh=pr.sh?1:0;r.mk=pr.mk?1:0;r.zmb=pr.zm?1:0;r.nm=pr.nm;
-    if(pr.at!==r.at){r.at=pr.at;const sa=(pr.ak||'L,1,.3,.4').split(',');r.ak={k:sa[0],n:+sa[1],dur:Math.max(.1,+sa[2]||.3),ht:+sa[3]||.4,cl:sa[4]||''};r.atT=r.ak.dur}r.blk=pr.b;r.dg=pr.g;r.w=pr.w|0;r.spi=pr.sp;{if(!r.alive&&r.spi){if(!r.so){r.so=new THREE.Mesh(new THREE.SphereGeometry(.32,12,9),new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(r.so)}r.so.visible=true;r.so.position.set(r.vx??r.x,1.4+Math.sin(t*3)*.15,r.vz??r.z)}else if(r.so)r.so.visible=false}r.wf=pr.wf?1:0;r.gi=pr.gi;r.shd=0;rpMinions(r,pr,dt);avUpd(r,dt);mntRemote(r,pr);wolfRemote(r,pr,dt);if(r.av){if(!r.alive)r.av.visible=false;else if(!r.wG)r.av.visible=true}tmRing(r)}
+    if(pr.at!==r.at){r.at=pr.at;const sa=(pr.ak||'L,1,.3,.4').split(',');r.ak={k:sa[0],n:+sa[1],dur:Math.max(.1,+sa[2]||.3),ht:+sa[3]||.4,cl:sa[4]||''};r.atT=r.ak.dur}r.blk=pr.b;r.dg=pr.g;r.bd=pr.bd|0;r.w=pr.w|0;r.spi=pr.sp;{if(!r.alive&&r.spi){if(!r.so){r.so=new THREE.Mesh(new THREE.SphereGeometry(.32,12,9),new THREE.MeshBasicMaterial({color:0xbfe8ff,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));S.add(r.so)}r.so.visible=true;r.so.position.set(r.vx??r.x,1.4+Math.sin(t*3)*.15,r.vz??r.z)}else if(r.so)r.so.visible=false}r.wf=pr.wf?1:0;r.gi=pr.gi;r.shd=0;rpMinions(r,pr,dt);avUpd(r,dt);mntRemote(r,pr);wolfRemote(r,pr,dt);if(r.av){if(!r.alive)r.av.visible=false;else if(!r.wG)r.av.visible=true}tmRing(r)}
   for(const r of NET.rp.slice())if(!seen[r.peer]||(r.av&&r.lp&&(r.lp.lk||'')!==(r.av.lk||'')&&!r.lkT)){rpDrop(r);NET.rp.splice(NET.rp.indexOf(r),1);delete NET.rpm[r.peer]}
   // aliado principal = jogador vivo mais próximo
   {let a=null,bd=1e9;for(const r of NET.rp)if(r.alive&&(!NET.pvp||pvMate(r.peer))){const d=Math.hypot(r.x-p.x,r.z-p.z);if(d<bd){bd=d;a=r}}NET.ally=a;al.g.visible=false;
@@ -5696,8 +5698,8 @@ function netPost(dt){if(NET.ph!='p')return;
       const dh=e.hs-e.hp,kb=(e.kx||e.kz)?[+e.kx.toFixed(1),+e.kz.toFixed(1)]:null;if(dh>.001||st||kb){if(dh>.001){if(e.k=='j')thorn(e,dh);e.sent=(e.sent||0)+dh*sbOf()[0];e.sentT=performance.now()}NET.pend.push([e.id,+(dh*sbOf()[0]).toFixed(2),st,kb]);e.hs=e.hp;e.kx=e.kz=0}}
     NET.dT+=dt;if(NET.dT>=.12&&NET.pend.length){NET.dT=0;nemit('dmg',{d:NET.pend.splice(0,40)})}}
   if(NET.ally&&!NET.pvp&&al.hp>NET.alHp0+.01){const hv=(al.hp-NET.alHp0)*RC.ally;nemit('ev',{t:'heal',to:NET.ally.peer,a:+hv.toFixed(1)});xSup(hv,NET.ally)}
-  NET.pT+=dt;if(NET.pT>=.1){NET.pT=0;const o={x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),f:+p.f.toFixed(2),hp:Math.max(0,Math.round(p.hp/PMX*100)),xl:XL.lv,su:Math.round(XL.sup),d:NET.gh?1:0,sh:p.sh>0?1:0,at:NET.atk,ak:NET.ak||'',b:p.blk?1:0,g:p.dg>0?1:0,gi:wi==10&&p.gi>0?1:0,wf:wi==11&&p.wf?1:0,mk:p.mk?1:0,zm:p.zmb?1:0,
-    mn:MN.filter(m=>m.alive).concat(TM).slice(0,6).concat(CL.filter(c=>c.hp>0).map(c=>({k:'c'+c.el,x:c.x,z:c.z}))).concat(wi==11?TOT.map(o=>({k:'t',x:o.x,z:o.z})):[]).concat(wi==12?MCS.map(c=>({k:c.t+c.ty+(c.lv||1)+(c.br?'x':''),x:c.x,z:c.z,h:Math.round(100*c.hp/c.mx),af:c.t=='T'&&c.ty!=6&&c.g&&c.g.hd&&!c.br?Math.round((c.g.hd.rotation.y+c.g.rotation.y)/.2)*.2:c.t=='G'&&!c.br?(c.sw>0?1:0):undefined})):[]).concat(wi==13?TRP.map(o=>({k:'A'+o.ty,x:o.x,z:o.z})).concat(BAIT.map(b=>({k:'B',x:b.x,z:b.z}))):[]).map(m=>(m.k||'z')+','+m.x.toFixed(1)+','+m.z.toFixed(1)+(m.h!==undefined?','+m.h:'')+(m.af!==undefined?','+m.af.toFixed(1):'')).join(';'),an:wi==4&&an.alive&&!NET.gh?an.type+','+an.x.toFixed(1)+','+an.z.toFixed(1):''};{const {x,z,y,f,...rest}=o,kr=JSON.stringify(rest),kp=x+','+z+','+y+','+f;
+  NET.pT+=dt;if(NET.pT>=.1){NET.pT=0;const o={x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),f:+p.f.toFixed(2),hp:Math.max(0,Math.round(p.hp/PMX*100)),xl:XL.lv,su:Math.round(XL.sup),d:NET.gh?1:0,sh:p.sh>0?1:0,at:NET.atk,ak:NET.ak||'',b:p.blk?1:0,g:p.dg>0?1:0,bd:wi==12&&p.mqB?1:wi==13&&p.trH>.08?2:0,gi:wi==10&&p.gi>0?1:0,wf:wi==11&&p.wf?1:0,mk:p.mk?1:0,zm:p.zmb?1:0,
+    mn:MN.filter(m=>m.alive).concat(TM).slice(0,6).concat(CL.filter(c=>c.hp>0).map(c=>({k:'c'+c.el,x:c.x,z:c.z}))).concat(wi==11?TOT.map(o=>({k:'t',x:o.x,z:o.z})):[]).concat(wi==12?MCS.map(c=>({k:c.t+c.ty+(c.lv||1)+(c.br?'x':'')+(c.awSc?'m':''),x:c.x,z:c.z,h:Math.round(100*c.hp/c.mx),af:c.t=='T'&&c.ty!=6&&c.g&&c.g.hd&&!c.br?Math.round((c.g.hd.rotation.y+c.g.rotation.y)/.2)*.2:c.t=='G'&&!c.br?(c.sw>0?1:0):undefined})):[]).concat(wi==13?TRP.map(o=>({k:'A'+o.ty,x:o.x,z:o.z})).concat(BAIT.map(b=>({k:'B',x:b.x,z:b.z}))):[]).map(m=>(m.k||'z')+','+m.x.toFixed(1)+','+m.z.toFixed(1)+(m.h!==undefined?','+m.h:'')+(m.af!==undefined?','+m.af.toFixed(1):'')).join(';'),an:wi==4&&an.alive&&!NET.gh?an.type+','+an.x.toFixed(1)+','+an.z.toFixed(1):''};{const {x,z,y,f,...rest}=o,kr=JSON.stringify(rest),kp=x+','+z+','+y+','+f;
      // só a posição mudou: mensagem leve 'mv' (no servidor de sala); o resto da presença sai só quando muda
      if(kr!==NET.lk){NET.lk=kr;NET.lkp=kp;npres(o)}else if(kp!==NET.lkp){NET.lkp=kp;if(NET.R&&NET.R.move)NET.R.move({x,z,y,f});else npres({x,z,y,f})}}}}
 // -- host: snapshots e danos
@@ -7494,6 +7496,15 @@ const MQUPG=[40,60,85,115,150],GLMX=6,csMax=c=>c.t=='G'?GLMX:5,csUpC=c=>c.t=='G'
 var MQ={pc:12,sel:0,ts:0,gs:7,cmd:1,prio:null,prT:0},MCS=[],MQD=[],MQB=[];   // peças, seleção, alvo prioritário; construções; peças no chão; bombas no ar
 const MQM={base:L(0x55565e),dark:L(0x3a3b44),gold:new THREE.MeshLambertMaterial({color:0xd8b040,emissive:0x302000}),brk:L(0x333338)};
 const GEAR=new THREE.TorusGeometry(.16,.06,4,8),CSRG=new THREE.RingGeometry(.96,1,40),MQBG=new THREE.SphereGeometry(.18,6,5);
+// peças no chão: uma malha instanciada só (1 desenho para todas); a engrenagem é a placa dentada da base da GearCannon_1 (pacote de torretas), o anel GEAR só até o pacote carregar
+var MQGI=null;function mqGear(){if(MQGI){if(MQGI.geometry===GEAR&&TMOD){MQGI.geometry=mqGearGeo();MQGI.material=MQM.gr}return MQGI}MQGI=new THREE.InstancedMesh(TMOD?mqGearGeo():GEAR,TMOD?MQM.gr:MQM.gold,160);MQGI.frustumCulled=false;MQGI.castShadow=true;MQGI.count=0;S.add(MQGI);return MQGI}
+// geometria da engrenagem: a placa dentada rente ao chão (dourada) e o cubo do meio (aço escuro) da base da GearCannon_1, em pé (eixo em z), com 42 cm e mais grossa para ler de longe
+function mqGearGeo(){const a=tmGeo('GearCannon_1','B','Light').attributes.position.array,b=tmGeo('GearCannon_1','B','Dark').attributes.position.array,o=[],cl=[],cg=new THREE.Color(0xf0bc40),cd=new THREE.Color(0x3a3b44);
+  for(let i=0;i<a.length;i+=9){if(Math.max(Math.abs(a[i+1]),Math.abs(a[i+4]),Math.abs(a[i+7]))>=.05)continue;for(let j=0;j<9;j+=3){o.push(a[i+j],a[i+j+1],a[i+j+2]);cl.push(cg.r,cg.g,cg.b)}}
+  // cubo: o disco escuro chato (y = 0,28) da mesma base, nas duas faces da placa
+  for(let i=0;i<b.length;i+=9){if(Math.abs(b[i+1]-.28)>.005||Math.abs(b[i+4]-.28)>.005||Math.abs(b[i+7]-.28)>.005)continue;for(const s of[1,-1])for(const j of s>0?[0,3,6]:[6,3,0]){o.push(b[i+j]*.6,.046*s,b[i+j+2]*.6);cl.push(cd.r,cd.g,cd.b)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.rotateX(Math.PI/2);g.scale(.3,.3,.75);g.computeVertexNormals();
+  if(!MQM.gr)MQM.gr=new THREE.MeshLambertMaterial({vertexColors:true,emissive:0x3a2600});return g}
 // torretas 3D (pacote de torretas da Quaternius): um modelo por nível 1–5 em cada tipo; "cabeça/base" junta a cabeça de um modelo com a base de outro
 var TMOD=null;const TMT=[['GearCannon_1','GearCannon_2','Cannon_4','Cannon_5','Cannon_5/Cannon_7'],['Gun_2','Gun_4','Gun_6','Gun_8','Gun_10'],['Cannon_1','Cannon_2','Cannon_3','Cannon_6','Cannon_7'],['Gun','Gun_3','Gun_5','Gun_7','Gun_9'],
   ['Laser_1','Laser_1/Gun_2','Laser_2','Laser_2/Gun_6','Laser_Doble'],['Laser_1','Laser_1/Gun_2','Laser_2','Laser_2/Gun_6','Laser_Doble'],['Bomber_1/Gun_2','Bomber_1','Bomber_2','Bomber_2/Gun_7','Bomber_2/Cannon_7']],TMG={};
@@ -7633,10 +7644,10 @@ const CSRL=[1,1.2,1.4,1.5,1.6],csLm=c=>1+.35*((c.lv||1)-1),csR=c=>c.t=='T'?TRT[c
 // visual da construção
 function csLook(c){const g=c.g;if(g.md){g.md.br=!!c.br;if(c.t=='G'){g.scale.setScalar(glSz(c));if(c.hb)c.hb.position.y=csBarY(c)}return}if(g.tr&&TMOD&&g.tl!==(c.lv||1)){const r=g.hd.rotation.y;g.remove(g.tr);g.hd=tmBuild(g,c.ty,TRT[c.ty][3],c.lv||1);g.hd.rotation.y=r;if(c.hb)c.hb.position.y=csBarY(c)}if(g.pips)g.pips.forEach((q,i)=>q.visible=i<(c.lv||1));if(g.rg)g.rg.scale.setScalar(Math.max(.01,csR(c)));g.rotation.z=c.br?.35:0;g.traverse(o=>{if(o.isMesh&&o!==g.rg&&!o.userData.hb){if(c.br){if(!o.userData.m0)o.userData.m0=o.material;o.material=MQM.brk}else if(o.userData.m0){o.material=o.userData.m0;o.userData.m0=null}}})}
 // limpa construções
-function mqClear(){if(MQMN.open){MQMN.open=0;mqmUI()}MCS.forEach(c=>S.remove(c.g));MCS.length=0;MQD.forEach(d=>S.remove(d.m));MQD.length=0;MQB.forEach(b=>pmRel(b.m));MQB.length=0;MQ.prio=null;p.mqB=null;mqGhostOff();if(MQ.bg){S.remove(MQ.bg);MQ.bg=null}}
+function mqClear(){if(MQMN.open){MQMN.open=0;mqmUI()}MCS.forEach(c=>S.remove(c.g));MCS.length=0;MQD.forEach(d=>S.remove(d.m));MQD.length=0;if(MQGI)MQGI.count=0;MQB.forEach(b=>pmRel(b.m));MQB.length=0;MQ.prio=null;p.mqB=null;mqGhostOff();if(MQ.bg){S.remove(MQ.bg);MQ.bg=null}}
 // peças caem dos inimigos (só para o próprio Maquinista)
 // peças caem menos a cada fase depois da 4ª (70% → 63% → 56% … até 28%; elites 3 → 2 peças da fase 6 em diante): o Maquinista começa forte e aperta no fim
-function mqDrop(e){if(wi!=12||e.nk)return;const f=LV<=4?1:Math.max(.4,1-.1*(LV-4)),n=e.boss?12:(e.k=='b'||e.k[0]=='X'||'aeuifjwlopyzhvx'.includes(e.k))?(f>.8?3:2):Math.random()<.7*f?1:0;for(let i=0;i<n;i++){const m=new THREE.Mesh(GEAR,MQM.gold);m.position.set(e.x+rnd(-.8,.8),.45,e.z+rnd(-.8,.8));m.rotation.order='YXZ';m.rotation.x=1;S.add(m);MQD.push({m,t:25})}}
+function mqDrop(e){if(wi!=12||e.nk)return;const f=LV<=4?1:Math.max(.4,1-.1*(LV-4)),n=e.boss?12:(e.k=='b'||e.k[0]=='X'||'aeuifjwlopyzhvx'.includes(e.k))?(f>.8?3:2):Math.random()<.7*f?1:0;for(let i=0;i<n;i++){const m=new THREE.Object3D();m.position.set(e.x+rnd(-.8,.8),.45,e.z+rnd(-.8,.8));m.rotation.order='YXZ';m.rotation.z=rnd(0,PI2);MQD.push({m,t:25})}}
 // limites: total de torretas e de golens (4 cada + as melhorias de nível) e construções do mesmo tipo:
 // 2 no começo, 3 a partir do nível 10 e 4 a partir do nível 20 do personagem
 function mqSame(){const l=XL.lv||1;return (l>=20?4:l>=10?3:2)+(wi==12&&AWK>=5?1:0)}function mqMax(t){return MQMX[t]+(t=='T'?(XL.ct||0):(XL.cg||0))}
@@ -7668,7 +7679,7 @@ function mqCmd(){MQ.cmd=(MQ.cmd+1)%3;p.ga=['kCheer','uPointD','uPointF'][MQ.cmd]
 function mqSel(d){do{MQ.sel=(MQ.sel+d+MQK.length)%MQK.length}while(MQK[MQ.sel][5]);const q=MQK[MQ.sel];toast(q[1]+' '+q[2]+' · '+q[3]+' peças');sfx('pick')}
 // começa a construir
 function mqBuild(){if(p.mqB||p.dg>0||p.att>0)return;const k=MQ.sel,q=MQK[k];if(!mqCanBuild(k)){const ty=q[0]=='T'?k:k-7;return toast(MCS.filter(c=>c.t==q[0]&&c.ty==ty&&!c.free).length>=mqSame()?'Limite: '+mqSame()+' '+(q[0]=='T'?'torretas':'golens')+' do mesmo tipo · varie a construção':'Limite: '+mqMax(q[0])+(q[0]=='T'?' torretas':' golens'))}if(MQ.pc<q[3])return toast('Peças insuficientes: '+MQ.pc+'/'+q[3]);
-  MQ.pc-=q[3];const x=p.x+Math.sin(p.f)*1.8,z=p.z+Math.cos(p.f)*1.8;p.mqB={k,t:0,T:q[4]*mqBT(),x,z,cost:q[3]};if(!MQ.bg){MQ.bg=new THREE.Mesh(CSRG,new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}));MQ.bg.rotation.x=-Math.PI/2;S.add(MQ.bg)}MQ.bg.visible=true;MQ.bg.position.set(x,.08,z);mqGhost(k,x,z);p.ga='spell';sfx('pick')}
+  MQ.pc-=q[3];const x=p.x+Math.sin(p.f)*1.8,z=p.z+Math.cos(p.f)*1.8;p.mqB={k,t:0,T:q[4]*mqBT(),x,z,cost:q[3]};if(!MQ.bg){MQ.bg=new THREE.Mesh(CSRG,new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}));MQ.bg.rotation.x=-Math.PI/2;S.add(MQ.bg)}MQ.bg.visible=true;MQ.bg.position.set(x,.08,z);mqGhost(k,x,z);sfx('pick')}
 // holograma da montagem: o próprio modelo da máquina, translúcido, sobe do chão com o progresso; a torreta já mostra o alcance (só local: é a mira de quem monta)
 function mqGhost(k,x,z){mqGhostOff();const q=MQK[k],ty=q[0]=='T'?k:k-7,g=mkCons(q[0]+ty),w=new THREE.Group();if(g.md)g.md.mx.update(0);
   const M=MQM.ho||(MQM.ho=new THREE.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.5,depthWrite:false})),MS=MQM.hoS||(MQM.hoS=new THREE.MeshBasicMaterial({color:0x3aa0ff,transparent:true,opacity:.5,depthWrite:false,skinning:true}));
@@ -7710,8 +7721,25 @@ function mqTri(){if(p.mqB)return;if(NET.on&&NET.ph=='p'){const r=NET.rp.find(r=>
 function csUpTry(c,near){if(c.br)return toast('Conserte antes de melhorar');if((c.lv||1)>=csMax(c))return toast((c.t=='T'?'Torreta':'Golem')+' no nível máximo');if(c.upT>0||(p.mqB&&p.mqB.up===c))return toast('Já está melhorando');
   const cost=csUpC(c);if(MQ.pc<cost)return toast('Melhoria custa '+cost+' peças ('+MQ.pc+')');const fr=hasP('rea')&&Math.random()<.25;if(fr){toast('⚙️ Reaproveitar: upgrade sem gastar peças!');puff(c.x,1,c.z,10,0xffd34d,3,3,.4,.12)}else MQ.pc-=cost;
   const T=(.8+.3*(c.lv||1))*(c.t=='G'?1.6:1)*mqBT();if(near)p.mqB={up:c,t:0,T,x:c.x,z:c.z,cost:fr?0:cost};else{c.upT=c.upT0=T;c.upC=fr?0:cost;toast('⚙️ '+csNm(c)[2]+': melhorando para o nível '+((c.lv||1)+1))}sfx('pick');mqmUI();return 1}
+// efeitos das máquinas, aqui e nas dos outros jogadores: CSPA = pulos de escala em andamento (csPopUpd roda no fxUpd)
+const CSPA=[],CSAU=new Set();
+// pulo de escala: vai de s0 a s1 em T s e passa um pouco (A) no meio, depois assenta
+function csPop(g,s0,s1,T,A,fl){if(!g)return;for(let i=CSPA.length-1;i>=0;i--)if(CSPA[i].g===g){if(CSPA[i].fl)csFlash(g,0);CSPA.splice(i,1)}g.scale.setScalar(s0);if(fl)csFlash(g,1);CSPA.push({g,s0,s1,T,A,fl:fl||0,t:0})}
+// por quadro: pulos de escala, fim do clarão e o pulsar do brilho do Mecha
+function csPopUpd(dt){if(CSAU.size){const k=.24+.12*Math.sin(t*6);for(const g of CSAU){if(!g.parent||!g.auM){CSAU.delete(g);continue}g.auM.forEach(m=>m.emissiveIntensity=k)}}
+  for(let i=CSPA.length-1;i>=0;i--){const q=CSPA[i];q.t+=dt;if(q.fl&&q.t>=q.fl){csFlash(q.g,0);q.fl=0}const u=Math.min(1,q.t/q.T);if(u>=1||!q.g.parent){if(q.fl)csFlash(q.g,0);q.g.scale.setScalar(q.s1);CSPA.splice(i,1);continue}
+  q.g.scale.setScalar((q.s0+(q.s1-q.s0)*(1-Math.pow(1-u,3)))*(1+q.A*Math.sin(Math.PI*Math.min(1,u*1.6))*(1-u)))}}
+// clarão: troca por um instante o material de cada malha da máquina por um laranja quente (com ossos no golem); off devolve
+function csFlash(g,on){g.traverse(o=>{if(!o.isMesh||o.userData.hb||o===g.rg)return;if(on){if(o.userData.mf)return;o.userData.mf=o.material;o.material=o.isSkinnedMesh?MQM.hotS||(MQM.hotS=new THREE.MeshLambertMaterial({color:0xffb070,emissive:0xff5200,skinning:true})):MQM.hot||(MQM.hot=new THREE.MeshLambertMaterial({color:0xffb070,emissive:0xff5200}))}else if(o.userData.mf){const U=o.userData;if(U.m0&&(U.m0===MQM.hot||U.m0===MQM.hotS))U.m0=U.mf;else o.material=U.mf;U.mf=null}})}
+// brilho laranja do Mecha: cópias dos materiais da máquina com brilho que pulsa (CSAU = máquinas acesas); off devolve os originais
+function csAura(g,on){if(!g)return;if(on){g.auM=g.auM||[];g.traverse(o=>{if(!o.isMesh||o.userData.hb||o.userData.ma||o===g.rg)return;const U=o.userData,s=U.mf||U.m0||o.material;if(!s||!s.emissive)return;const m=s.clone();m.emissive.setHex(0xff6a10);U.ma=s;if(U.mf)U.mf=m;else if(U.m0)U.m0=m;else o.material=m;g.auM.push(m)});CSAU.add(g)}
+  else if(g.auM){g.traverse(o=>{const U=o.userData,a=U&&U.ma;if(!a)return;if(U.mf)U.mf=a;else if(U.m0)U.m0=a;else o.material=a;U.ma=null});g.auM.forEach(m=>m.dispose());g.auM=null;CSAU.delete(g)}}
+// melhoria pronta: pulo de escala (o golem cresce até o tamanho novo), clarão laranja e faíscas; c precisa de t, g, x, z
+function csUpFx(c,s0,s1){if(!c.g)return;csPop(c.g,s0,s1,.5,.2,.1);const h=1.1*s1;pxFx('hit-spark-fire-48',c.x,h+.35,c.z,1.7,22);puff(c.x,h,c.z,12,0xffb040,5,7,.55,.09)}
+// entrada do Mecha numa máquina: cresce devagar passando do ponto, clarão, explosão grande com engrenagens e o brilho laranja
+function csMeFx(c,s0,s1){if(!c.g)return;csPop(c.g,s0,s1,.8,.14,.16);csAura(c.g,1);mqFx(c.x,1.2*s1,c.z,1);puff(c.x,.4,c.z,12,0xffa040,6,8,.7,.12)}
 // melhoria pronta
-function csUpDone(c,cost){c.lv=(c.lv||1)+1;c.rgT=3;c.sp+=cost||0;c.mx*=c.t=='T'&&c.lv<=3?1.5:1.3;c.hp=c.mx;csLook(c);ring(c.x,c.z,1.6,0xffd34d);puff(c.x,1.2,c.z,18,0xffd34d,5,4,.6,.14);mqFx(c.x,1.1*(c.t=='G'?glSz(c):1),c.z,1);
+function csUpDone(c,cost){const s0=c.g.scale.x;c.lv=(c.lv||1)+1;c.rgT=3;c.sp+=cost||0;c.mx*=c.t=='T'&&c.lv<=3?1.5:1.3;c.hp=c.mx;csLook(c);ring(c.x,c.z,1.6,0xffd34d);{const b=c.t=='G'?c.g.scale.x:c.awSc||s0;csUpFx(c,s0,c.awSc?b*1.3:b);if(c.awSc)csAura(c.g,1)}sfx('parry');mqFx(c.x,1.1*(c.t=='G'?glSz(c):1),c.z,1);
   const mx=csMax(c);if(c.lv>=mx){ring(c.x,c.z,2.6,c.t=='T'?TRT[c.ty][3]:GLT[c.ty][5]);shake=Math.max(shake,.2)}toast(c.t=='T'?(c.lv>=mx?'⭐ Torreta nível máximo!':'Torreta nível '+c.lv+'!'):(c.lv>=mx?'⭐ Golem nível máximo: tamanho de Minotauro!':'Golem nível '+c.lv+'!'));mqmUI()}
 // destrói uma construção pelo menu (devolve metade das peças gastas nela)
 function csKill(c){const i=MCS.indexOf(c);if(i<0)return;const nb=p.mqB&&p.mqB.up===c?p.mqB.cost||0:0;if(nb||(p.mqB&&p.mqB.up===c)){p.mqB=null;if(MQ.bg)MQ.bg.visible=false}const v=nb+(c.free?0:Math.floor(((c.sp||0)+(c.upT>0?c.upC||0:0))/(wi==12&&AWK>=9?1:2)));MQ.pc+=v;mqFx(c.x,.8,c.z,2);puff(c.x,.8,c.z,16,0x888888,4,4,.6,.16);sfx('boom');S.remove(c.g);MCS.splice(i,1);toast('💥 '+csNm(c)[2]+' destruído'+(v?': +'+v+' peças':''));if(MQMN.sel>=MCS.length)MQMN.sel=Math.max(0,MCS.length-1);mqmUI()}
@@ -7759,9 +7787,11 @@ function mqUpd(dt){if(wi!=12){if(MCS.length||MQD.length)mqClear();return}
     if(b.t>=b.T){p.mqB=null;p.ga=b.up?'uInteract':'uReload';if(MQ.bg)MQ.bg.visible=false;if(b.rv){nemit('ev',{t:'mqrv',to:b.rv});ring(b.x,b.z,2,0x66ff88);toast('Aliado reconstruído!')}else if(b.up){if(MCS.includes(b.up)&&!b.up.br)csUpDone(b.up,b.cost);else{MQ.pc+=b.cost||0;toast('Melhoria cancelada: a máquina quebrou ou sumiu (peças devolvidas)')}}else mqPlace(b.k,b.x,b.z)}}
   if(MQ.gh){const b=p.mqB;if(!b||b.k==null)mqGhostOff();else{MQ.gh.userData.g.position.y=-.75*(1-Math.min(1,b.t/b.T));MQ.gh.rotation.y=p.f;MQM.ho.opacity=MQM.hoS.opacity=.48+.12*Math.sin(t*18)}}
   if(MQ.prT>0){MQ.prT-=dt;if(MQ.prT<=0||!MQ.prio||MQ.prio.hp<=0)MQ.prio=null}
-  // peças no chão: imã perto do jogador; ficam em pé, girando e flutuando, e piscam nos últimos 4 s
-  for(let i=MQD.length-1;i>=0;i--){const d=MQD[i],m=d.m;d.t-=dt;m.rotation.y+=dt*3;m.position.y=.45+Math.sin(t*4+m.id)*.08;m.visible=d.t>4||Math.sin(d.t*18)>-.3;const dx=p.x-m.position.x,dz=p.z-m.position.z,dd=Math.hypot(dx,dz);if(dd<2.6&&!NET.gh){m.position.x+=dx/dd*12*dt;m.position.z+=dz/dd*12*dt}
+  // peças no chão: imã perto do jogador; engrenagens em pé, viradas para a câmera com um balanço, girando no eixo e flutuando; piscam nos últimos 4 s
+  const gy=Math.atan2(C.position.x-p.x,C.position.z-p.z);
+  for(let i=MQD.length-1;i>=0;i--){const d=MQD[i],m=d.m;d.t-=dt;m.rotation.y=gy+Math.sin(t*1.6+m.id)*.55;m.rotation.x=-.45;m.rotation.z+=dt*2.6;m.position.y=.45+Math.sin(t*4+m.id)*.08;m.visible=d.t>4||Math.sin(d.t*18)>-.3;const dx=p.x-m.position.x,dz=p.z-m.position.z,dd=Math.hypot(dx,dz);if(dd<2.6&&!NET.gh){m.position.x+=dx/dd*12*dt;m.position.z+=dz/dd*12*dt}
     if(dd<.6&&!NET.gh){MQ.pc++;S.remove(m);MQD.splice(i,1);if(Math.random()<.4)sfx('pick');continue}if(d.t<=0){S.remove(m);MQD.splice(i,1)}}
+  if(MQD.length||MQGI){const G=mqGear();let n=0;for(const d of MQD){if(!d.m.visible||n>=160)continue;d.m.updateMatrix();G.setMatrixAt(n++,d.m.matrix)}G.count=n;G.instanceMatrix.needsUpdate=true}
   // bombas e orbes de veneno da torreta no ar
   TWS=1;for(let i=MQB.length-1;i>=0;i--){const b=MQB[i];b.t-=dt;b.m.position.lerpVectors(b.a,b.b,1-b.t/b.T);b.m.position.y=1+Math.sin(Math.PI*(1-b.t/b.T))*2.5;if(b.k!='v')b.m.rotation.x+=12*dt;fxTickRig(b.m,dt,b);if(b.t<=0){pmRel(b.m);MQB.splice(i,1);if(b.k=='v'){for(const e of E)if(e.hp>0&&Math.hypot(e.x-b.b.x,e.z-b.b.z)<3){e.psn=Math.max(e.psn>0?e.psn:0,6);dmgE(e,b.dm,0,b.b.x,b.b.z)}ring(b.b.x,b.b.z,3,0x5ac83a);puff(b.b.x,.6,b.b.z,12,0x5ac83a,3,2,.8,.2);fxBurn('acidSplash',b.b.x,.9,b.b.z)}else{BXF=1;for(const e of E)if(e.hp>0&&Math.hypot(e.x-b.b.x,e.z-b.b.z)<3.1)dmgE(e,b.dm,9,b.b.x,b.b.z);BXF=0;ring(b.b.x,b.b.z,3.1,0xff9a3a);puff(b.b.x,.6,b.b.z,16,0xff8a3a,6,5,.5,.16);fxBurn('fireBoom',b.b.x,1.1,b.b.z);mqFx(b.b.x,1.2,b.b.z,2);sfx('boom');shake=Math.max(shake,.2)}}}
   TWS=0;const dm=csDm()*(AWK>=3?1.2:1);
@@ -8230,6 +8260,8 @@ const HUM=new THREE.Color(0xf0c8a0),HKS={Head:.68,Hips:1.2},
   // roupa por classe: peças, cor do tecido, quanto tinge; kits antigos (índices de OUT[c].k) que continuam por cima
   HR5=['R_Body','R_Arms','R_Pauldrons','R_Legs','R_Feet'],HRH=['R_Body','R_Arms','R_Legs','R_Feet','R_Hood'],HP4=['P_Body','P_Arms','P_Legs','P_Feet'],HPB=['P_Body','P_Arms','P_Legs','R_Feet'],
   HOUT=[[HR5,0x3b6fd4,1],[HRH,0x3f8f4a,1],[HP4,0x7a4ac0,1],[HR5,0xe8dcc0,1],[HPB,0xe07b1a,1],[HRH,0x4a3a6a,1],[HR5,0x8a1f6a,1],[HPB,0x2a9f9a,1]],HOUTN=[HP4,0xffffff,0],
+  // roupa própria de quem divide a linha do HOUT (o Maquinista usa a 7 com o Xamã e o Armadilheiro): [peças, tecido, quanto tinge]
+  HOUTW={12:[HR5,0x7a4a2c,1]},   // Maquinista: colete de couro com tiras e ombreira de aço (rodada de design 21/12; antes túnica de camponês verde-água)
   HKIT=[[],[],[],[],[],[],[],[]];
 // pele: textura × (cor da raça / cor humana); roupa: o tecido (verde no Ranger, claro no Camponês) troca de cor pela classe, couro e metal ficam
 function heroSkinMat(m,v){const n=new THREE.MeshLambertMaterial({map:m.map,skinning:true});n.name=m.name;const base=THREE.Material.prototype.onBeforeCompile;
@@ -8366,7 +8398,7 @@ function armOff(v){if(v.arm){v.arm.forEach(m=>m.parent&&m.parent.remove(m));v.ar
 // cabelo do herói
 function heroHair(v){const hs=HHAIR[race][sex?1:0],hood=v.parts.R_Hood&&v.parts.R_Hood[0].visible||v.hatOn;for(const n in v.hair)v.hair[n].visible=hs.includes(n)&&(!hood||n=='Hair_Beard')&&!v.armOn}
 // roupa da classe (c<0: menu, roupa de camponês sem tingir)
-function heroCloth(v,c,lk){if(!v||!v.hero)return;const [ps,col,amt]=HOUT[c]||HOUTN;for(const k in v.parts)v.parts[k].forEach(o=>o.visible=ps.includes(k));
+function heroCloth(v,c,lk){if(!v||!v.hero)return;v.lkS=lk||null;const [ps,col,amt]=HOUT[c]||HOUTN;for(const k in v.parts)v.parts[k].forEach(o=>o.visible=ps.includes(k));
   for(const k of['RoupaR','RoupaP']){const m=v.mats[k];if(m){m.userData.u.uCls.value.setHex(col);m.userData.u.uAmt.value=amt}}if(c>=0)lkCloth(v,lk||(v===VRMS.v||!VRMS.v?lkGet(wi):null));heroHair(v)}
 // ---- Animações (Universal Animation Library 1 e 2, Quaternius, CC0), já convertidas para o esqueleto dos heróis
 function heroClips(v,D){const mx=new THREE.AnimationMixer(v.scene),A={},h0=v.B.Hips.position.clone(),
@@ -8442,6 +8474,12 @@ function hFlinch(v,B,dt){v.hfT+=dt;const u=v.hfT;if(u>.45){v.hfT=null;return}con
   if(d=='walkBack'){B.Spine.rotateX(-.3*a);B.Chest.rotateX(-.22*a);if(B.Head)B.Head.rotateX(.3*a)}
   else if(d=='strafeL'||d=='strafeR'){const g=d=='strafeL'?-1:1;B.Spine.rotateZ(g*.26*a);B.Chest.rotateZ(g*.18*a);B.Chest.rotateY(g*.16*a);if(B.Head)B.Head.rotateZ(-g*.2*a)}
   else{B.Spine.rotateX(.12*a);B.Chest.rotateX(.1*a)}}
+// martelada do Maquinista montando (ajoelhado no uFixL): a chave sobe em 0,3 s, desce em 0,07 s e o corpo dá um tranco; v.hmK marca o impacto (faísca e som)
+const HMP=.5;
+function hHammer(v,B,s,bk,dt){const on=s.bld==1&&!s.dead&&bk=='uFixL'?1:0;v.hmW=(v.hmW||0)+(on-(v.hmW||0))*Math.min(1,dt*8);if(on)v.hmT=(v.hmT||0)+dt;else{v.hmT=0;v.hmN=-1}
+  const w=v.hmW*(1-v.ow);if(w<.01)return;const n=Math.floor(v.hmT/HMP),u=v.hmT/HMP-n,im=u>=.74?Math.exp(-(u-.74)*HMP/.06)*w:0;if(on&&u>=.74&&v.hmN!==n){v.hmN=n;v.hmK=1}
+  const a=(u<.6?Math.sin(u/.6*1.5708):u<.74?1-Math.pow((u-.6)/.14,2):-.12*Math.sin((u-.74)/.26*3.1416))*w*(n%3==2?.8:1),U=B.LeftUpperArm,L=B.LeftLowerArm,H=B.LeftHand;
+  if(U)U.rotateZ(-1.3*a);if(L)L.rotateZ(-1.3*a);if(H)H.rotateX(.8*a);if(B.Chest)B.Chest.rotateX(.22*a-.16*im);if(B.Spine)B.Spine.rotateX(.08*a-.06*im);if(B.Head)B.Head.rotateX(.12*im-.06*a)}
 // s: {w,att,dur,ht,k,spd,air,dg,dgT,blk,dead,hurt,shot,ga,gaT,pl,gy,rc,sx,mDir,build,chan,lz} — estado do jogador (local ou remoto); par = grupo do boneco
 function heroDrive(v,s,dt,par){const A=v.A,B=v.B,sW=(a,x)=>{if(x>.002){if(!a.isScheduled())a.play();a.setEffectiveWeight(x)}else if(a.isScheduled())a.stop()},
     one=(k,t0,ts)=>{const a=A[k];if(!a)return null;if(v.one&&v.one!==a)v.one.stop();a.reset();a.time=t0||0;a.timeScale=ts==null?1:ts;a.play();v.one=a;v.ok=k;return a};
@@ -8475,7 +8513,7 @@ function heroDrive(v,s,dt,par){const A=v.A,B=v.B,sW=(a,x)=>{if(x>.002){if(!a.isS
   // esquiva: para a frente alterna rolamento e passo do KayKit (Arqueiro e Armadilheiro deslizam); para trás e para os lados, o passo daquela direção
   if(s.dg&&!v.pdg){const d=s.dgDir||'fwd';v.dgn=(v.dgn||0)+1;v.dgk=d=='walkBack'?'kDodgeB':d=='strafeL'?'kDodgeL':d=='strafeR'?'kDodgeR':(s.w==3||s.w==13)?'uSlide':(v.dgn&1)?'kDodgeF':'roll';if(!A[v.dgk])v.dgk='roll'}v.pdg=s.dg;
   if(s.blk&&!v.pblk){v.bkn=(v.bkn||0)+1;if(s.w==0&&A.kBlock&&!v.one){one('kBlock',.1,2.2);v.ac=null}}v.pblk=s.blk;
-  const bk=s.dead?'death':s.dg&&!(v.ok=='bash'&&v.one===A.bash)?v.dgk||'roll':s.grab&&A.uPush?'uPush':s.air?(nj?'uNjAir':'jump'):s.blk&&!(s.w==8&&s.spd>.6)?(s.w==0?((v.bkn&1)&&A.kBlocking?'kBlocking':'shield'):s.w==8?'guard':'parry'):s.bld==1&&A.uBuild?'uBuild':s.bld==2&&A.uFixL?'uFixL':s.build&&A.crouchIdle?'crouchIdle':s.chan&&s.spd<.4&&A.uChan?'uChan':s.menu&&s.spd<.4&&(s.w==0||s.w==7||s.w==12)&&A.uFold?'uFold':s.spd>8.5?'sprint':s.spd>(s.att>0||v.ow>.3?3.6:3)?(md=='walkBack'&&A.walkBack?'walkBack':(md=='strafeL'||md=='strafeR')&&A[md]?md:cr&&A.crouchWalk?'crouchWalk':'jog'):s.spd>.4?(md=='walkBack'&&A.walkBack?'walkBack':(md=='strafeL'||md=='strafeR')&&A[md]?md:cr&&A.crouchWalk?'crouchWalk':'walk'):(cr&&A.crouchIdle?'crouchIdle':'idle');
+  const bk=s.dead?'death':s.dg&&!(v.ok=='bash'&&v.one===A.bash)?v.dgk||'roll':s.grab&&A.uPush?'uPush':s.air?(nj?'uNjAir':'jump'):s.blk&&!(s.w==8&&s.spd>.6)?(s.w==0?((v.bkn&1)&&A.kBlocking?'kBlocking':'shield'):s.w==8?'guard':'parry'):s.bld&&A.uFixL?'uFixL':s.build&&A.crouchIdle?'crouchIdle':s.chan&&s.spd<.4&&A.uChan?'uChan':s.menu&&s.spd<.4&&(s.w==0||s.w==7||s.w==12)&&A.uFold?'uFold':s.spd>8.5?'sprint':s.spd>(s.att>0||v.ow>.3?3.6:3)?(md=='walkBack'&&A.walkBack?'walkBack':(md=='strafeL'||md=='strafeR')&&A[md]?md:cr&&A.crouchWalk?'crouchWalk':'jog'):s.spd>.4?(md=='walkBack'&&A.walkBack?'walkBack':(md=='strafeL'||md=='strafeR')&&A[md]?md:cr&&A.crouchWalk?'crouchWalk':'walk'):(cr&&A.crouchIdle?'crouchIdle':'idle');
   if(bk!=v.pb){if(HDG.has(bk)){A[bk].reset();A[bk].timeScale=Math.min(4,A[bk].getClip().duration/Math.max(.3,(s.dgT||.28)+.15))}if(bk=='death')A.death.reset();if(bk=='death'||HDG.has(bk)){if(v.one)v.one.stop();v.one=null;v.ac=null;v.ow=0}}v.pb=bk;
   const wjb=(bk=='walk'||bk=='jog')&&A.walk&&A.jog?Math.max(0,Math.min(1,(s.spd-HWV[0])/(HWV[1]-HWV[0]))):-1;
   if(wjb>=0){const Dw=A.walk.getClip().duration,Dj=A.jog.getClip().duration,r=Math.max(.3,Math.min(1.7,s.spd/((1-wjb)*HWV[0]*Dw+wjb*HWV[1]*Dj)*rp.cadence));v.wph=((v.wph||0)+dt*r)%1;A.walk.time=v.wph*Dw;A.jog.time=v.wph*Dj;A.walk.timeScale=r*Dw;A.jog.timeScale=r*Dj}
@@ -8516,6 +8554,7 @@ function heroDrive(v,s,dt,par){const A=v.A,B=v.B,sW=(a,x)=>{if(x>.002){if(!a.isS
   else if(bk=='walk'||bk=='jog'||bk=='sprint'||bk=='crouchWalk'){v.rph=(v.rph||0)+dt*9*rp.cadence;const rll=Math.sin(v.rph)*rp.shoulderRoll*(bk=='sprint'?1.2:bk=='jog'?1:.65)*(1-v.ow);if(B.Spine)B.Spine.rotateZ(rll);if(B.Chest)B.Chest.rotateY(rll*1.3);if(B.UpperChest)B.UpperChest.rotateZ(-rll*.45)}
   if(s.lz){if(B.Spine)B.Spine.rotateX(-.16);if(B.Chest)B.Chest.rotateX(-.12);if(B.Head)B.Head.rotateX(.16);for(const sd of['Left','Right']){if(B[sd+'UpperArm'])B[sd+'UpperArm'].rotateX(-.5);if(B[sd+'LowerArm'])B[sd+'LowerArm'].rotateZ(sd=='Left'?.45:-.45)}}
   if(s.chan&&!v.ow&&bk!='uChan'){if(B.Chest)B.Chest.rotateX(-.1);if(B.Head)B.Head.rotateX(-.12);for(const sd of['Left','Right']){if(B[sd+'UpperArm'])B[sd+'UpperArm'].rotateX(-1.05);if(B[sd+'LowerArm'])B[sd+'LowerArm'].rotateX(-.35)}}
+  hHammer(v,B,s,bk,dt);
   // braço da arma com peso dinâmico por classe ao andar e correr; Monge em guarda logo depois de lutar
   const w=s.w,cp=clsAnimProf(w),loco=bk=='idle'||bk=='walk'||bk=='jog'||bk=='sprint'||bk=='crouchIdle'||bk=='crouchWalk'||bk=='walkBack'||bk=='strafeL'||bk=='strafeR',mvL=bk!='idle'&&bk!='crouchIdle',kh=Math.min(1,dt*9),hL=loco&&!s.chan&&!s.lz&&!s.build?(mvL?cp.rL:cp.iL):0,hR=loco&&!s.chan&&!s.lz&&!s.build?(mvL?cp.rR:cp.iR):0,
     gd=loco&&w==8&&(s.blk||(v.cT<2.2&&s.spd<4))?1:0;
@@ -8531,7 +8570,8 @@ function heroDrive(v,s,dt,par){const A=v.A,B=v.B,sW=(a,x)=>{if(x>.002){if(!a.isS
   // chão: nenhum osso desce além do piso (rolamento, queda, agachadas, raças de perna curta)
   {const sc=v.scene;sc.position.y=(v.dy||0)+(v.gl||0);par.updateMatrixWorld(true);const sy=par.scale.y||1,gy=par.position.y+(s.gy||0)*sy;let need=-1e9;
     for(const [n,r] of HGND){const b=B[n];if(!b)continue;const e=b.matrixWorld.elements,y=e[13]-gy;if(r*sy-y>need)need=r*sy-y}
-    const tgt=Math.max(0,(v.gl||0)+need/sy);v.gl=tgt>(v.gl||0)?tgt:(v.gl||0)+(tgt-(v.gl||0))*Math.min(1,dt*12);sc.position.y=(v.dy||0)+v.gl}}
+    const tgt=Math.max(0,(v.gl||0)+need/sy);v.gl=tgt>(v.gl||0)?tgt:(v.gl||0)+(tgt-(v.gl||0))*Math.min(1,dt*12);sc.position.y=(v.dy||0)+v.gl}
+  if(v.hmK){v.hmK=0;const H=B.LeftHand;if(H){H.getWorldPosition(HDV);HDV.y-=.06;pxFx('hit-spark-24',HDV.x,HDV.y,HDV.z,.6,30);puff(HDV.x,HDV.y,HDV.z,5,0xffe680,2.6,2.8,.25,.09);if(par===pg)sfx('parry',1.45,.3)}}}
 const HAB=['idle','walk','jog','sprint','jump','roll','death','shield','parry','guard','crouchIdle','crouchWalk','walkBack','strafeL','strafeR','kDodgeF','kDodgeB','kDodgeL','kDodgeR','uSlide','uNjAir','uChan','uBuild','uFixL','uPush','kBlocking','uFold'];
 // esquivas: o clipe inteiro cabe no tempo da esquiva
 const HDG=new Set(['roll','kDodgeF','kDodgeB','kDodgeL','kDodgeR','uSlide']);
@@ -8957,7 +8997,7 @@ function avHero(g,pr){const sx=pr.sx?1:0,v0=HERO.g[sx];if(!v0){if(VRV&&!HERO.p[s
   v.w=w;g.add(v.scene);v.scene.position.y=v.dy||0;g.hv=v;g.hvSx=sx;const R=g.R;R.body.visible=R.legL.visible=R.legR.visible=false}
 // animação do herói remoto
 function avHeroAnim(r,v,dt,spd){if(!v.A)return;const g=v.scene.parent,y=(r.vy??r.y)||0,ak=r.ak,s={w:v.w,att:ak&&r.alive?Math.max(0,r.atT||0):0,dur:ak?ak.dur||.4:1,ht:ak?ak.ht:.4,k:ak?ak.k:'L',cl:ak?ak.cl:'',spd,air:y>.2,dg:!!r.dg,blk:r.blk,dead:!r.alive,
-    hurt:r.hp<(v.php??r.hp)-1,hb:r.hp<(v.php??r.hp)-PMX*.15,dgDir:r.dgD||r.mDir||'fwd',shot:v.w==3&&r.shA,ga:r.ga,pl:0,gy:-y/(g.scale.y||1),rc:g.rc%RN,sx:g.rc>=RN?1:0,mDir:r.mDir||'fwd'};v.php=r.hp;r.shA=0;r.ga=null;heroDrive(v,s,dt,g)}
+    hurt:r.hp<(v.php??r.hp)-1,hb:r.hp<(v.php??r.hp)-PMX*.15,dgDir:r.dgD||r.mDir||'fwd',shot:v.w==3&&r.shA,ga:r.ga,pl:0,build:!!(r.bd||r.bld),bld:r.bd||(r.bld?1:0),gy:-y/(g.scale.y||1),rc:g.rc%RN,sx:g.rc>=RN?1:0,mDir:r.mDir||'fwd'};v.php=r.hp;r.shA=0;r.ga=null;heroDrive(v,s,dt,g)}
 
 // ╔════════════════════════════════════════════════════════════════════════════════════════════════════
 // ║ §61 ANIMAIS 3D (lobo, husky, cavalo, Cérbero)
@@ -9123,7 +9163,7 @@ function posAI(e,dt){const peer=e.pss,me=peer===NET.mid,r=me?null:NET.rp.find(q=
 var XAG={ok:0,g:{},q:new Set(),m:{}};
 const CACC={0:[['aKnightHelm','h',0xffffff],['aKnightCape','c',0x3a5ad8]],2:[['aBarbHat','h',0xffffff]],3:[['q','c',0xffffff]],5:[['aRogueCape','c',0x3a3a48]],
   6:[['aMageHat','h',0xffffff],['aMageCape','c',0x7a4ad8]],7:[['aKnightHelm','h',0xffe7a0],['aKnightCape','c',0xfff0c8]],9:[['aMageHat','h',0x6a5a7a],['aMageCape','c',0x3e3050]],
-  10:[['aBarbHat','h',0xc890ff]],12:[['aKnightHelm','h',0xd08850]],13:[['b','q',0xffffff]]}; // capa só em quem combina (Guardião, Assassino, Mago, Paladino, Necromante)
+  10:[['aBarbHat','h',0xc890ff]],12:[['aKnightHelm','h',0xaab0ba]],13:[['b','q',0xffffff]]}; // capa só em quem combina (Guardião, Assassino, Mago, Paladino, Necromante)
 function acMat(c){return XAG.m[c]||(XAG.m[c]=new THREE.MeshLambertMaterial({color:c,vertexColors:true,side:THREE.DoubleSide}))}
 (async()=>{try{await window.__late;const r=await fetch('modelos/acessorios.json');if(!r.ok)return;const J=await r.json(),d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
   for(const k in J.m){const [p,n,c,x]=J.m[k],P=new Int16Array(d(p)),N=new Int8Array(d(n)),C=new Uint8Array(d(c)),pf=new Float32Array(P.length),nf=new Float32Array(N.length),cf=new Float32Array(C.length);
@@ -9132,8 +9172,11 @@ function acMat(c){return XAG.m[c]||(XAG.m[c]=new THREE.MeshLambertMaterial({colo
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(pf,3));q.setAttribute('normal',new THREE.BufferAttribute(nf,3));q.setAttribute('color',new THREE.BufferAttribute(cf,3));q.setIndex(new THREE.BufferAttribute(new Uint16Array(d(x)),1));q.computeBoundingSphere();XAG.g[k]=q}
   for(let i=0;i<60&&!(WG.kQuiver&&WG.kQuiver.attributes.position);i++)await new Promise(r=>setTimeout(r,200)); // espera a aljava/bomba do equip.json
   XAG.ok=1;for(const v of XAG.q)heroClsAcc(v,v.cw);XAG.q.clear()}catch(e){console.warn('acessórios',e)}})();
+// roupa própria da classe w (HOUTW) por cima da linha comum do HOUT: troca as peças só sem traje/armadura escolhidos e o tecido só sem cor escolhida
+function heroWCloth(v,w){const O=HOUTW[w];if(!O||!v.mats)return;const lk=v.lkS||(v===VRMS.v||!VRMS.v?lkGet(w):null)||{};
+  if(!(lk.ou>0)&&!(lk.ar>0)){for(const k in v.parts)v.parts[k].forEach(o=>o.visible=O[0].includes(k));heroHair(v)}if(LKC[lk.co|0]==null)for(const k of['RoupaR','RoupaP']){const m=v.mats[k];if(m){m.userData.u.uCls.value.setHex(O[1]);m.userData.u.uAmt.value=O[2]}}}
 // veste os acessórios da classe w no herói v (w<0: nenhum)
-function heroClsAcc(v,w){if(!v||!v.hero||!v.B||!v.B.Head)return;v.cw=w;if(!XAG.ok){XAG.q.add(v);return}
+function heroClsAcc(v,w){if(!v||!v.hero||!v.B||!v.B.Head)return;v.cw=w;heroWCloth(v,w);if(!XAG.ok){XAG.q.add(v);return}
   if(v.cac&&v.cacW===w){heroAccVis(v);return}if(v.cac)v.cac.forEach(o=>o.parent&&o.parent.remove(o));v.cac=[];v.cacW=w;v.hatOn=0;
   const ch=v.B.UpperChest||v.B.Chest||v.B.Spine;
   for(const [k,b,c] of CACC[w]||[]){const g=new THREE.Group();g.rotation.y=Math.PI;g.userData.racc=1;let m;
@@ -9446,8 +9489,8 @@ function awTick2(dt){
       if(AWK>=7&&c.t=='G'){c.awSl=(c.awSl||0)-dt;if(c.awSl<=0&&awCnt(3.2,c.x,c.z)){c.awSl=4;const cmv=cmbAction('GOLEMSLAM','S');for(const e of E)if(e.hp>0&&!e.dorm&&Math.hypot(e.x-c.x,e.z-c.z)<3.2){dmgE(e,2*awP(),8,c.x,c.z,cmv,1);if(!e.boss)e.stun=Math.max(e.stun>0?e.stun:0,.6)}ring(c.x,c.z,3.2,0xffa040);puff(c.x,.3,c.z,14,0xcdb58a,4,3,.5,.18)}}}
     if(AWK>=8){if(!AWD&&TMOD)AWD=awDrone();if(!AWD){AWD=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.5),new THREE.MeshLambertMaterial({color:0x8a8f98}));AWD.add(b);for(const [x,z] of[[.35,.35],[-.35,.35],[.35,-.35],[-.35,-.35]]){const r=new THREE.Mesh(new THREE.TorusGeometry(.16,.025,4,10),new THREE.MeshBasicMaterial({color:0xffa040}));r.rotation.x=Math.PI/2;r.position.set(x,.06,z);AWD.add(r)}S.add(AWD)}
       AWD.visible=true;const a=t*1.4;AWD.position.set(p.x+Math.sin(a)*1.6,2.3+Math.sin(t*3)*.15,p.z+Math.cos(a)*1.6);AWD.rotation.y=a+Math.PI/2;p.awDr=(p.awDr||0)-dt;if(p.awDr<=0){const q=nearest(14,AWD.position.x,AWD.position.z);if(q){p.awDr=1;shot(Math.atan2(q.x-AWD.position.x,q.z-AWD.position.z),{ox:AWD.position.x,oz:AWD.position.z,oy:2.1,dmg:.7,tg:q,keep:1,sp:30,t:.9,sc:.6,cmv:cmbAction('DRONE','T')})}}}
-    if(AWK>=10&&!(CD.awme>0)&&awCnt(12)>=3&&MCS.some(c=>!c.br)){CD.awme=60;p.awOv=t+15;p.awMe=t+15;for(const c of MCS)if(!c.br){c.hp=c.mx;if(c.g&&!c.awSc){c.awSc=c.g.scale.x;c.g.scale.multiplyScalar(1.3)}ring(c.x,c.z,2,0xffa040)}toast('🤖 MECHA! Máquinas gigantes por 15 s');sfx('boss')}
-    if(p.awMe&&t>p.awMe){p.awMe=0;for(const c of MCS)if(c.g&&c.awSc){c.g.scale.setScalar(c.t=='G'?glSz(c):c.awSc);c.awSc=0;puff(c.x,.8,c.z,8,0xffa040,3,3,.4,.12)}}}
+    if(AWK>=10&&!(CD.awme>0)&&awCnt(12)>=3&&MCS.some(c=>!c.br)){CD.awme=60;p.awOv=t+15;p.awMe=t+15;for(const c of MCS)if(!c.br){c.hp=c.mx;if(c.g&&!c.awSc){c.awSc=c.g.scale.x;csMeFx(c,c.awSc,c.awSc*1.3)}ring(c.x,c.z,2,0xffa040)}shake=Math.max(shake,.35);toast('🤖 MECHA! Máquinas gigantes por 15 s');sfx('boss')}
+    if(p.awMe&&t>p.awMe){p.awMe=0;for(const c of MCS)if(c.g&&c.awSc){csPop(c.g,c.g.scale.x,c.t=='G'?glSz(c):c.awSc,.4,0);csAura(c.g,0);c.awSc=0;puff(c.x,.8,c.z,8,0xffa040,3,3,.4,.12)}}}
   else if(wi==13&&AWK>=10&&!(CD.awap>0)&&TRP.length){let n=0;for(const e of E)if(e.hp>0&&!e.dorm&&TRP.some(o=>Math.hypot(e.x-o.x,e.z-o.z)<4))n++;if(n>=4){CD.awap=30;const cmv=cmbAction('POWDERDOOM','S');TRP.forEach((o,i)=>setTimeout(()=>{if(wi==13&&scr=='play')awBoom(o.x,o.z,3.2,2.5*trD(),0xff4a1a,cmv)},i*90));cmbName('Apocalipse de Pólvora!')}}
   // tornados do Xamã
   for(let i=AWTN.length-1;i>=0;i--){const o=AWTN[i];o.t-=dt;o.tk-=dt;const q=nearest(14,o.x,o.z);if(q){const dx=q.x-o.x,dz=q.z-o.z,d=Math.hypot(dx,dz)||1;if(d>.8){o.x+=dx/d*4.5*dt;o.z+=dz/d*4.5*dt}}o.g.position.set(o.x,1.7,o.z);o.g.rotation.y+=dt*9;o.g.material.opacity=Math.min(.35,o.t*.4);
