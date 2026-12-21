@@ -4637,7 +4637,7 @@ function cmbClearState(state){
 }
 /* CMB_PURE_END */
 const CMB_S=cmbClearState({});let CMB_SEQ=0,CMB_MSG='',CMB_MSGT=0;
-const cmbMul=()=>difS()==0&&W[wi].C&&Object.keys(W[wi].C).length?Math.max(1,cmbMult(CMB_S.hits)):cmbMult(CMB_S.hits);   // no Fácil, nas classes com combos, o medidor não tira dano
+const cmbMul=()=>difS()==0&&(wi==12||W[wi].C&&Object.keys(W[wi].C).length)?Math.max(1,cmbMult(CMB_S.hits)):cmbMult(CMB_S.hits);   // no Fácil, nas classes com combos (e no Maquinista, que não tem combos), o medidor não tira dano
 const cmbSpd=()=>cmbAtkSpd(CMB_S.hits);
 // cria a "assinatura" de um golpe para o sistema de combo
 function cmbAction(mv,btn){const a={move:mv,btn:btn,seq:++CMB_SEQ};if(!NET.gh&&!VOXNO.has(btn)&&!VOXNO.has(mv))vox('a',btn=='L'||btn=='AL'?.3:.7);p.cmv=a;return a}
@@ -6117,6 +6117,7 @@ const BRC=[['sweep','slam','sweep','spin'],['charge','sweep','slam','slam','spin
 function brKeep(e){if(e.k=='F6'&&!e.vrDone){e.hp=Math.max(1,e.hp);if(e.vs!='x')vrTrans(e);return true}if((e.k=='F1'&&e.fs=='t'||e.k=='Fk'||e.k=='F3'&&e.ps=='m'||(e.k=='F4a'||e.k=='F4b')&&e.gb>0||e.k=='F5'&&e.vw>0)&&e.wfl>0){e.hp=e.wfl;return true}return false}
 // Brunilda, a Gigante Bárbara (chefe final da Vila): comportamento
 function brAI(dt){for(const e of E){if(e.k!='F1'||e.hp<=0)continue;
+  if(wi==12){if(e.mqhT===undefined)e.mqhT=t+4;else if(t>e.mqhT){e.mqhT=t+30;if(!MCS.some(c=>c.t=='T'&&c.hp>0&&Math.hypot(c.x-e.x,c.z-e.z)<14))bmsg('🔧 Monte torretas perto da Brunilda! Elas batem nela enquanto você luta')}}   // dica do Maquinista: torretas perto do chefe (repete a cada 30 s enquanto não houver nenhuma)
   if(e.bhp===undefined){e.bhp=e.hp;e.fs='c';e.fc=0;e.fi=0;e.fa=2;e.sp0=e.sp;e.nohit=1}
   {const ls=e.bhp-e.hp;if(ls>0){if(e.fs=='t'){if(e.hp<e.wfl){e.hp=e.wfl;e.ft=Math.min(e.ft,.7)}}else{e.hp=e.bhp-ls*.06;if(Math.random()<.3)puff(e.x,2.2,e.z,2,0xc8c8d0,3,2,.25,.08)}}e.bhp=e.hp}
   e.cd=9;
