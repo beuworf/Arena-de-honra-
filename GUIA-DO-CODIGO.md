@@ -184,7 +184,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 23 | Áudio | `SFX_M`, `sfx`, `musTick` |
 | 24 | Teclado e tela de configurações | `kt`, `setUI` |
 | 25 | Conquistas | `ACH`, `achCheck`, `achOn*` |
-| 26 | Combo | `CMB_RANKS`, `cmbStep` (regra: golpe diferente +1; combo de 3 repetido vale 1/3, até `CMB_REP`), `cmbMul` (no Fácil, em classes com combos, nunca abaixo de 1), `cmbHit`, `cmbBreak` |
+| 26 | Combo | `CMB_RANKS`, `cmbStep` (regra: golpe diferente +1; combo de 3 repetido vale 1/3, até `CMB_REP`), `cmbMul` (no Fácil, em classes com combos, nunca abaixo de 1), `cmbHit`, `cmbBreak`; máquinas do Maquinista em `mqCmb` (cada tipo de torreta/golem é um golpe, 1 por tipo a cada `MQCT` s, até `CMB_REP`) e `mqMul` (bônus no dano delas, `MQCM`) |
 | 27 | Menu inicial | `MENU0/1/2`, `menuPick`, `showScr` |
 | 28 | Bestiário | `BST`, `bstUI` |
 | 29 | Projéteis dos inimigos | `EP`, `fireE`, `epUpd` |
