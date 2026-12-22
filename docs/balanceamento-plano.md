@@ -325,5 +325,12 @@ do jogo (`LAB_HTML`). Dados no scratchpad da sessão (`equipe/arm2/teste/*.jsonl
   (F3 0 de 6 → 6 de 8); Fácil noob 3,4 → 5,9 (F1–F4 7 de 7); Normal noob 1,1 → 1,0 (morre na Brunilda: habilidade conta); Difícil mediano 2,2,
   Difícil noob 1,0. Tempo por fase igual (~200 s; Guardião 240–380, Necromante 200–350, Maquinista 185–320).
 - Só com os números aprovados (sem `LVK`): Normal pro 7,0, mediano 3,4, Difícil pro 4,2, Fácil noob 5,8 (35 partidas).
-- **Falta:** medir de novo com as mecânicas novas do animador (presa e golpe de caçada, armadilhas no medidor de combo, fumaça que fragiliza,
+- **Depois (feito, ver abaixo):** medir de novo com as mecânicas novas do animador (presa e golpe de caçada, armadilhas no medidor de combo, fumaça que fragiliza,
   rede de 3,5 s, Faraó preso no chão) e a roleta do design, nas 3 dificuldades, comparando com Guardião, Necromante e Maquinista.
+- **Medição final (mesmo dia, com as mecânicas novas do combate e a roleta do design, 147 partidas):** o robô pro do Armadilheiro
+  passou a jogar de emboscada (`trAmb` no `tools/lab-bot.js`: rede/estacas/urso no pé de quem vai pisar, combo de faca na presa, bate em quem
+  está na fumaça, não planta com o Faraó no ar). Fase média (fases 1–6): Fácil pro 7,0, mediano 7,0, noob 6,4; Normal pro 7,0, mediano 4,6
+  (Faraó: 5 de 7 passam), noob 1,6; Difícil pro 5,0 (3 de 7 passam as 6 fases), mediano 2,4, noob 1,0. No mesmo arquivo: pro Difícil
+  Guardião 5,7, Necromante 4,8, Maquinista 4,5; pro Normal 6,5 / 7,0 / 6,3. Continua a que mais rápido mata (172–238 s por fase).
+  Sem corte de dano: a classe ficou no meio das outras. O golpe de caçada quase não sai no robô (~1 a cada 2 fases); o teto dele
+  (+3 a +8% de dano no boneco, medido pelo animador) fica para o dono sentir jogando.
