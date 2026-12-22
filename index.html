@@ -1797,7 +1797,7 @@ var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o
 // push + bound sem escorregar pela borda: se a borda devolveu o corpo para dentro de um obstáculo (torre encostada na borda), volta para x0,z0 (não passa para trás do muro)
 const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0}};
 // Entrada do Castelo: atrás do muro, fora do portão, há dois bolsões fechados (x 12–19, z 58,7–61); quem cair lá (investida, teleporte) volta para a frente do muro
-const cwOut=o=>{if(THM.cur===3&&o.z>58.5&&Math.abs(o.x)>10.5){o.z=53;push(o,.5)}};
+const cwOut=o=>{if(THM.cur===3&&o.z>58.5){o.z=53;push(o,.5)}};   // 22/12: o portão do muro agora é fechado (thCena i==3), então todo o lado de trás do muro é bolsão
 let HPT0='';const hpTx=()=>{const ht=Math.max(0,Math.ceil(p.hp))+' / '+Math.round(PMX);if(HPT0!==ht){HPT0=ht;$('hpt').textContent=ht}};
 const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:wi==3?' '+ARW[arw][0]+' '+ARW[arw][1]+arwHud():'')};
 
