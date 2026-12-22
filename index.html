@@ -3870,6 +3870,15 @@ const SFX={hit:()=>{sNz(.08,.5,'bandpass',1800,600,1.2);sTn('sine',150,55,.11,.5
   pick:()=>{sTn('sine',880,880,.09,.25);sTn('sine',1320,1320,.12,.22,.004,AU.fx,.07)},lvl:()=>[523,659,784,1047].forEach((f,i)=>sTn('triangle',f,f,.22,.22,.004,AU.fx,i*.08)),
   boss:()=>{sTn('sawtooth',72,48,.9,.35,.05,AU.fx,0,0);sTn('sawtooth',72,48,.9,.3,.05,AU.fx,0,14);sNz(.9,.3,'lowpass',400,80,.6)},jump:()=>sTn('square',260,480,.08,.06),dash:()=>sNz(.16,.2,'bandpass',700,3200,1.1),
   heal:()=>{sTn('sine',660,990,.3,.16,.03);sTn('sine',990,1320,.35,.1,.03,AU.fx,.1)},die:()=>{sTn('sawtooth',300,55,.7,.25);sNz(.5,.2,'lowpass',600,80)},click:()=>sTn('sine',620,620,.04,.12),coin:()=>SFX.pick(),bdie:()=>SFX.boom(),voxm:()=>{},voxf:()=>{},vxma:()=>{},vxfa:()=>{},vxmj:()=>{},vxfj:()=>{},ehit:()=>{},voxmd:()=>{},voxfd:()=>{},edie:()=>{},ach:()=>[659,880,1047,1319].forEach((f,i)=>sTn('triangle',f,f,.26,.18,.006,AU.fx,i*.07))};
+// chiado de pavio do Estopim: acendida curta, chiado agudo que dura o caminho da brasa (du segundos) e estalinhos aleatórios; sintetizado, sem arquivo
+function sfxFuse(du){if(MUTE||VOL<=0||SFXV<=0)return;const n=performance.now();if(n-(lastS.fuse||0)<120)return;lastS.fuse=n;if(!acx()||!AU.nb)return;try{
+  du=Math.max(.18,Math.min(1.4,du||.3));const t=AC.currentTime,s=AC.createBufferSource(),hp=AC.createBiquadFilter(),bp=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=AU.nb;s.loop=true;hp.type='highpass';hp.frequency.value=2600;bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(4200,t);bp.frequency.linearRampToValueAtTime(6800,t+du);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.025);g.gain.setValueAtTime(.2,t+du*.75);g.gain.linearRampToValueAtTime(.13,t+du);g.gain.exponentialRampToValueAtTime(.0001,t+du+.12);
+  s.connect(hp);hp.connect(bp);bp.connect(g);g.connect(AU.fx);s.start(t,Math.random()*.5);s.stop(t+du+.15);
+  sNz(.06,.28,'bandpass',1800,3600,1.2);   // a acendida ("fsst")
+  const k=Math.round(du*16);for(let i=0;i<k;i++)sNz(.012+Math.random()*.012,.12+Math.random()*.16,'bandpass',2200+Math.random()*3200,1500,2.5,AU.fx,.03+Math.random()*du)   // estalinhos da pólvora
+}catch(e){}}
 // tom da voz por raça (Humano, Elfo, Anão, Gnomo, Meio-orc, Troll, Minotauro, Goblin, Urso-trovão): <1 mais grave, >1 mais fino
 const VOXR=[1,1.07,.9,1.2,.86,.84,.76,1.27,.8],VOXT={a:0,h:0,e:0};
 // ações automáticas (torres, despertares, reflexos, rastros) e pulo/esquiva não fazem o herói grunhir no ataque
@@ -8011,7 +8020,7 @@ function trBoomFx(x,z,c,big){PXFD=1;pxFx(big?'explosion-fire-64-a':'explosion-fi
 // recebe um efeito de outro Armadilheiro e cria o visual
 function trRemote(d,peer){const a=d.a,x=+d.x,z=+d.z,key=peer+':'+d.i;
   if(a=='x'){const k=d.k;if(k=='t0')trBoomFx(x,z,0xc8c8d0);else if(k=='t1')trBoomFx(x,z,0xff7a20);else if(k=='t2'){puff(x,.6,z,30,0xc0c0c8,3,2,1.6,.4);puff(x,.5,z,22,0xb4b4bc,1.15,.22,3,.8,0)}else if(k=='t3'){puff(x,.5,z,10,TRPC[3],4,3,.4,.12);trNetAt(x,z)}else if(k=='t6'){puff(x,.4,z,14,0xb03a2a,4,3,.5,.12);puff(x,.3,z,10,0x9a7a52,4,2,.4,.12)}else if(k=='t7'){puff(x,.4,z,10,0xd8dce0,4,3,.35,.1);sfx('heavy')}else if(k=='t5')trBoomFx(x,z,0xff4a1a,1);else if(k=='ab')trBoomFx(x,z,0xff8a2a);else if(k=='d')puff(x,.2,z,16,0xcdb58a,6,2,.4,.16);return}
-  if(a=='rp'){if(Array.isArray(d.p)&&d.p.length==6){const q=d.p.map(Number);if(q.some(isNaN))return;if(d.fu)trFuse(q[0],q[2],q[3],q[5],Math.min(2,+d.d||0),Math.min(1,+d.T||.1));else zapFx(q,.04)}return}   // fu = pavio do Estopim (quem não conhece o fu vê a corda de sempre)
+  if(a=='rp'){if(Array.isArray(d.p)&&d.p.length==6){const q=d.p.map(Number);if(q.some(isNaN))return;if(d.fu){trFuse(q[0],q[2],q[3],q[5],Math.min(2,+d.d||0),Math.min(1,+d.T||.1));if(!(+d.d))sfxFuse(.35)}else zapFx(q,.04)}return}   // fu = pavio do Estopim (quem não conhece o fu vê a corda de sempre)
   if(a=='lg'){const m=new THREE.Mesh(CSRG,new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);m.scale.setScalar(2.4);S.add(m);TRV.l.push({k:key,x,z,f:+d.f||0,m,t:1.1});return}
   if(a=='lr'||a=='ls'){const o=TRV.g.find(o=>o.k==key);if(!o)return;o.x=x;o.z=z;o.r=a=='lr'?{f:+d.f||0,v:12,left:7}:null;o.t=Math.max(o.t,a=='lr'?5:1);if(a=='lr')sfx('heavy');return}
   if(a=='b'){const g=new THREE.Group(),big=!!d.big;trBomb(g,big?'f':'n',big?.36:.42,big?-.18:0);add(TRFS,TRFM,0,big?.23:.47,0,g);g.position.set(x,0,z);S.add(g);TRV.b.push({x,z,g,t:+d.tm||.9,e:d.e?E.find(o=>o.id==d.e):null,big})}}
@@ -8115,7 +8124,7 @@ function trHuntHit(c,any){const q=c.hq;if(q)q.prT=0;
   if(c.hk=='k'&&q&&q.hp>0&&!q.boss){const o=trTrapNear(q,9.5);if(o){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz)||1;q.kx=dx/d*Math.min(d,12)*3.9;q.kz=dz/d*Math.min(d,12)*3.9;q.kd=Math.max(q.kd>0?q.kd:0,.6);q.tv=2;o.est=1;
     zapFx([q.x,1,q.z,o.x,.3,o.z],.04,0xffb04a);ring(o.x,o.z,1.45,0xffb04a);if(any){shake=Math.max(shake,.35);hs=Math.max(hs,.07)}sfx('dash');return}}
   const L=trLit();
-  {let ax=p.x+Math.sin(p.f)*1.3,az=p.z+Math.cos(p.f)*1.3;L.forEach((o,i)=>{o.arm=0;o.est=1;o.chn=t+.1+.14*i;const d=i?.1+.14*(i-1):0,T=i?.14:.1;trFuse(ax,az,o.x,o.z,d,T);trEmit({a:'rp',p:[ax,.9,az,o.x,.3,o.z].map(v=>+v.toFixed(1)),fu:1,d,T});ax=o.x;az=o.z});if(L.length)sfx('zap')}   // pavio em corrente: da faca até a 1ª armadilha e de uma para a outra, chegando quando cada uma estoura (o.chn)
+  {let ax=p.x+Math.sin(p.f)*1.3,az=p.z+Math.cos(p.f)*1.3;L.forEach((o,i)=>{o.arm=0;o.est=1;o.chn=t+.1+.14*i;const d=i?.1+.14*(i-1):0,T=i?.14:.1;trFuse(ax,az,o.x,o.z,d,T);trEmit({a:'rp',p:[ax,.9,az,o.x,.3,o.z].map(v=>+v.toFixed(1)),fu:1,d,T});ax=o.x;az=o.z});if(L.length)sfxFuse(.1+.14*(L.length-1)+.1)}   // pavio em corrente: da faca até a 1ª armadilha e de uma para a outra, chegando quando cada uma estoura (o.chn)
   puff(p.x+Math.sin(p.f)*1.3,.4,p.z+Math.cos(p.f)*1.3,L.length?14:6,0xffb040,4,4,.35,.12);if(any){shake=Math.max(shake,L.length?.4:.25);hs=Math.max(hs,.06)}}
 // golpe especial de combo do Armadilheiro
 function trCombo(fx){const D=trD();
