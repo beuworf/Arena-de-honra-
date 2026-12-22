@@ -7704,7 +7704,7 @@ function mkCons(k){const t=k[0],ty=+k[1]||0,g=new THREE.Group();
       ()=>{const wd=L(0x8a5a2a),tp=L(0xe0c890);for(let i=0;i<9;i++){const a=i*.698,rr=i==8?0:.34,x=Math.sin(a)*rr,z=Math.cos(a)*rr,h=.42+(i%3)*.08;const st=add(new THREE.CylinderGeometry(.035,.05,h,5),wd,x,h/2,z,g);const k=add(new THREE.ConeGeometry(.035,.12,5),tp,x,h+.06,z,g);if(rr){st.rotation.x=k.rotation.x=Math.cos(a)*.25;st.rotation.z=k.rotation.z=-Math.sin(a)*.25}}},
       ()=>{const mt=L(0x7a7f88),dk=L(0x3a3a40);add(new THREE.CylinderGeometry(.16,.16,.04,10),dk,0,.03,0,g);const jw=add(new THREE.TorusGeometry(.36,.035,4,18),mt,0,.05,0,g);jw.rotation.x=-Math.PI/2;add(new THREE.BoxGeometry(.72,.03,.05),dk,0,.04,0,g);
         for(let i=0;i<12;i++){const a=i*.5236;add(new THREE.ConeGeometry(.03,.12,4),L(0xd8dce0),Math.sin(a)*.36,.12,Math.cos(a)*.36,g)}}][ty];if(ic)ic();g.arm=r}
-  else if(t=='B'){if(WG.kHam&&WG.kHam.attributes.position){const h=new THREE.Mesh(WG.kHam,acMat(0xffffff));h.scale.setScalar(2);h.position.y=.32;h.rotation.set(0,0,-.25);h.castShadow=true;g.add(h)}   // isca: pernil 3D (KayKit Restaurant Bits, CC0); sem o modelo, a coxa antiga
+  else if(t=='B'){if(WG.kHam&&WG.kHam.attributes.position){const h=new THREE.Mesh(WG.kHam,acMat(0xc8875a));h.scale.setScalar(2);h.position.y=.32;h.rotation.set(0,0,-.25);h.castShadow=true;g.add(h)}   // isca: pernil 3D (KayKit Restaurant Bits, CC0); sem o modelo, a coxa antiga
     else{add(new THREE.SphereGeometry(.22,8,6),L(0xa02020),0,.2,0,g);add(new THREE.CylinderGeometry(.04,.04,.4,5),L(0xe8e0c8),.18,.2,0,g).rotation.z=1.2}const r=new THREE.Mesh(CSRG,new THREE.MeshBasicMaterial({color:0xff6060,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.05;r.scale.setScalar(10);g.add(r);
     g.cr=[0,1].map(()=>{const c=new THREE.Mesh(RGT,new THREE.MeshBasicMaterial({color:0xffa070,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));c.rotation.x=-Math.PI/2;c.position.y=.06;g.add(c);return c})}   // anéis que encolhem até a isca (trWTick)
   return g}
@@ -8077,17 +8077,19 @@ function trPreyAt(r){let q=null,bd=r;const fx=Math.sin(p.f),fz=Math.cos(p.f);for
 // armadilha armada mais perto de q, entre 0,9 e r m (a que está embaixo dele já disparou)
 function trTrapNear(q,r){let o=null,bd=r;for(const a of TRP){if(a.arm>0||a.chn)continue;const d=Math.hypot(a.x-q.x,a.z-q.z);if(d>.9&&d<bd){bd=d;o=a}}return o}
 // golpes de caçada: preparo mais longo (0,23 s), impacto forte (+50% na presa: tf) e recuperação de 0,27 s
-const TREB=1.3,TRHE={k:'H',d:.5,h:.46,r:3.6,m:2,b:5,a:1,tf:1,hk:'e',nm:'🧨 Estopim',ac:'mPowerB'},TRHK={k:'S',d:.48,h:.44,r:3.6,m:1.4,b:0,one:1,tf:1,hk:'k',nm:'🪤 Chute na Arapuca',ac:'kickSpin'};
+const TREB=1.3,TRAR=[2.6,3,3.6,1.8,2,5.5,2.2,2.2],TRHE={k:'H',d:.5,h:.46,r:3.6,m:2,b:5,a:1,tf:1,hk:'e',nm:'🧨 Estopim',ac:'mPowerB'},TRHK={k:'S',d:.48,h:.44,r:3.6,m:1.4,b:0,one:1,tf:1,hk:'k',nm:'🪤 Chute na Arapuca',ac:'kickSpin'};
 // fechou um combo: se há presa ao alcance, troca o finalizador c pelo golpe de caçada (Rasteira e Corte e Laço viram Chute na Arapuca se houver
-// armadilha armada a até 9 m da presa e ela não for chefe; os outros, ou sem armadilha, viram Estopim). Devolve 'E', 'K' ou '' (sem presa)
-function trHunt(c,sc){const q=trPreyAt((c.r||3)+.6);if(!q)return '';const kk=(sc.fx=='rs'||sc.fx=='lc')&&!q.boss&&!!trTrapNear(q,9);
+// armadilha armada a até 9 m da presa e ela não for chefe; os outros viram Estopim se houver o que acender). Devolve 'E', 'K' ou '' (fica o finalizador normal)
+// armadilhas que o Estopim acende: armadas ou armando, a até 8 m do herói e com inimigo no chão dentro da área delas (TRAR), a mais perto primeiro
+function trLit(){return TRP.filter(o=>!o.chn&&Math.hypot(o.x-p.x,o.z-p.z)<8&&E.some(e=>e.hp>0&&!e.dorm&&!e.phf&&Math.hypot(e.x-o.x,e.z-o.z)<TRAR[o.ty]+.4)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))}
+function trHunt(c,sc){const q=trPreyAt((c.r||3)+.6);if(!q)return '';const kk=(sc.fx=='rs'||sc.fx=='lc')&&!q.boss&&!!trTrapNear(q,9);if(!kk&&!trLit().length)return '';   // sem armadilha para acender: fica o finalizador de sempre
   Object.assign(c,kk?TRHK:TRHE);c.hq=q;p.k=c.k;p.cl=c.ac;cmbName(c.nm);sfx('pick');return kk?'K':'E'}
 // impacto do golpe de caçada: Estopim acende o pavio das armadilhas armadas a até 8 m do herói (estouram em sequência, a mais perto primeiro);
 // Chute na Arapuca joga a presa em cima da armadilha armada mais perto (se não houver mais, vira Estopim)
 function trHuntHit(c,any){const q=c.hq;if(q)q.prT=0;
   if(c.hk=='k'&&q&&q.hp>0&&!q.boss){const o=trTrapNear(q,9.5);if(o){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz)||1;q.kx=dx/d*Math.min(d,12)*3.9;q.kz=dz/d*Math.min(d,12)*3.9;q.kd=Math.max(q.kd>0?q.kd:0,.6);q.tv=2;o.est=1;
     zapFx([q.x,1,q.z,o.x,.3,o.z],.04,0xffb04a);ring(o.x,o.z,1.45,0xffb04a);if(any){shake=Math.max(shake,.35);hs=Math.max(hs,.07)}sfx('dash');return}}
-  const L=TRP.filter(o=>!o.chn&&Math.hypot(o.x-p.x,o.z-p.z)<8).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));
+  const L=trLit();
   L.forEach((o,i)=>{o.arm=0;o.est=1;o.chn=t+.1+.14*i;const pt=[p.x,.9,p.z,o.x,.3,o.z];zapFx(pt,.035,0xffa040);trEmit({a:'rp',p:pt.map(v=>+v.toFixed(1))})});
   puff(p.x+Math.sin(p.f)*1.3,.4,p.z+Math.cos(p.f)*1.3,L.length?14:6,0xffb040,4,4,.35,.12);if(any){shake=Math.max(shake,L.length?.4:.25);hs=Math.max(hs,.06)}}
 // golpe especial de combo do Armadilheiro
