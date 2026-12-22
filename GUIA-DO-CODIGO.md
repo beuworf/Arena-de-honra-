@@ -125,7 +125,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | Itens do mercador, preços e passivas | `ITL`, `itP`, `PSV` (§11); no PvP as melhorias de nível continuam em `XUP` |
 | Conquista que libera cada cor/traje/arma | `LKA` (§41) |
 | Roupa principal de cada classe e armaduras extras | `ROUP` (perto do `heroClsAcc`), nomes em `LKO` |
-| Raças | `RACES` (§19) e `RBD` (proporções, §21) |
+| Raças | `RACES` (§19) e `RBD` (proporções, §21); orelhas, narizes, chifres, barba e gorro 3D em `RKP` (§57: arquivo, faixa de cor da pele e opções) e ajuste por sexo em `RKO` |
 | Cores e luz de um cenário | `PAL` (céu, chão, folhas, §02) e `PHL` (sol e céu, §03); a vila também tem as cores iniciais em `SKY`, `GM`, `LM1..3`, `HL` |
 | Anel de área no chão | `ring` (§16): anel fino que abre e some em 0,3 s; `fxUpd` anima |
 | Armadilhas do Armadilheiro | `TRPN`, `trPlant`, `trTrig` (§51); roleta, faixa do HUD e ícones: `trWheel`, `trHud`, `TRIS` (§51) |
@@ -165,7 +165,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 01 | Renderizador, visual PS1, recorte na frente da câmera, texturas geradas | `R`, `PSU`, `OCU`/`ocMat` (furo pontilhado no cenário entre a câmera e o herói; `ocMat(m,1)` = copa de árvore, que abre um cone largo de `OCU.uOcR` m em volta do herói: palmeiras e pinheiros `THVF`/`N2.mtF`, folhas do kit `NAT`), `TX` |
 | 02 | Cena, câmera, luzes, chão, obstáculos, paletas | `S`, `C`, `add`, `OB`, `PAL`, `pal` |
 | 03 | Clima | `WX`, `wxApply`, `wxTick` |
-| 04 | Cenários das fases e kit de natureza | `thBuild`, `thCena` (cenas fixas de cada mapa e os portões entre uma fase e outra), `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base), `N2.lv`/`N2.lo`/`n2Low` (kit leve da Baixa) |
+| 04 | Cenários das fases e kit de natureza | `thBuild`, `thCena` (cenas fixas de cada mapa e os portões entre uma fase e outra), `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base), `N2.lv`/`N2.lo`/`n2Low` (kit leve da Baixa); kits de cenário do Blender (`modelos/kit_*.json`): `kc` no `thBuild` (a peça simples vai para `g.userData.kf[kit]` e a troca para `g.userData.kp`, sem mudar sorteio nem colisão), `KIT`, `kitLoad`, `kitNeed` (só os kits da fase; `KLO` = os que a Baixa pula), `kitBuild`/`kitMerge`/`kitMesh` (peças juntadas por pedaço de `KTC` m; pás do moinho em `KAX`), `kitTheme`, `kitPlace` (margens dos lagos, juncos, nenúfares), `kitObj` (portal, obeliscos, coração, chave e relíquias); montados por `ferramentas/kits/pack.py` |
 | 05 | Boneco do jogador, armas e aparência | `pg`, `WG`, `LK`, `lkSet`, `APV`, `apGo` |
 | 06 | Estado do jogo | `p`, `E`, `K`, `bound`, `pushB` (colisão + borda; na borda, quem ficaria dentro de um obstáculo volta para onde estava: não escorrega para trás de muros), `cwOut` (tira quem cair nos bolsões atrás do muro da Entrada do Castelo), `hud` |
 | 07 | Inimigos: criação e nascimento | `EK`, `mkE`, `spawn`, `ENP` |
@@ -194,14 +194,14 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 30 | Inimigos de fase e BOTs | `VXT`, `BOT`, `botTick` |
 | 31 | PvP | `PV`, `pvHit`, `pvDie`, `pvTick`, `WBN` |
 | 32 | Armas amaldiçoadas | `cwRise`, `vxAI` |
-| 33 | Modelos extras e itens no chão | `DR`, `dropLoot`, `drUpd` |
+| 33 | Modelos extras e itens no chão | `DR`, `dropLoot`, `drUpd`, `hrtMesh` (coração do `kit_itens`; sem o kit, o de esferas) |
 | 34 | Online | `NET`, `nemit`, `npres`, `netTick`, `onEv`, `onCmd`, `netSnap` |
-| 35 | Fases e portal | `LV`, `portOpen`, `lvlUp` |
-| 36 | Controle e chefes finais | `pad`, `FBS`, `brAI` … `sepAI`, `bossAI`; avisos de mecânica do chefe num lugar fixo, um por vez (`bmsg`/`bcall`/`bcDraw`, caixa `#phh`; o guia do Faraó `phHint` divide o mesmo lugar e o Sol de Rá tem prioridade; no celular `#phh` fica no alto e `phhPos` o põe logo abaixo da missão `#msn`, e o tutorial some enquanto isso via `phhUp`; no PC a missão e o tutorial descem quando a barra do chefe `#bb` aparece; conquistas esperam o fim da luta em `achPopNext`) |
+| 35 | Fases e portal | `LV`, `portOpen` (portal do `kit_portal`: anel que gira e runas na cor da fase, animados no `portUpd`; sem o kit, os blocos), `lvlUp` |
+| 36 | Controle e chefes finais | `pad`, `FBS`, `brAI` … `sepAI`, `bossAI`; avisos de mecânica do chefe num lugar fixo, um por vez (`bmsg`/`bcall`/`bcDraw`, caixa `#phh`; o guia do Faraó `phHint` divide o mesmo lugar e o Sol de Rá tem prioridade; no celular `#phh` fica no alto e `phhPos` o põe logo abaixo da missão `#msn`, e o tutorial some enquanto isso via `phhUp`; no PC a missão e o tutorial descem quando a barra do chefe `#bb` aparece; conquistas esperam o fim da luta em `achPopNext`); clipes do Demônio `DMC`/`dmClips` (baixa `dm_clipes`), `DMCL` (golpe `e.fmv` → clipe e quadro do impacto), `dmDrive`/`dmShot`/`dmOw`/`dmSide`/`dmDie`; toucado e gola do Faraó `KFA`/`kfaLoad`/`kfaWear`; pilares do Faraó `phObSet` (obeliscos do `kit_obeliscos`, colisão 0,95 igual; sem o kit, os blocos) |
 | 37 | Recorde, pausa, números de dano | `setPause`, `dmgNum` |
 | 38 | Chefes secretos (modelos) | `SEC`, `cerbBuild` |
-| 39 | Missões | `MSD`, `msStart`, `msUpd` |
-| 40 | Baú e Mímico | `bauOpen`, `mimGrab`, `mimAI` |
+| 39 | Missões | `MSD`, `msStart`, `msUpd`, `msVis` (chave e relíquias do `kit_itens`) |
+| 40 | Baú e Mímico | `bauOpen`, `mimGrab`, `mimAI`; baú 3D `KBU`/`kbuLoad`/`bauKit`/`bauKitUpd` (abre com o clipe e some em 2,4 s, lista `BAUO`); Mímico 3D `mimKit`/`mimAnim`/`mimDie` (chamados do `oAnim`, §46) |
 | 41 | Parry, trava suave, sinergia, cores travadas | `prwd`, `softLock`, `trSyn`, `LKCK` |
 | 42 | Montarias | `MNTD`, `mntUpd`, `mntOn`, `mntOff`, `mntDash` (investida no R1) |
 | 43 | Mecânica de cada fase | `PHM`, `phmBuild`, `phmUpd` |
@@ -218,7 +218,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 54 | Câmera | `camUpd`, `occUpd` (recorte e chefe grande transparente, `ocFade`), `menuFrame` (herói fora de trás dos botões do menu) |
 | 55 | Tela cheia, sombras, contorno, desenho | `fsGo`, `shApply`, `POST`, `renderFrame` |
 | 56 | Editor de layout | `LAY`, `ledOpen` |
-| 57 | Modelos 3D | `VRMS`, `HERO`, `outfit`, `EMD`, `emAttach`, `emAnim`, `MGLB`, `SWV`; animação do herói em `heroDrive` (`HWV`: andar e trote misturados pela velocidade; `hFlinch`/`hNearDir`: reação ao dano pelo lado do golpe; `HVAR`: variação dos golpes de abertura; `hHammer`/`HMP`: Maquinista montando ajoelhado e martelando com a chave, faísca e som baixo no impacto) |
+| 57 | Modelos 3D | `VRMS`, `HERO`, `outfit`, `EMD`, `emAttach`, `emAnim`, `MGLB`, `SWV`; animação do herói em `heroDrive` (`HWV`: andar e trote misturados pela velocidade; `hFlinch`/`hNearDir`: reação ao dano pelo lado do golpe; `HVAR`: variação dos golpes de abertura; `hHammer`/`HMP`: Maquinista montando ajoelhado e martelando com a chave, faísca e som baixo no impacto); peças 3D das raças `KRA`/`RKP`/`RKO`, `kraLoad`/`kraAcc`/`kraGeo`/`kraVis`/`kraRe` (dentro do `heroAcc`) |
 | 58 | Empunhadura das armas | `HGS`, `hGrip` |
 | 59 | Laço principal | `loop`, `loopBody`, `errLog` |
 | 60 | Lacaios 3D e avatares online | `minion3d`, `avHero`, `avWait` (sem boneco de blocos enquanto o modelo baixa) |
