@@ -7973,25 +7973,50 @@ function trNetUpd(dt){if(wi==13)for(const e of E)if(e.netT>t&&!e.netV&&e.hp>0)tr
 function trNetClear(){TRNL.forEach(o=>{S.remove(o.m);o.e.netV=0});TRNL.length=0}
 // Faraó flutuando: as armadilhas não pegam quem voa; aviso curto no lugar dos avisos do chefe (no máximo a cada 25 s)
 function trFlyHint(){const b=E.find(e=>e.k=='F3'&&e.hp>0&&e.phf);if(!b||b.trHn>t)return;b.trHn=t+25;bmsg('🪤 Armadilhas não pegam quem voa: espere o Faraó descer')}
+// ---- Design A3: anel da presa (mira de caçador no chão enquanto e.prT>t; só local, como o medidor de combo) e pavio do Estopim (brasa correndo até cada armadilha acesa)
+const TRPY=[],TRPYG=new THREE.PlaneGeometry(2,2);TRPYG.rotateX(-Math.PI/2);let TRPYM=null;
+// material do anel da presa: 4 arcos âmbar com vão nos pontos cardeais e 4 marcas de giz apontando para dentro, tudo com contorno escuro (lê na grama, na areia e na neve)
+function trPyM(){if(TRPYM)return TRPYM;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.lineCap='round';x.translate(64,64);
+  for(const [w,ac,tk] of [[14,'rgba(26,14,6,.85)','rgba(26,14,6,.85)'],[7,'#ffb83a','#fff4dc']]){x.lineWidth=w;x.strokeStyle=ac;for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;x.beginPath();x.arc(0,0,46,a-.55,a+.55);x.stroke()}
+    x.strokeStyle=tk;for(let k=0;k<4;k++){const cs=Math.cos(k*Math.PI/2),sn=Math.sin(k*Math.PI/2);x.beginPath();x.moveTo(cs*56,sn*56);x.lineTo(cs*30,sn*30);x.stroke()}}
+  return TRPYM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})}
+// por quadro: põe o anel em quem virou presa; ele encolhe até a janela fechar, pisca nos últimos 0,45 s e sai quando ela fecha ou o inimigo morre
+function trPyUpd(dt){const on=wi==13&&!NET.gh;if(on)for(const e of E)if(e.prT>t&&!e.pyV&&e.hp>0){e.pyV=1;const m=new THREE.Mesh(TRPYG,trPyM());m.renderOrder=2;m.rotation.y=Math.random()*PI2;S.add(m);TRPY.push({e,m,t0:t,T:e.prT-t})}
+  for(let i=TRPY.length-1;i>=0;i--){const o=TRPY[i],e=o.e,m=o.m,r=(e.prT||0)-t;if(!on||!(r>0)||!(e.hp>0)||!E.includes(e)){S.remove(m);TRPY.splice(i,1);e.pyV=0;continue}
+    if(r>o.T)o.T=r;const k=Math.min(1,(t-o.t0)/.15),s=1.05*(e.sz||1)*(1+.45*r/o.T)*(1+.6*(1-k)*(1-k));m.scale.set(s,1,s);m.position.set(e.x,.08,e.z);m.rotation.y+=dt*.7;m.visible=r>.45||Math.sin(t*28)>0}}
+// apaga os anéis da presa (troca de fase)
+function trPyClr(){TRPY.forEach(o=>{S.remove(o.m);o.e.pyV=0});TRPY.length=0}
+// faixa do pavio: 1 m de comprimento em +x, largura 1 em z, com uma ondinha (1,5 volta, ponta a ponta) para ler como cordão no chão e não como raio
+const TRFW=.42,TRFA=.62,TRFG=new THREE.PlaneGeometry(1,1,12,1);TRFG.translate(.5,0,0);TRFG.rotateX(-Math.PI/2);{const a=TRFG.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,a.getZ(i)+TRFA*Math.sin(a.getX(i)*Math.PI*3))}const TRFT=[];
+// textura do pavio: k 0 = queimado (faixa larga e macia com fuligem), 1 = brasa (miolo fino e forte)
+function trFuT(k){if(TRFT[k])return TRFT[k];const c=document.createElement('canvas');c.width=64;c.height=16;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,16),e=k?.38:.08;g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(e,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1-e,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,16);
+  if(!k){x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<60;i++)x.fillRect(Math.random()*64|0,3+Math.random()*10|0,1+Math.random()*3|0,1)}return TRFT[k]=new THREE.CanvasTexture(c)}
+// pavio de (ax,az) até (bx,bz): espera d s, a brasa corre em T s soltando faíscas e deixa um rastro queimado que some em 1,6 s (só visual; os outros jogadores recebem pelo 'rp' com fu)
+function trFuse(ax,az,bx,bz,d,T){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz)||.01,sg=Math.random()<.5?1:-1,mk=(c,o,ad,y,k)=>{const m=new THREE.Mesh(TRFG,new THREE.MeshBasicMaterial({map:trFuT(k),color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,blending:ad?THREE.AdditiveBlending:THREE.NormalBlending}));m.position.set(ax,y,az);m.rotation.y=Math.atan2(-dz,dx);m.scale.set(.001,1,TRFW*sg);m.renderOrder=2;S.add(m);return m};
+  TRV.f.push({ax,az,dx:dx/l,dz:dz/l,l,d,sg,T:Math.max(.04,T),a:0,u0:0,ch:mk(0x22150a,.7,0,.045,0),em:mk(0xff8a2a,1,1,.055,1)})}
+// por quadro: brasa correndo pela ondinha (brilho + faíscas + fumacinha a cada 0,55 m), brasa do rastro tremendo e apagando em 0,4 s, queimado em 1,6 s
+function trFuUpd(dt){for(let i=TRV.f.length-1;i>=0;i--){const o=TRV.f[i];o.a+=dt;const u=Math.max(0,Math.min(1,(o.a-o.d)/o.T)),w=o.a-o.d-o.T;
+  if(u>o.u0){const s0=o.u0*o.l,s1=u*o.l,n=Math.max(1,Math.ceil((s1-s0)/.55)),q=o.sg*TRFW*TRFA;let hx=0,hz=0;for(let k=1;k<=n;k++){const s=s0+(s1-s0)*k/n,lw=q*Math.sin(s/o.l*Math.PI*3);hx=o.ax+o.dx*s-o.dz*lw;hz=o.az+o.dz*s+o.dx*lw;fxBurst('spark_05.png',hx,.22,hz,0xffe0a0,.85,.25,.16);if(k%2)fxBurst('spark_05.png',hx,.2,hz,0xffa040,.24,.06,.34,rnd(-1.6,1.6),rnd(1.5,3.2),rnd(-1.6,1.6),0,1)}puff(hx,.12,hz,2,0x3a3430,.5,1.4,.6,.12);o.u0=u;o.ch.scale.x=o.em.scale.x=Math.max(.001,s1)}
+  if(w>0){o.em.material.opacity=Math.max(0,1-w/.4)*(.7+.3*Math.sin(o.a*47));o.ch.material.opacity=.7*Math.max(0,1-w/1.6)}if(w>1.6){S.remove(o.ch);S.remove(o.em);o.ch.material.dispose();o.em.material.dispose();TRV.f.splice(i,1)}}}
 // limpa armadilhas
 // ---- Efeitos do Armadilheiro no online: quem age manda o evento 'tv' e os outros só MOSTRAM (o dano já foi feito por quem agiu).
 // a: 'lg' tora marcada/caindo · 'lr' tora rolando · 'ls' tora parou · 'b' bomba (rolamento ou grudada) · 'x' explosão/efeito · 'rp' corda do laço
-const TRV={l:[],g:[],b:[]};
+const TRV={l:[],g:[],b:[],f:[]}; // f = pavios do Estopim queimando (os meus e os dos outros)
 // manda um efeito do Armadilheiro para os outros jogadores
 function trEmit(d){if(NET.on&&NET.ph=='p'&&!NET.gh)nemit('ev',Object.assign({},d,{t:'tv'}))} // (o campo t é o tipo do evento: não use t nos dados)
 // apaga os efeitos remotos (troca de fase)
-function trvClear(){trNetClear();TRV.l.forEach(o=>{S.remove(o.m);if(o.lg)S.remove(o.lg)});TRV.g.forEach(o=>S.remove(o.lg));TRV.b.forEach(o=>S.remove(o.g));TRV.l.length=TRV.g.length=TRV.b.length=0}
+function trvClear(){trNetClear();TRV.l.forEach(o=>{S.remove(o.m);if(o.lg)S.remove(o.lg)});TRV.g.forEach(o=>S.remove(o.lg));TRV.b.forEach(o=>S.remove(o.g));TRV.f.forEach(o=>{S.remove(o.ch);S.remove(o.em)});TRV.l.length=TRV.g.length=TRV.b.length=TRV.f.length=0}
 // explosão só visual (fogo + fumaça)
 function trBoomFx(x,z,c,big){PXFD=1;pxFx(big?'explosion-fire-64-a':'explosion-fire-48-b',x,big?1.4:1,z,big?4.6:2.6,20);PXFD=0;puff(x,.8,z,18,c,6,5,.5,.18);puff(x,.8,z,10,0x3a3a3a,3,4,.9,.25);if(big){puff(x,1.5,z,40,0xffb040,9,8,.8,.3);shake=Math.max(shake,.4)}sfx('boom')}
 // recebe um efeito de outro Armadilheiro e cria o visual
 function trRemote(d,peer){const a=d.a,x=+d.x,z=+d.z,key=peer+':'+d.i;
   if(a=='x'){const k=d.k;if(k=='t0')trBoomFx(x,z,0xc8c8d0);else if(k=='t1')trBoomFx(x,z,0xff7a20);else if(k=='t2'){puff(x,.6,z,30,0xc0c0c8,3,2,1.6,.4);puff(x,.5,z,22,0xb4b4bc,1.15,.22,3,.8,0)}else if(k=='t3'){puff(x,.5,z,10,TRPC[3],4,3,.4,.12);trNetAt(x,z)}else if(k=='t6'){puff(x,.4,z,14,0xb03a2a,4,3,.5,.12);puff(x,.3,z,10,0x9a7a52,4,2,.4,.12)}else if(k=='t7'){puff(x,.4,z,10,0xd8dce0,4,3,.35,.1);sfx('heavy')}else if(k=='t5')trBoomFx(x,z,0xff4a1a,1);else if(k=='ab')trBoomFx(x,z,0xff8a2a);else if(k=='d')puff(x,.2,z,16,0xcdb58a,6,2,.4,.16);return}
-  if(a=='rp'){if(Array.isArray(d.p)&&d.p.length==6)zapFx(d.p.map(Number),.04);return}
+  if(a=='rp'){if(Array.isArray(d.p)&&d.p.length==6){const q=d.p.map(Number);if(q.some(isNaN))return;if(d.fu)trFuse(q[0],q[2],q[3],q[5],Math.min(2,+d.d||0),Math.min(1,+d.T||.1));else zapFx(q,.04)}return}   // fu = pavio do Estopim (quem não conhece o fu vê a corda de sempre)
   if(a=='lg'){const m=new THREE.Mesh(CSRG,new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);m.scale.setScalar(2.4);S.add(m);TRV.l.push({k:key,x,z,f:+d.f||0,m,t:1.1});return}
   if(a=='lr'||a=='ls'){const o=TRV.g.find(o=>o.k==key);if(!o)return;o.x=x;o.z=z;o.r=a=='lr'?{f:+d.f||0,v:12,left:7}:null;o.t=Math.max(o.t,a=='lr'?5:1);if(a=='lr')sfx('heavy');return}
   if(a=='b'){const g=new THREE.Group(),big=!!d.big;trBomb(g,big?'f':'n',big?.36:.42,big?-.18:0);add(TRFS,TRFM,0,big?.23:.47,0,g);g.position.set(x,0,z);S.add(g);TRV.b.push({x,z,g,t:+d.tm||.9,e:d.e?E.find(o=>o.id==d.e):null,big})}}
 // por quadro: tora caindo/rolando e bombas de outros Armadilheiros (só visual)
-function trRemoteUpd(dt){trNetUpd(dt);
+function trRemoteUpd(dt){trNetUpd(dt);trFuUpd(dt);
   for(let i=TRV.l.length-1;i>=0;i--){const o=TRV.l[i];o.t-=dt;o.m.material.opacity=.5+.4*Math.sin(t*18);o.m.scale.setScalar(2.4*(.6+.4*Math.max(0,o.t/1.1)));
     if(!o.lg&&o.t<.45){o.lg=trLog();o.lg.rotation.y=o.f;o.lg.position.set(o.x,9,o.z);S.add(o.lg)}if(o.lg)o.lg.position.y=Math.max(.42,.42+8.6*Math.max(0,o.t)/.45);
     if(o.t<=0){S.remove(o.m);TRV.l.splice(i,1);if(o.lg)TRV.g.push({k:o.k,lg:o.lg,x:o.x,z:o.z,t:12,r:null});puff(o.x,.4,o.z,26,0x9a7a52,6,4,.6,.2);shake=Math.max(shake,.3);sfx('heavy')}}
@@ -8026,7 +8051,7 @@ function trLogUpd(dt){for(let i=TRG.length-1;i>=0;i--){const o=TRG[i];o.t-=dt;co
       if(e.k=='bx'){e.hp=0;continue}if(e.k=='fz')continue;dmgE(e,3.5*D*(e.boss?.6:1),e.boss?2:9,o.x,o.z,r.cm);if(e.boss||sz>1.6){stop=1}else e.kd=Math.max(e.kd>0?e.kd:0,1.2);hitFx(e,Math.sin(r.f),Math.cos(r.f),1.2);sfx('hit')}
     if(stop){o.r=null;puff(o.x,.4,o.z,12,0x9a7a52,4,2,.45,.16);shake=Math.max(shake,.2);trEmit({a:'ls',i:o.id,x:+o.x.toFixed(1),z:+o.z.toFixed(1)})}}
   o.lg.position.set(o.x,.42,o.z);if(o.t<.5)o.lg.scale.setScalar(Math.max(.01,o.t/.5));if(o.t<=0){S.remove(o.lg);TRG.splice(i,1)}}}
-function trClear(){trNetClear();trBaitAim(0);if(TRW.open){TRW.on=TRW.open=0;trWUI()}TRP.forEach(o=>S.remove(o.g));TRP.length=0;BAIT.forEach(o=>S.remove(o.g));BAIT.length=0;TRL.forEach(o=>{S.remove(o.m);if(o.lg)S.remove(o.lg)});TRL.length=0;TRG.forEach(o=>S.remove(o.lg));TRG.length=0;trvClear();TRB.forEach(o=>S.remove(o.g));TRB.length=0;TRSM.length=0;TRS.ch=trMax();TRS.rc=0;TRS.pk=0;TRS.rb=0}
+function trClear(){trNetClear();trPyClr();trBaitAim(0);if(TRW.open){TRW.on=TRW.open=0;trWUI()}TRP.forEach(o=>S.remove(o.g));TRP.length=0;BAIT.forEach(o=>S.remove(o.g));BAIT.length=0;TRL.forEach(o=>{S.remove(o.m);if(o.lg)S.remove(o.lg)});TRL.length=0;TRG.forEach(o=>S.remove(o.lg));TRG.length=0;trvClear();TRB.forEach(o=>S.remove(o.g));TRB.length=0;TRSM.length=0;TRS.ch=trMax();TRS.rc=0;TRS.pk=0;TRS.rb=0}
 // troca armadilha
 function trSel(d){const n=TRO.length,i=Math.max(0,TRO.indexOf(TRS.sel));TRS.sel=TRO[(i+d+n)%n];TRW.pl=t+.35;sfx('pick')}   // sem aviso: a faixa do HUD (trHud) mostra o nome e pulsa
 // planta a armadilha/bomba selecionada (tora marca o lugar; barril de pólvora precisa canalizar)
@@ -8090,7 +8115,7 @@ function trHuntHit(c,any){const q=c.hq;if(q)q.prT=0;
   if(c.hk=='k'&&q&&q.hp>0&&!q.boss){const o=trTrapNear(q,9.5);if(o){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz)||1;q.kx=dx/d*Math.min(d,12)*3.9;q.kz=dz/d*Math.min(d,12)*3.9;q.kd=Math.max(q.kd>0?q.kd:0,.6);q.tv=2;o.est=1;
     zapFx([q.x,1,q.z,o.x,.3,o.z],.04,0xffb04a);ring(o.x,o.z,1.45,0xffb04a);if(any){shake=Math.max(shake,.35);hs=Math.max(hs,.07)}sfx('dash');return}}
   const L=trLit();
-  L.forEach((o,i)=>{o.arm=0;o.est=1;o.chn=t+.1+.14*i;const pt=[p.x,.9,p.z,o.x,.3,o.z];zapFx(pt,.035,0xffa040);trEmit({a:'rp',p:pt.map(v=>+v.toFixed(1))})});
+  {let ax=p.x+Math.sin(p.f)*1.3,az=p.z+Math.cos(p.f)*1.3;L.forEach((o,i)=>{o.arm=0;o.est=1;o.chn=t+.1+.14*i;const d=i?.1+.14*(i-1):0,T=i?.14:.1;trFuse(ax,az,o.x,o.z,d,T);trEmit({a:'rp',p:[ax,.9,az,o.x,.3,o.z].map(v=>+v.toFixed(1)),fu:1,d,T});ax=o.x;az=o.z});if(L.length)sfx('zap')}   // pavio em corrente: da faca até a 1ª armadilha e de uma para a outra, chegando quando cada uma estoura (o.chn)
   puff(p.x+Math.sin(p.f)*1.3,.4,p.z+Math.cos(p.f)*1.3,L.length?14:6,0xffb040,4,4,.35,.12);if(any){shake=Math.max(shake,L.length?.4:.25);hs=Math.max(hs,.06)}}
 // golpe especial de combo do Armadilheiro
 function trCombo(fx){const D=trD();
@@ -8101,7 +8126,7 @@ function trCombo(fx){const D=trD();
 // explosão ao pousar do Mergulho Explosivo
 function trAirBoom(){const D=trD(),cm=cmbAction('DIVEBOMB','AH');BXF=1;for(const e of E)if(e.hp>0&&!e.dorm&&Math.hypot(e.x-p.x,e.z-p.z)<3.2){dmgE(e,1.8*D,8,p.x,p.z,cm);e.burn=Math.max(e.burn>0?e.burn:0,3);e.psn=Math.max(e.psn>0?e.psn:0,4)}BXF=0;ring(p.x,p.z,3.2,0xff7a20);puff(p.x,.6,p.z,26,0xff8a2a,7,5,.5,.2);puff(p.x,.6,p.z,12,0x3a3a3a,3,4,.9,.25);sfx('boom');trEmit({a:'x',k:'ab',x:+p.x.toFixed(1),z:+p.z.toFixed(1)})}
 // por quadro: Armadilheiro (armadilhas, canalização do barril, bomba no rolamento, tora caindo, isca)
-function trUpd(dt){if(wi!=13){if(TRP.length||BAIT.length)trClear();return}trWTick(dt);
+function trUpd(dt){trPyUpd(dt);if(wi!=13){if(TRP.length||BAIT.length)trClear();return}trWTick(dt);
   const hb=!!(K.KeyL||G.b||tb)&&!dead&&!NET.gh&&cls>=0;if(hb){p.trH=(p.trH||0)+dt;
     if(TRS.sel==5&&!p.trHb&&p.trH>=.3){if(TRS.pk>0){p.trHb=1;trPlant()}else if(Math.hypot(p.mvx||0,p.mvz||0)>.5){if(p.trH>.5)toast('🧨 Fique parado para armar o barril');p.trH=.3}else{if(!(p.trPT>t)){p.trPT=t+.125;p.trPk=!p.trPk;if(p.trPk)ring(p.x,p.z,.6+1.4*Math.min(1,(p.trH-.3)/2),0xff5a2a);else ring(p.x,p.z,2,0xb87a48)}if(p.trH>=2.3){p.trHb=1;trPlant()}}}
     else if(p.trH>=.3&&!p.trHb){p.trHb=1;trPlant()}}else{if(p.trH>0&&p.trH<.3&&!p.trHb)trSel(1);p.trH=0;p.trHb=0}p.bs=0;
@@ -9095,7 +9120,7 @@ function loopBody(n){
   if(NET.on)try{netPost(rdt)}catch(err){netErr(err)}
   const k=1-Math.exp(-8*rdt);const fp=NET.gh?ghFocus():p;cx+=(fp.x-cx)*k;cz+=(fp.z-cz)*k;
   shake=Math.max(0,shake-rdt*2);impUpd(rdt);const sx=rnd(-1,1)*shake*.4+IMP.kx,sy=rnd(-1,1)*shake*.26,sz=rnd(-1,1)*shake*.4+IMP.kz;
-  if(CAMV)camUpd(rdt,fp,sx,sz,sy);else{C.position.set(cx+sx,13+sy,cz+10+sz);C.lookAt(cx+sx,sy*.4,cz-1)}if(APV.on&&cls<0)apCam();menuFrame(rdt);occUpd(rdt);shUpd(rdt);if(document.pointerLockElement&&(dead||cls<0||PAUSED||scr!='play'||VND.open||MQMN.open)){camRel=1;document.exitPointerLock()}vrmUpd(rdt);trailUpd(dt);partUpd(dt);rpvUpd(dt);if(TRV.l.length||TRV.g.length||TRV.b.length||TRNL.length||wi==13)try{trRemoteUpd(dt)}catch(e){}tgUpd();dyUpd(dt);TWA.offset.set(t*.03,Math.sin(t*.6)*.04);
+  if(CAMV)camUpd(rdt,fp,sx,sz,sy);else{C.position.set(cx+sx,13+sy,cz+10+sz);C.lookAt(cx+sx,sy*.4,cz-1)}if(APV.on&&cls<0)apCam();menuFrame(rdt);occUpd(rdt);shUpd(rdt);if(document.pointerLockElement&&(dead||cls<0||PAUSED||scr!='play'||VND.open||MQMN.open)){camRel=1;document.exitPointerLock()}vrmUpd(rdt);trailUpd(dt);partUpd(dt);rpvUpd(dt);if(TRV.l.length||TRV.g.length||TRV.b.length||TRV.f.length||TRNL.length||wi==13)try{trRemoteUpd(dt)}catch(e){}tgUpd();dyUpd(dt);TWA.offset.set(t*.03,Math.sin(t*.6)*.04);
   try{wxTick(rdt)}catch(e){}dnUpd(rdt);renderFrame()}
 if(location.hash=='#dbg')window.__dbg={ptarget,MP,NET,E,p,hurt,critFx,C,PA,TUT,prwd,vdOpen,VND,HRT,hrtDrop,XL,PR,get shake(){return shake},get LV(){return LV},get kills(){return kills},get dead(){return dead},al,spawn,get ph(){return NET.ph},ACH,achState:()=>ACH_S,achUnlock,achCheck,achOnLvl,achOnStage,achOnKill,achOnHit,achOnCrit,achOnParry,achOnPick,achOnEl,CMB_S,cmbHit,cmbBreak,cmbMul,cmbSpd,cmbRank,cmbReset:()=>{cmbClearState(CMB_S);CMB_MSG='';CMB_MSGT=0;cmbUI()},sfx,MU,audioInfo:()=>({ready:Object.keys(AUD_B),loaded:Object.keys(AUD_B).length,mode:MU.mode,musicErr:MU.err,sfxKeys:Object.keys(SFX_M)}),poolStats:()=>({enemies:{...ENP.stats,free:ENP.freeCount()},projMesh:{...PMP.stats,free:PMP.freeCount()},projData:{...PRP.stats,free:PRP.freeCount()},epData:{...EPP.stats,free:EPP.freeCount()},rpvData:{...RPVP.stats,free:RPVP.freeCount()},shuriken:{...SHP.stats,free:SHP.freeCount()},projFx:{...FXP.stats,free:FXP.freeCount()},vfxBurst:{...VFXP.stats,free:VFXP.freeCount()},active:{E:E.length,DY:DY.length,PR:PR.length,EP:EP.length,RPV:RPV.length,MQB:MQB.length,VFXA:VFXA.length}}),vfxInfo:()=>({texKeys:Object.keys(FXT),loaded:Object.keys(FXT).filter(k=>FXT[k]&&FXT[k].image&&FXT[k].image.naturalWidth>0),mcs:MCS.length,mq:MQ,mqPlace})};
 {const ws=(m,g,keep)=>{m.geometry.dispose();m.geometry=g;m.material=WPM;if(!keep)m.position.set(0,0,0)};

@@ -90,9 +90,28 @@ function kit(q,d){const w=wi;
   if(w==9){if(Math.random()<.3){const ks=['z','m','s'];const k=ks[(Math.random()*3)|0];const m=NM[k];if(!m)nPress(k);else if(!m.alive)hold(k=='z'?'o':k=='m'?'t':'b',1);else nPress(k)}if(q&&d<3.5&&p.dcd<=0&&Math.random()<.3)dodge();if(p.hp<PMX*.5&&MN.some(m=>m.alive&&m.hp>m.max*.4))hold('t',1);return 1}
   if(w==12){if(!ST.pf.mq&&mqTryBuild(q,d))return 1;if(q&&d<2.8)p.bl=.12;return 1}
   if(w==11){if(!TOT.length||(TOT.length<(AWK>=5?4:3)&&Math.random()<.12))p.bs=.12;else if(p.hp<PMX*.55&&!(CD.wh>0))p.bh=.12;else if(q&&d<12){if(!p.zon)p.bl=.12;hold('o',1.6)}return 1}
+  if(w==13&&ST.mode=='pro')return trAmb(q,d);
   if(w==13){if(q&&d<9&&Math.random()<.2&&TRS.ch>0){TRS.sel=[0,1,2,3,4][(Math.random()*5)|0];trPlant()}else if(q&&d<10&&d>3&&Math.random()<.08)hold('o',.4);else if(q&&d<2.8){Math.random()<.6?p.bl=.12:p.bh=.12}return 1}
   if(w==6){if(q){const r=Math.random();if(r<.15&&!(CD.m0>0))p.bs=.12;else if(r<.45&&!(CD.m1>0))p.bh=.12;else p.bl=.12}if(Math.random()<.01)swap();return 1}
   if(w==5){if(q){const r=Math.random();if(r<.15&&CD.dh<=0&&d<12)p.bs=.12;else if(r<.3&&d>4)p.bh=.12;else if(d<2.6)p.bl=.12}return 1}
+  return 0}
+// Armadilheiro pro (A2, 22/12): emboscada. Planta rede/estacas/urso no pé de quem vai pisar (vira presa), fecha um combo de faca na presa
+// (Estopim / Chute na Arapuca), bate em quem está dentro da fumaça (fragilizado e confuso), não planta com o Faraó no ar, tora no chefe, varia o tipo
+function trAmb(q,d){if(!q||p.y>.3)return 0;const B=q.boss?q:null,n3=nearN(3.2),fly=E.some(e=>e.k=='F3'&&e.hp>0&&e.phf!==0);
+  // sequência de combo em andamento: aperta o próximo botão quando o golpe atual acaba
+  if(ST.trSq.length){if(!(p.att>0)&&!(p.bl>0)&&!(p.bh>0)){const pr=trPreyAt(4);if(pr)p.f=Math.atan2(pr.x-p.x,pr.z-p.z);ST.trSq.shift()=='L'?p.bl=.12:p.bh=.12}return 1}
+  // presa ao alcance: começa um combo nela (○△ / △○ jogam na armadilha; senão ○○△ ou ○○○ acendem as armadilhas com inimigo dentro)
+  const pr=trPreyAt(3.4);if(pr&&!(p.att>0)){ST.trSq=!pr.boss&&trTrapNear(pr,9)?(Math.random()<.5?['H','L']:['L','H']):(Math.random()<.5?['L','L','H']:['L','L','L']);ST.nHunt=(ST.nHunt||0)+1;return 1}
+  // fumaça: vai bater em quem está dentro da nuvem
+  if(!B&&TRSM.length){let s=null,sd=7;for(const z of TRSM)for(const e of E){if(!(e.hp>0)||e.dorm||e.k=='fz'||d2(e.x,e.z,z.x,z.z)>z.r)continue;const dd=d2(e.x,e.z,p.x,p.z);if(dd<sd){sd=dd;s=e}}if(s&&sd>2.6){mv(s.x-p.x,s.z-p.z);return 1}if(s)p.f=Math.atan2(s.x-p.x,s.z-p.z)}
+  // planta no pé quando o inimigo está para pisar (nunca com o Faraó no ar: não dispara)
+  if(!fly&&TRS.ch>0&&t>ST.trPT&&d<2.8&&TRP.filter(o=>o.ty!=5&&d2(o.x,o.z,p.x,p.z)<2.2).length<2){let sel;
+    if(B)sel=!(B.frgT>t)?7:[3,6,4][(Math.random()*3)|0];
+    else if(n3>=3)sel=(p.hp<PMX*.6||n3>=4)&&!TRSM.length?2:[6,0,1,3][(Math.random()*4)|0];
+    else sel=[3,6,7,0][(Math.random()*4)|0];
+    if(sel===ST.trL)sel=sel==3?6:3;ST.trL=sel;TRS.sel=sel;if(sel==4)p.f=Math.atan2(q.x-p.x,q.z-p.z);trPlant();ST.trPT=t+.8;return 1}
+  // laço: inimigo um pouco longe e armadilha armada perto = puxa para ela
+  if(!B&&d>3&&!(TRS.lasT>0)&&TRP.some(o=>o.arm<=0&&o.ty!=5&&d2(o.x,o.z,p.x,p.z)<6)&&Math.random()<.3){hold('o',.4);return 1}
   return 0}
 // Maquinista: monta uma construção que ainda cabe (variando o tipo, como pede o limite de iguais) quando ninguém está colado
 function mqTryBuild(q,d){if(p.mqB||p.att>0||(q&&d<1.8&&MCS.length>1))return 0;const L=[...mqWOpts('T'),...mqWOpts('G')].filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);if(!L.length)return 0;
@@ -239,7 +258,7 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
   // anda preso num obstáculo: pula/esquiva de lado
   if(fight&&q&&d<3)press(q,d)}
 // começa uma run: classe w, raça 0 (Humano), dificuldade dif, perfil pf, sem BOTs aliados
-function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=null;ST.avN=0;ST.avT=0;ST.nt=0;ST.nStk=0;ST.avO=null;ST.ev=new WeakMap();ST.wv=new WeakMap();ST.bs=new Set();ST.dq=[];ST.lowE=ST.fgE=0;ST.fgT=0;ST.hc=[0,0,0,0];ST.dg0=0;ST.pd0=0;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};ST.mqFv=new WeakMap();ST.mqPT=ST.mqFar=ST.mqWt=ST.mqNoA=0;ST.mqLd=1e9;
+function begin(w,dif,mode,fase,nv,pts){ST.mode=mode;ST.pf=P[mode]||P.bom;ST.av=null;ST.avN=0;ST.avT=0;ST.nt=0;ST.nStk=0;ST.avO=null;ST.ev=new WeakMap();ST.wv=new WeakMap();ST.bs=new Set();ST.dq=[];ST.lowE=ST.fgE=0;ST.fgT=0;ST.hc=[0,0,0,0];ST.dg0=0;ST.pd0=0;ST.ph=[];ST.hits=[];ST.shopLV=-1;ST.hold={};ST.mqFv=new WeakMap();ST.mqPT=ST.mqFar=ST.mqWt=ST.mqNoA=0;ST.trSq=[];ST.trL=-1;ST.trPT=0;ST.nHunt=0;ST.mqLd=1e9;
   try{localStorage.setItem('arena_dif',String(dif))}catch(e){}DIFS=dif;BOT.n=0;CAMV=0;setRace(0);showScr('play');start(w);const c=document.getElementById('cls');if(c)c.style.display='none';
   // atalho para as fases do fim: pula direto para a fase 'fase' com nível 'nv' e 'pts' pontos para a loja (compra o plano da classe na hora)
   if(fase>1){for(let i=1;i<fase;i++)lvlUp();if(nv>1)xGain(Math.max(0,(()=>{let s_=0;for(let l=XL.lv;l<nv;l++)s_+=10+l*8;return s_-XL.xp})()),0);while(XL.opts&&XL.opts.length)xPick((Math.random()*XL.opts.length)|0);if(pts){XL.pt+=pts;VND.g=VND.g||null;const b_={inv:XL.inv,pt:XL.pt,plan:IREC[wi]||[],w:wi};for(let k=0;k<10;k++){b_.pt=XL.pt;const id=botWant(b_);if(id==null)break;VND.flt='';VND.items=vdItems();const i=VND.items.indexOf(id);if(i<0)break;const p0=XL.pt;vdBuy(i);if(XL.pt===p0)break}}}
@@ -254,5 +273,5 @@ let w=i%3==0;if(hu&&ST.dq.length){const n0=ST.dq.length;ST.dq=ST.dq.filter(a=>a>
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),fbs:ST.fb0!=null?Math.round(ST.T-ST.fb0):-1,abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.fb0=null;ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
   return st()}
-function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length,dc:ST.dcV?[ST.dcV,ST.dcB|0,ST.dcK|0]:undefined}}
+function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,hunt:ST.nHunt||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length,dc:ST.dcV?[ST.dcV,ST.dcB|0,ST.dcK|0]:undefined}}
 return{begin,run,st,ST}})();
