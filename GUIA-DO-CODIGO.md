@@ -165,7 +165,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 01 | Renderizador, visual PS1, recorte na frente da câmera, texturas geradas | `R`, `PSU`, `OCU`/`ocMat` (furo pontilhado no cenário entre a câmera e o herói; `ocMat(m,1)` = copa de árvore, que abre um cone largo de `OCU.uOcR` m em volta do herói: palmeiras e pinheiros `THVF`/`N2.mtF`, folhas do kit `NAT`), `TX` |
 | 02 | Cena, câmera, luzes, chão, obstáculos, paletas | `S`, `C`, `add`, `OB`, `PAL`, `pal` |
 | 03 | Clima | `WX`, `wxApply`, `wxTick` |
-| 04 | Cenários das fases e kit de natureza | `thBuild`, `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base), `N2.lv`/`N2.lo`/`n2Low` (kit leve da Baixa) |
+| 04 | Cenários das fases e kit de natureza | `thBuild`, `thCena` (cenas fixas de cada mapa e os portões entre uma fase e outra), `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base), `N2.lv`/`N2.lo`/`n2Low` (kit leve da Baixa) |
 | 05 | Boneco do jogador, armas e aparência | `pg`, `WG`, `LK`, `lkSet`, `APV`, `apGo` |
 | 06 | Estado do jogo | `p`, `E`, `K`, `bound`, `pushB` (colisão + borda; na borda, quem ficaria dentro de um obstáculo volta para onde estava: não escorrega para trás de muros), `cwOut` (tira quem cair nos bolsões atrás do muro da Entrada do Castelo), `hud` |
 | 07 | Inimigos: criação e nascimento | `EK`, `mkE`, `spawn`, `ENP` |
