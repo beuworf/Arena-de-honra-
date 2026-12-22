@@ -166,7 +166,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 03 | Clima | `WX`, `wxApply`, `wxTick` |
 | 04 | Cenários das fases e kit de natureza | `thBuild`, `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base) |
 | 05 | Boneco do jogador, armas e aparência | `pg`, `WG`, `LK`, `lkSet`, `APV`, `apGo` |
-| 06 | Estado do jogo | `p`, `E`, `K`, `bound`, `hud` |
+| 06 | Estado do jogo | `p`, `E`, `K`, `bound`, `pushB` (colisão + borda; na borda, quem ficaria dentro de um obstáculo volta para onde estava: não escorrega para trás de muros), `cwOut` (tira quem cair nos bolsões atrás do muro da Entrada do Castelo), `hud` |
 | 07 | Inimigos: criação e nascimento | `EK`, `mkE`, `spawn`, `ENP` |
 | 08 | Ações do jogador | `atk`, `strike`, `dodge` (`dgFace`: rosto no inimigo na esquiva para trás/lado), `jump`, `foe`, `hurt` (empurrão em `p.kbx/kbz`, lado do golpe em `p.hdr`), `restart` |
 | 09 | Atualização do jogador | `upd` |

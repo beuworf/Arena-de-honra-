@@ -23,9 +23,11 @@ const P={bom:{esq:.85,zona:.95,pocao:1,kit:0,mix:1,reac:.75},estrategico:{esq:.8
 //                S monta virado para os inimigos · T segue um plano de montagem (senão sorteia o tipo)
 //  dica          Maquinista (21/12, opcional, nenhum perfil liga): lê o aviso "Monte torretas perto da Brunilda" e monta 1 ou 2 torretas baratas ali
 //                (1 = só tenta montar; no limite vê o aviso de limite e desiste · 2 = no limite desmonta pelo menu a torreta mais longe e monta). Ex.: LAB_HU='{"noob":{"dica":2}}'
+//  mqPac         Maquinista (22/12): segundos de luta com um chefe sem nenhuma torreta perto dele até perder a paciência e fazer o mesmo que dica 2
+//                (desmonta a mais longe e monta 1–2 perto do chefe). 0 = nunca. Sem isso o mediano ficava 10+ min batendo de chave (lab "preso")
 const HU={
   noob:   {ve:.2, vz:.35,vp:.1, rt:[.55,.15],tm:0,tim:.25,bloq:0,  pocao:.2, pocaoP:.4, foge:.15,fogeP:.35,fogeS:3,ataque:.7, tri:.15,mix:0,kit:.03,corr:0, foco:0,bau:0,zah:0,  dist:4,mash:.4,mq:{B:.03,A:0,G:0,F:0,U:0,L:0,R:0,P:0,S:0,T:0}},
-  mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6,mq:{B:.3,A:9,G:4,F:.5,U:.3,L:.5,R:0,P:0,S:1,T:0}},
+  mediano:{ve:.55,vz:.7, vp:.4, rt:[.35,.08],tm:0,tim:.12,bloq:.2, pocao:.3, pocaoP:.8, foge:.2, fogeP:.5, fogeS:4,ataque:.85,tri:0,  mix:1,kit:.25,corr:.4,foco:1,bau:1,zah:.5, dist:0,mash:.6,mqPac:90,mq:{B:.3,A:9,G:4,F:.5,U:.3,L:.5,R:0,P:0,S:1,T:0}},
   pro:    {ve:.9, vz:.95,vp:.75,rt:[.25,.05],tm:1,tim:.05,bloq:.5, pocao:.4, pocaoP:1,  foge:.25,fogeP:1,  fogeS:6,ataque:1,  tri:0,  mix:1,kit:1,  corr:1, foco:1,bau:1,zah:.95,dist:0,mash:.7,mq:{B:1,A:4.5,G:10,F:1,U:1,L:1,R:1,P:1,S:1,T:1}}};
 P.estrategico.mq=HU.pro.mq;   // o estratégico joga o Maquinista como o pro
 for(const k in HU)P[k]=Object.assign({hum:1,esq:1,zona:1,pocao:1},HU[k],(window.LAB_HU||{})[k]||{});
@@ -154,9 +156,12 @@ function mqBrain(q,d){const M=ST.pf.mq,bs=mqBase(),free=!p.mqB&&p.att<=0&&p.y<=.
   if(M.A&&bs&&q&&q.k!='fz'&&q.id!==MS.e&&!(MS.on&&!MS.st&&msD().t=='e')&&t>(ST.mqNoA||0)){const dq=d2(q.x,q.z,bs[0],bs[1]),dp=d2(bs[0],bs[1],p.x,p.z);
     if(dq>M.A+2.5&&dp<20){if(d<ST.mqLd-.3||d<2.5)ST.mqWt=t;ST.mqLd=d;if(t-(ST.mqWt||t)>8){ST.mqNoA=t+6;ST.mqWt=t;return 0}const l=dq||1;return[bs[0]+(q.x-bs[0])/l*1.5,bs[1]+(q.z-bs[1])/l*1.5,.8,d<2.2&&p.hp>PMX*.45]}ST.mqWt=t;ST.mqLd=d}
   return 0}
-// Maquinista que lê a dica da Brunilda (HU dica): viu o aviso na tela = monta 1–2 torretas que atacam, baratas, ali perto dela (onde estiver, sem escolher lugar)
-function mqDica(q,d){const v=ST.pf.dica,F=E.find(e=>e.k=='F1'&&e.hp>0);if(!F)return 0;
-  if(BCA.u>t&&/Monte torretas/.test(BCA.s)&&!(ST.dcT>t)){ST.dcT=t+20;ST.dcN=Math.random()<.5?1:2;ST.dcV=(ST.dcV||0)+1}
+// Maquinista que lê a dica da Brunilda (HU dica) ou perde a paciência com um chefe sem torreta perto (HU mqPac): monta 1–2 torretas que atacam, baratas, ali perto dele (onde estiver, sem escolher lugar)
+function mqDica(q,d){let v=ST.pf.dica|0,F=v?E.find(e=>e.k=='F1'&&e.hp>0):null;
+  if(F&&BCA.u>t&&/Monte torretas/.test(BCA.s)&&!(ST.dcT>t)){ST.dcT=t+20;ST.dcN=Math.random()<.5?1:2;ST.dcV=(ST.dcV||0)+1;ST.dcP=null}
+  if(ST.pf.mqPac&&!(ST.dcT>t)){const B=E.find(e=>e.boss&&e.hp>0&&!e.dorm&&d2(e.x,e.z,p.x,p.z)<10);   // paciência: conta o tempo de chefe por perto sem torreta inteira a 14 m dele
+    if(!B||MCS.some(c=>c.t=='T'&&!c.br&&c.ty!=6&&d2(c.x,c.z,B.x,B.z)<14)||ST.pcT==null)ST.pcT=t;else if(t-ST.pcT>ST.pf.mqPac){ST.pcT=t;ST.dcT=t+20;ST.dcN=Math.random()<.5?1:2;ST.dcP=B;ST.pcV=(ST.pcV||0)+1}}
+  if(ST.dcP&&ST.dcT>t){if(ST.dcP.hp>0){F=ST.dcP;v=2}else ST.dcP=null}if(!F)return 0;
   if(!(ST.dcT>t))return 0;const near_=MCS.filter(c=>c.t=='T'&&!c.br&&c.ty!=6&&d2(c.x,c.z,F.x,F.z)<14).length;if(near_>=ST.dcN){ST.dcT=0;return 0}
   if(p.mqB||p.att>0||p.y>.2||p.dg>0||d2(F.x,F.z,p.x,p.z)>7)return 0;
   const A=[0,1,2,3,4],L=A.filter(k=>mqCanBuild(k)&&MQ.pc>=MQK[k][3]);
@@ -236,9 +241,10 @@ function think0(){const pf=ST.pf;clearIn();applyHolds();if(dead||scr!='play')ret
     if(D.t=='f'){const f=near(80,e=>e.k=='fz');if(f&&(!q||d>3.5||f===q)){q=f;d=d2(f.x,f.z,p.x,p.z)}}
     else if(D.t=='c'&&MS.it){let bi=null,bd=1e9;MS.it.forEach(a=>{if(!a[2]){const dd=d2(a[0],a[1],p.x,p.z);if(dd<bd){bd=dd;bi=a}}});if(bi&&(!q||d>3)){gx=bi[0];gz=bi[1];stop=.3;fight=d<2.5}}
     else if(D.t=='e'&&MS.npc){const n=MS.npc,dn=d2(n.x,n.z,p.x,p.z);const qn=near(9,e=>d2(e.x,e.z,n.x,n.z)<7);if(qn){q=qn;d=d2(q.x,q.z,p.x,p.z)}else if(dn>4){gx=n.x;gz=n.z;stop=2;fight=d<3}}
-    else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}}}
+    else if(D.t=='k'){const e=E.find(o=>o.id==MS.e&&o.hp>0);if(e&&(!q||d>4)){q=e;d=d2(e.x,e.z,p.x,p.z)}
+      if(e&&(pf.hum?pf.foco:pf.mix)){const h=near(16,o=>o.k=='h'&&d2(o.x,o.z,e.x,e.z)<8);if(h){q=h;d=d2(h.x,h.z,p.x,p.z)}}}}   // curandeiro perto do Capitão (anel verde de 7 m): derruba ele antes (senão o Capitão volta à vida cheia; lab "preso" de 10+ min)
   // Maquinista estratégico: desmonta o que quebrou (devolve peças) e monta de novo
-  if(gx===null&&wi==12&&pf.dica&&mqDica(q,d))return;
+  if(gx===null&&wi==12&&(pf.dica||pf.mqPac)&&mqDica(q,d))return;
   if(gx===null&&wi==12&&pf.mq){const r=mqBrain(q,d);if(r===1)return;if(r){gx=r[0];gz=r[1];stop=r[2];fight=r[3]}}
   else if(gx===null&&(pf.hum?pf.kit>=.25:pf.kit)&&wi==12){const br=MCS.find(o=>o.br);if(br&&(!q||d>3)){const db=d2(br.x,br.z,p.x,p.z);if(db<1.7){p.f=Math.atan2(br.x-p.x,br.z-p.z);mqTri()}else{gx=br.x;gz=br.z;stop=1.2;fight=d<2.5}}else if(mqTryBuild(q,d))return}
   // 5) baú de verdade (bom/estratégico, sem inimigo colado)
@@ -273,5 +279,5 @@ let w=i%3==0;if(hu&&ST.dq.length){const n0=ST.dq.length;ST.dq=ST.dq.filter(a=>a>
     if(LV!==ST.LV){ST.ph.push({f:ST.LV,nvIni:ST.lvIn,nvFim:XL.lv,s:Math.round(ST.T-ST.tIn),fbs:ST.fb0!=null?Math.round(ST.T-ST.fb0):-1,abates:kills-ST.k0,cor:ST.h0-HRT.n});ST.fb0=null;ST.LV=LV;ST.lvIn=XL.lv;ST.tIn=ST.T;ST.k0=kills;ST.h0=HRT.n}
     if(dead||PTR)break}
   return st()}
-function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,hunt:ST.nHunt||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length,dc:ST.dcV?[ST.dcV,ST.dcB|0,ST.dcK|0]:undefined}}
+function st(){return{dmT:ST.dmT,LV,nv:XL.lv,hp:Math.round(p.hp),mx:Math.round(PMX),dead:!!dead,ptr:!!PTR,pgt:!!PGT,fb:FBS.ph,ms:MS.on?(MS.st?1:0):-1,boss:!!bossOn,T:Math.round(ST.T),tf:Math.round(ST.T-ST.tIn),cor:HRT.n,pt:Math.round(XL.pt),inv:XL.inv.map(s=>s.id),ph:ST.ph,hits:dead?ST.hits:[],err:ST.err||0,em:ST.em||'',hc:ST.hc,nStk:ST.nStk||0,hunt:ST.nHunt||0,LT:Math.round(LT),nE:E.filter(e=>e.hp>0&&!e.dorm).length,mt:MS.on?msD().t+MS.c+'/'+MS.n:'',x:Math.round(p.x),z:Math.round(p.z),k:kills,bh:(E.find(e=>e.boss&&e.hp>0)||{}).hp|0,big:E.filter(e=>e.hp>0&&e.k=='b').length,dc:ST.dcV?[ST.dcV,ST.dcB|0,ST.dcK|0]:undefined,pac:ST.pcV?[ST.pcV,ST.dcB|0,ST.dcK|0]:undefined}}
 return{begin,run,st,ST}})();

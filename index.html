@@ -1597,6 +1597,10 @@ const K={},J={x:0,z:0};let tb=0,tO=0,tT=0,tL2=0,tR2=0;
 // ---- Utilidades
 const push=(o,r)=>{for(const b of OB){const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const k=(m-Math.sqrt(d2))/Math.sqrt(d2);o.x+=dx*k;o.z+=dz*k}}};
 var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o.z*=BNDR/d}};
+// push + bound sem escorregar pela borda: se a borda devolveu o corpo para dentro de um obstáculo (torre encostada na borda), volta para x0,z0 (não passa para trás do muro)
+const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0}};
+// Entrada do Castelo: atrás do muro, fora do portão, há dois bolsões fechados (x 12–19, z 58,7–61); quem cair lá (investida, teleporte) volta para a frente do muro
+const cwOut=o=>{if(THM.cur===3&&o.z>58.5&&Math.abs(o.x)>10.5){o.z=53;push(o,.5)}};
 let HPT0='';const hpTx=()=>{const ht=Math.max(0,Math.ceil(p.hp))+' / '+Math.round(PMX);if(HPT0!==ht){HPT0=ht;$('hpt').textContent=ht}};
 const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:wi==3?' '+ARW[arw][0]+' '+ARW[arw][1]+arwHud():'')};
 
@@ -1901,7 +1905,7 @@ function reset(){if(dead)openC()}
 // ║ colisão com obstáculos, efeitos de estado (atordoado, queimando) e morte.
 // ╚════════════════════════════════════════════════════════════════════════════════════════════════════
 // por quadro: TUDO do jogador local (vida, movimento, golpes, esquiva, habilidades, colisão)
-function upd(dt){vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Math.min(PMX,p.hp+dh*(RC.heal-1));if(dh>.001&&p.lhp>0&&!NET.gh&&vrCold())p.hp=Math.max(p.lhp,p.hp-dh*(RC.heal>1?RC.heal:1)*VRCUT);p.lhp=p.hp;const ah=al.hp-al.lh;if(ah>.001&&RC.ally>1)al.hp=Math.min(al.max,al.hp+ah*(RC.ally-1));al.lh=al.hp}
+function upd(dt){const px0=p.x,pz0=p.z;vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Math.min(PMX,p.hp+dh*(RC.heal-1));if(dh>.001&&p.lhp>0&&!NET.gh&&vrCold())p.hp=Math.max(p.lhp,p.hp-dh*(RC.heal>1?RC.heal:1)*VRCUT);p.lhp=p.hp;const ah=al.hp-al.lh;if(ah>.001&&RC.ally>1)al.hp=Math.min(al.max,al.hp+ah*(RC.ally-1));al.lh=al.hp}
   let ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0)+J.x+G.x,iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0)+J.z+G.z;
   if(wi==11&&p.wf)p.stn=0;if(p.stn>0){p.stn-=dt;ix=iz=0;p.bl=p.bh=p.bs=p.br=0}const il=Math.hypot(ix,iz);p.mvIn=il>.1;if(il>1){ix/=il;iz/=il}if(CAMV){const c=Math.cos(CY),n=Math.sin(CY),a=ix*c+iz*n;iz=-ix*n+iz*c;ix=a}mx=ix;mz=iz;
   if(p.bfT>0){if(!p.bfA){p.bfA=1;xApply()}p.bfT-=dt;if(p.bfT<=0){p.bfA=0;xApply()}}
@@ -1930,7 +1934,7 @@ function upd(dt){vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Ma
     if(!p.blk){if(wi==13)trap();else if(wi==12)mach();else if(wi==11)sham();else if(wi==10)corr();else if(wi==9)necro();else if(wi==8)pugil();else if(wi==7)pala();else if(wi==6)mage();else if(wi>=3)arch();else if(p.bh>0)atk('H');else if(p.bl>0)atk('L')}else if(wi==7)palBlk()
   }
   if(p.kbx||p.kbz){const k=1-Math.exp(-dt*20),ax=p.kbx*k,az=p.kbz*k;p.x+=ax;p.z+=az;p.kbx-=ax;p.kbz-=az;p.kdx=(p.kdx||0)+ax;p.kdz=(p.kdz||0)+az;if(Math.abs(p.kbx)+Math.abs(p.kbz)<.004)p.kbx=p.kbz=0}   // empurrão do dano: ~90% em 0,11 s
-  push(p,.5);bound(p);
+  pushB(p,.5,px0,pz0);cwOut(p);
   wolfVis(dt,il);pg.position.set(p.x,p.y+phmOy(),p.z);pg.rotation.y=p.f;{const r=RXB[race+RN*sex]||RXB[0];{const gs=wi==10?(p.gs||1):1;pg.scale.set(r[0]*gs,r[1]*(p.dg>0&&!(wi==10&&p.clp>0)&&!(VRV&&VRMS.v&&VRMS.v.mx)?.65:1)*gs,r[0]*gs)}}
   shd.position.y=.04-p.y-phmOy();const sf=p.blk||(p.att>0&&p.k=='B');sh2.position.set(sf?0:-RO.sx,RO.sy,sf?.55:.15);sh2.rotation.y=sf?Math.PI/2:0;
   body.material.color.setHex(p.fl>0?0xff5555:LKBC!=null?LKBC:[0x3b6fd4,0x3f8f4a,0x7a4ac0,0xd8b04a,0xe07b1a,0x4a3a6a,0x5a1f52,0x2a7f7a][cls]);
@@ -1951,7 +1955,7 @@ function upd(dt){vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Ma
   if(LT>=TBOSS&&!bossOn&&!NET.pvp&&!msOk()&&!MS.rem){MS.rem=1;secFx({a:'zm',m:'⏳ Conclua a missão para o chefe aparecer!'})}
   if(LT>=TBOSS&&!bossOn&&!NET.pvp&&msOk()){bossOn=1;if((LV-1)%NPH==2){spawn('H');secFx({a:'zm',m:'🐎 O CAVALEIRO ESQUELETO surge das areias!'});sfx('boss')}else if((LV-1)%NPH==4){spawn('I');secFx({a:'zm',m:'🔥 O REI ESQUELETO INFERNAL despertou!'});sfx('boss')}else{spawn('B');toast('CHEFE! Derrote-o para avançar de nível')}}}}
   if(NET.c)cliEnemies(dt);
-  for(const e of NET.c?[]:E){if(e.k=='fz'){fzTick(e,dt);continue}if(e.k=='bx'){bxTick(e,dt);continue}
+  for(const e of NET.c?[]:E){const ex0=e.x,ez0=e.z;if(e.k=='fz'){fzTick(e,dt);continue}if(e.k=='bx'){bxTick(e,dt);continue}
     if(e.vul>0){e.vul-=dt;if(e.lh!==undefined&&e.hp<e.lh)e.hp-=(e.lh-e.hp)*.5}e.lh=e.hp;
     if(e.toss>0){e.toss-=dt;e.th=e.th||new Set();for(const o of E)if(o!==e&&!e.th.has(o)&&Math.hypot(o.x-e.x,o.z-e.z)<1.6){e.th.add(o);o.hp-=2.5;o.kx=(o.x-e.x)*7;o.kz=(o.z-e.z)*7;eHit(o,.36,.12);shake=.2}if(e.toss<=0)e.th=null}
     const ccd=dt*eCC(e);e.fl-=dt;e.ht-=dt;e.pst-=dt;e.cd-=dt;if(e.elm&4)e.cd-=dt*.4;if(RTF)e.cd-=dt*.35;e.stun-=ccd;if(e.prsS&&!(e.stun>0)){e.prsS=0;e.slow=Math.max(e.slow>0?e.slow:0,e.boss?.6:2)}e.brk-=dt;e.lf-=dt;e.slow-=ccd;e.psn-=dt;e.kd-=ccd;e.cht-=dt;if(e.psn>0){e.hp-=.8*dt;if(e.psk)e.hp-=Math.min((e.mx||10)*.003,1.5)*e.psk*dt*(1+RC.phy)}else e.psk=0;e.burn-=dt;e.ice-=ccd;e.weak-=dt;e.fear-=ccd;if(e.burn>0)e.hp-=.7*dt*(1+RC.mag);if(e.lf>0){e.y+=(2.2-e.y)*Math.min(1,10*dt);e.fvy=0}else if(e.y>0){e.fvy=(e.fvy||0)-26*dt;e.y=Math.max(0,e.y+e.fvy*dt);if(e.y<=0){if(e.fvy<-5&&!e.boss){e.kd=Math.max(e.kd||0,.45);puff(e.x,.15,e.z,4,0xb8a888,2,3,.4,.2)}e.fvy=0}}else if(e.y<0)e.y*=Math.max(0,1-10*dt);if(e.bleed>0){e.bleed-=dt;e.hp-=.6*dt;if(e.abl)e.hp-=Math.min((e.mx||10)*.005,2.5)*dt*(1+RC.phy)}else e.abl=0;if(e.tox>0&&e.toxT>t)e.hp-=Math.min((e.mx||10)*.01,1.2)*e.tox*dt
@@ -1979,7 +1983,7 @@ function upd(dt){vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.001&&RC.heal>1)p.hp=Ma
     else{if(e.sw>0&&!e.boss&&d>.9){e.x+=dx/d*1.8*dt;e.z+=dz/d*1.8*dt;e.lvx=e.lvz=0}else if(!e.boss&&e.cd>.25&&!(e.wind>0)&&!(e.sp<=0))eOrbit(e,dx,dz,d,(3.2+Math.min(kills,20)*.06)*(e.slow>0?.4:1)*e.sp,dt);else eLoco(e,0,0,dt);if(e.cd<=0){e.wind=e.boss?.7:e.k=='qg'?1.1:.4;if(e.k=='qg')ring(e.x,e.z,QGR,0xff3a20)}}
     for(const o of E)if(o!==e){const ax=e.x-o.x,az=e.z-o.z,ad=Math.hypot(ax,az);
       if(ad<1.1&&ad>.001){e.x+=ax/ad*(1.1-ad)*.5;e.z+=az/ad*(1.1-ad)*.5}}
-    push(e,.5);bound(e);
+    pushB(e,.5,ex0,ez0);cwOut(e);
     e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=eTurn(e,e.vf!=null?e.vf:Math.atan2(dx,dz),dt);
     {const wm=e.boss?.7:e.rng?.5:.4,wa=e.wind>0?Math.min(1,1-e.wind/wm):0,fr=eCanAct(e),ph=t*9+e.ph;if(e.sw>0)e.sw-=dt;
       let aa=e.sw>0?2.6-3.2*(1-e.sw/.25):2.6*wa;if(e.chw>0)aa=2.2;

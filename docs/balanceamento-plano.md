@@ -334,3 +334,21 @@ do jogo (`LAB_HTML`). Dados no scratchpad da sessão (`equipe/arm2/teste/*.jsonl
   Guardião 5,7, Necromante 4,8, Maquinista 4,5; pro Normal 6,5 / 7,0 / 6,3. Continua a que mais rápido mata (172–238 s por fase).
   Sem corte de dano: a classe ficou no meio das outras. O golpe de caçada quase não sai no robô (~1 a cada 2 fases); o teto dele
   (+3 a +8% de dano no boneco, medido pelo animador) fica para o dono sentir jogando.
+
+### 22/12 — rodada T1: partidas presas (travamentos), sem mudar números de jogo
+Medido na versão `SWV` 1220a (o `SWV` não mudou), no `index.html` de verdade, ~470 partidas (Guardião pro Difícil fases 1–4: 103 antes e 126 depois;
+Maquinista mediano Normal fases 1–2: 113 antes e 80 depois; conferência pro Normal fases 1–6 de 4 classes: 8). Dados no scratchpad da sessão (`equipe/trav1/`).
+Nenhum número de balanceamento mudou.
+- **Jogo (corrigido):** na Entrada do Castelo (fase 4) as torres do muro encostam na borda da arena e a colisão "escorregava" pela borda
+  por cima delas: herói e inimigos (até as Sentinelas) entravam em dois bolsões fechados atrás do muro (x 12–19, z 58,7–61), e de lá o caminho
+  normal não volta. Correção: `pushB` (na borda, quem ficaria dentro de um obstáculo volta para onde estava; vale para o herói e os inimigos) e
+  `cwOut` (quem ainda cair no bolsão por investida ou teleporte volta para a frente do muro). Teste de física: andando pela borda a partir do portão
+  o herói chegava a x 20,7 atrás do muro; agora para em x 7,5 na torre. Robô começando dentro do bolsão: antes 7 de 45 não saíam em 120 s
+  (e outras levavam 74–116 s); agora 36 de 36 chegam ao portal em até 4 s.
+- **Robô (corrigido no `tools/lab-bot.js`):** (1) o Capitão Marcado (missão da fase 4) com curandeiro perto volta à vida cheia; o robô batia só
+  nele e a missão durou 660 s numa partida: agora derruba o curandeiro a até 8 m do Capitão antes. (2) Maquinista mediano: ficava 10+ min batendo
+  de chave num chefe com as torretas longe (no limite de torretas e sem desmontar). Agora, depois de 90 s de chefe sem torreta a 14 m dele, desmonta
+  a mais longe e monta perto (`mqPac` na tabela HU; `LAB_HU='{"mediano":{"mqPac":0}}'` volta ao antigo). Com 30 s o mediano melhorava demais
+  (passa a Brunilda 71% → 85%); com 90 s fica igual (70%) e só some o "preso".
+- **Resultado:** Guardião pro Difícil presas 2 de 103 → 0 de 57 com tudo corrigido (1 de 69 só com o jogo corrigido, era a missão);
+  Maquinista mediano Normal presas 7 de 113 → 0 de 40 (fase média 1,91 → 2,05 nas fases 1–3). Nenhum erro no console depois.
