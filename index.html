@@ -8894,11 +8894,17 @@ function bearAcc(v,g,S){const Sp=(r,m,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const o=new TH
 function heroRace(v){if(!v||!v.hero)return;const i=race,r=RBD[i+RN*sex]||RBD[0],tx=r[2],ty=r[3],tz=r[4],a=r[5],lg=r[6],hh=r[7],B=v.B,
     hx=1+(tx-1)*.6,hz=1+(tz-1)*.6,k=(Math.min(1.2,tx*.92)+lg)/2,S=(n,x,y,z)=>{if(B[n])B[n].scale.set(x,y,z)};
   // proporções: quadril/tronco largos, cabeça, braços e pernas (o tamanho geral já vem da escala do grupo do jogador)
-  S('Hips',hx,1,hz);S('Spine',tx/hx,ty,tz/hz);S('Neck',hh/tx,hh/ty,hh/tz);
-  for(const sd of['Left','Right']){S(sd+'Shoulder',a/tx,a/ty,a/tz);S(sd+'UpperLeg',k/hx,lg,k/hz);S(sd+'Foot',1,k/lg,1)}
+  S('Hips',hx,1,hz);heroTorso(v,i,sex);
+  for(const sd of['Left','Right']){S(sd+'UpperLeg',k/hx,lg,k/hz);S(sd+'Foot',1,k/lg,1)}
   v.dy=-((v.hipY-v.ftY)*(1-lg)+v.ftY*(1-k))*v.k;v.lean=r[8];v.lg=lg;
   const c=new THREE.Color(RACES[i].skin),f=i>=4&&i!=BEAR?1.25:1;v.tint.value.set(c.r/HUM.r*f,c.g/HUM.g*f,c.b/HUM.b*f);v.skm.color.setRGB(.667*v.tint.value.x,.463*v.tint.value.y,.318*v.tint.value.z);
   (v.hm||[]).forEach(m=>m.color.setHex((sex?RXCF:RXC)[i]));v.acc.forEach(g=>g&&(g.visible=false));v.rcI=i;heroAcc(v,i).visible=true;if(v.bearB)v.bearB.forEach(g=>g.visible=i==BEAR);heroHair(v)}
+const RPLF=.3;   // fração da largura da raça (tronco e ombros) que fica por baixo de peitoral/ombreiras de placa: a placa rígida inchava nos corpos largos (Meio-orc, Anão, Minotauro) e a cabeça ficava pequena
+// tronco, pescoço e ombros da raça i (sexo sx) no herói v; com peitoral (v.plC) ou ombreiras (v.plS) de placa usa a largura reduzida pelo RPLF
+function heroTorso(v,i,sx){const r=RBD[i+RN*sx];if(!r||!v.B)return;const B=v.B,tx=r[2],ty=r[3],tz=r[4],hh=r[7],hx=1+(tx-1)*.6,hz=1+(tz-1)*.6,f=x=>1+(x-1)*RPLF,cx=v.plC?f(tx):tx,cz=v.plC?f(tz):tz,a=v.plS?f(r[5]):r[5],S=(n,x,y,z)=>{if(B[n])B[n].scale.set(x,y,z)};
+  S('Spine',cx/hx,ty,cz/hz);S('Neck',hh/cx,hh/ty,hh/cz);for(const sd of['Left','Right'])S(sd+'Shoulder',a/cx,a/ty,a/cz)}
+// marca se o herói v (roupa da classe w ou armadura) veste peitoral ou ombreiras de placa e refaz o tronco da raça se mudou (vale para os avatares online: usa v.rcI e v.sx)
+function rouPlate(v,w){const k=v.arm?'C S':((ROUP[rouId(v,w)]||{}).pl||[''])[0],c=/C\b/.test(k),s=/S\b/.test(k);if(c==!!v.plC&&s==!!v.plS)return;v.plC=c;v.plS=s;if(v.rcI!=null)heroTorso(v,v.rcI,v.sx)}
 // ---- Armaduras (pacote "Modular Warrior", Imphenzia): 10 conjuntos (capacete, ombreiras, peitoral, manoplas, cinto, perneiras e botas).
 // Cada conjunto fica em modelos/arm_<id>.json (baixado só quando alguém escolhe); modelos/arm_base.json traz as juntas do esqueleto do pacote,
 // o corpo padrão dele (para medir a grossura de cada osso) e a textura de paleta. O encaixe é feito aqui, osso por osso: cada vértice sai do trecho
@@ -8958,7 +8964,7 @@ function rigFit(root,bm,src,SEG,W2H){const sk=bm.skeleton,bn=sk.bones.map(x=>(x.
 // encaixa um conjunto de armadura no herói (sexo sx): geometrias prontas para ligar em qualquer cópia
 function armFit(v,k){const key=v.sx+k;if(ARM.fit[key])return ARM.fit[key];const bm=armBody(v),B=ARM.base,S=ARM.set[k];if(!bm||!B||!S)return null;
   const G=rigFit(v.scene,bm,{J:B.J,body:B.body,parts:S.p},ASEG,AW2H),J={};bm.skeleton.bones.forEach((b,i)=>J[(b.userData&&b.userData.name)||b.name]=new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(bm.skeleton.boneInverses[i]).invert()));
-  G.forEach(o=>{if(o.s=='Shoulder')rouPad(o.g,J,.9)});return ARM.fit[key]=G}
+  const SG=rouSkin(v,bm,HP4);G.forEach(o=>{if(o.s=='Shoulder')rouPad(o.g,J,.9);rouTrim(o.g,SG,rtT(o.s))});return ARM.fit[key]=G}
 // veste (k = 1..10) ou tira (0) a armadura do herói v; com armadura, roupa simples por baixo e sem cabelo (o capacete cobre)
 function armApply(v,k){if(!v||!v.hero)return;k=k|0;if(v.armK===k&&(k==0||v.arm)){if(v.arm)armHide(v);return}armOff(v);v.armK=k;if(!k)return;const id=ARMS[(k-1)%ARMS.length];
   Promise.all([armBase(),armSet(id)]).then(()=>{if(v.armK!==k)return;const G=armFit(v,id),bm=armBody(v);if(!G||!bm)return;v.arm=G.map(o=>{const m=new THREE.SkinnedMesh(o.g,ARM.mat);m.frustumCulled=false;m.castShadow=true;m.userData.arm=m.userData.racc=1;bm.parent.add(m);m.bind(bm.skeleton,bm.bindMatrix);return m});
@@ -9760,6 +9766,22 @@ const RB1=['R_Body','R_Arms','R_Legs','R_Feet'],RB2=['R_Body','R_Arms','R_Legs',
 const rouBand=(c,t,k)=>(u,w)=>w>1-k?t:c,rouEdge=(c,t,k,e)=>(u,w)=>w>1-k||u<e||u>1-e?t:c;
 // ombreiras um pouco menores, em volta da junta do braço (as do pacote tapam o rosto nos golpes); J = juntas do herói
 function rouPad(g,J,k){const P=g.attributes.position;for(let i=0;i<P.count;i++){const j=J[P.getX(i)<0?'LeftUpperArm':'RightUpperArm'];P.setXYZ(i,j.x+(P.getX(i)-j.x)*k,j.y+(P.getY(i)-j.y)*k,j.z+(P.getZ(i)-j.z)*k)}return g}
+// placas justas no corpo, por tipo de peça (C peito, S ombreira, G manopla, B cinto, L perna, F bota, H elmo): [folga que fica g, fração k do resto, folga extra máxima mx] em metros (as do pacote ficavam largas no herói)
+const RTRIM={C:[.01,.5,.05],S:[.012,.45,.055],G:[.006,.8,.04],B:[.01,.55,.045],L:[.008,.6,.045],F:[.006,.85,.04],H:[.01,.85,.06]};
+// regra do RTRIM para a peça s (roupas.json: 'G005C'; armaduras: 'Chestplate'…)
+const rtT=s=>RTRIM[/^[A-Z]+\d+[A-Z]$/.test(s)?s.slice(-1):{Headgear:'H',Shoulder:'S',Chestplate:'C',Gauntlets:'G',Belt:'B',Legguards:'L',Boots:'F'}[s]];
+// pontos da pele e da roupa de baixo (peças ps) na pose de ligação, numa grade de 5 cm {a canto, n tamanho, C células}
+function rouSkin(v,bm,ps){const L=[],inv=new THREE.Matrix4().copy(bm.bindMatrix).invert(),T=new THREE.Vector3(),a=[9,9,9],b=[-9,-9,-9];v.scene.traverse(o=>{if(!o.isSkinnedMesh||o.userData.rou||o.userData.arm)return;const nm=((o.userData&&o.userData.name)||o.name).replace(/_\d+$/,'');if(!(o.material&&/Corpo|Pele/.test(o.material.name))&&!ps.includes(nm))return;
+  const P=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(inv,o.bindMatrix);for(let i=0;i<P.count;i+=2){T.fromBufferAttribute(P,i).applyMatrix4(M);L.push(T.x,T.y,T.z);for(let k=0;k<3;k++){const x=T.getComponent(k);if(x<a[k])a[k]=x;if(x>b[k])b[k]=x}}});
+  const n=a.map((x,k)=>Math.max(1,Math.floor((b[k]-x)/.05)+1)),C=[];for(let i=0;i<L.length;i+=3){const c=(Math.floor((L[i]-a[0])/.05)*n[1]+Math.floor((L[i+1]-a[1])/.05))*n[2]+Math.floor((L[i+2]-a[2])/.05);(C[c]=C[c]||[]).push(L[i],L[i+1],L[i+2])}return{a,n,C}}
+// aperta a peça g no corpo (grade K do rouSkin): a folga d até o ponto mais perto vira g+e·mx/(mx+e), e = (d−g)·k (regra T do RTRIM); vértices repetidos saem do cache
+function rouTrim(g,K,T){if(!T)return g;const [g0,k,mx]=T,{a,n,C}=K,P=g.attributes.position,A=P.array,M=new Map(),Q=[];let X,Y,Z;
+  const cl=(r,sh)=>{Q.length=0;for(let x=Math.max(0,X-r);x<=Math.min(n[0]-1,X+r);x++)for(let y=Math.max(0,Y-r);y<=Math.min(n[1]-1,Y+r);y++)for(let z=Math.max(0,Z-r);z<=Math.min(n[2]-1,Z+r);z++){if(sh&&Math.max(Math.abs(x-X),Math.abs(y-Y),Math.abs(z-Z))<r)continue;const L=C[(x*n[1]+y)*n[2]+z];if(L)Q.push(L)}return Q};
+  for(let i=0;i<A.length;i+=3){const px=A[i],py=A[i+1],pz=A[i+2],h=Math.round(px*2e4)+','+Math.round(py*2e4)+','+Math.round(pz*2e4),o=M.get(h);if(o){A[i]=o[0];A[i+1]=o[1];A[i+2]=o[2];continue}
+    X=Math.floor((px-a[0])/.05);Y=Math.floor((py-a[1])/.05);Z=Math.floor((pz-a[2])/.05);let d=1;for(let r=0;r<=5;r++){for(const L of cl(r,1))for(let j=0;j<L.length;j+=3){const u=px-L[j],w=py-L[j+1],q=pz-L[j+2],e=u*u+w*w+q*q;if(e<d)d=e}if(d<=r*r*.0025)break}
+    d=Math.sqrt(d);let nx=px,ny=py,nz=pz;if(d>g0&&d<=.25){const t=(d+.012)*(d+.012);let sx=0,sy=0,sz=0,m=0;for(const L of cl(Math.ceil((d+.012)/.05),0))for(let j=0;j<L.length;j+=3){const u=px-L[j],w=py-L[j+1],q=pz-L[j+2];if(u*u+w*w+q*q<t){sx+=L[j];sy+=L[j+1];sz+=L[j+2];m++}}
+      const qx=px-sx/m,qy=py-sy/m,qz=pz-sz/m,l=Math.hypot(qx,qy,qz)||1,e=(d-g0)*k,f=(g0+e*mx/(mx+e)-d)/l;nx+=qx*f;ny+=qy*f;nz+=qz*f}
+    A[i]=nx;A[i+1]=ny;A[i+2]=nz;M.set(h,[nx,ny,nz])}P.needsUpdate=true;g.computeBoundingSphere();return g}
 // cruz do tabardo (x, y no plano do peito)
 const rouCross=(c,t,g,y0)=>(u,w,x,y)=>Math.abs(x)<.022&&y<y0+.13&&y>y0-.2||Math.abs(x)<.085&&Math.abs(y-y0-.03)<.024?g:u<.09||u>.91||w>.955?t:c;
 const ROUP=[   // {n nome, p peças do herói, c cor do tecido, u roupa escura por baixo das placas (sem as tiras de couro), pl [[placas],[metal, borda, couro, joia]], lo, sh, sl, a acessórios (CACC), k peças rígidas}
@@ -9830,7 +9852,7 @@ function rouFit(v,id,col,R=ROUP[id]){const key=v.sx+'|'+id+'|'+col;if(ROU.fit[ke
     mk=()=>({p:[],n:[],c:[],i:[],w:[],x:[]}),O=[mk(),mk()],CC={},cl=c=>CC[c]||(CC[c]=hx(c));
   const vt=(o,p,n,c,W)=>{const k=o.p.length/3;o.p.push(p[0],p[1],p[2]);o.n.push(n[0],n[1],n[2]);o.c.push(c.r,c.g,c.b);let s=0;for(const e of W)s+=e[1];for(let j=0;j<4;j++){const e=W[j];o.i.push(e?bi[e[0]]||0:0);o.w.push(e?e[1]/s:0)}return k};
   // placas
-  if(R.pl){const [ks,cs]=R.pl,pt=ks.split(' ').map(k=>ROU.d[k]).filter(Boolean),C4=cs.map(c=>hx(c));for(const {s,g} of rigFit(v.scene,bm,{J:ARM.base.J,body:ARM.base.body,parts:pt},ASEG,AW2H)){if(/S$/.test(s))rouPad(g,J,.84);const o=O[1],b=o.p.length/3,A=g.attributes,n=A.position.count;
+  if(R.pl){const [ks,cs]=R.pl,pt=ks.split(' ').map(k=>ROU.d[k]).filter(Boolean),C4=cs.map(c=>hx(c)),SG=rouSkin(v,bm,R.p);for(const {s,g} of rigFit(v.scene,bm,{J:ARM.base.J,body:ARM.base.body,parts:pt},ASEG,AW2H)){if(/S$/.test(s))rouPad(g,J,.84);rouTrim(g,SG,rtT(s));const o=O[1],b=o.p.length/3,A=g.attributes,n=A.position.count;
     for(let i=0;i<n;i++){const c=C4[Math.round(A.uv.array[i*2]*65535/16384)]||C4[0];o.c.push(c.r,c.g,c.b)}for(const [k,a] of [['p',A.position],['n',A.normal],['i',A.skinIndex],['w',A.skinWeight]])for(let i=0;i<a.array.length;i++)o[k].push(a.array[i]);for(const x of g.index.array)o.x.push(x+b)}}
   // contorno do corpo vestido: para cada altura e direção, o ponto mais para fora (sem braços e cabeça)
   const NA=48,DY=.02,NY=80,sup=Array.from({length:NY},()=>new Float32Array(NA)),ZC=.03,CS=[...Array(NA)].map((_,a)=>[Math.sin(a/NA*6.2832),-Math.cos(a/NA*6.2832)]);
@@ -9883,7 +9905,7 @@ function rouOff(v){if(v.rou)v.rou.forEach(m=>m.parent&&m.parent.remove(m));if(v.
 function rouCape(v,w){const c=w>=0&&(CACC[w]||[]).find(e=>/Cape$/.test(e[0]));if(!c||v.armK&&!v.arm)return null;const p=Object.keys(v.parts).filter(k=>v.parts[k][0].visible),arm=v.arm?ARMS[(v.armK-1)%ARMS.length]:0;
   return{id:'capa'+w+'/'+(arm||p.join('')),p,arm,c:c[2],lo:[{cape:1,y:[1.44,.42],o:arm?.07:.05,f:rouBand('M','D',.05)}]}}
 // veste no herói v a roupa certa para a classe w (chamada pelo heroClsAcc)
-function rouWear(v,w){let id=rouId(v,w),R=ROUP[id],col;if(id<0){R=rouCape(v,w);if(!R){rouOff(v);return}id=R.id;col=R.c}if(!ROU.ok){ROU.q.add(v);return}if(R.id==null)col=rouCol(v,w,id);const key=id+'|'+col;if(v.rouK===key)return;rouOff(v);const G=rouFit(v,id,col,R),bm=armBody(v);if(!G||!bm)return;v.rouK=key;v.rou=[];const M=rouMats(),SK=v.rouS=rouSkel(bm);
+function rouWear(v,w){rouPlate(v,w);let id=rouId(v,w),R=ROUP[id],col;if(id<0){R=rouCape(v,w);if(!R){rouOff(v);return}id=R.id;col=R.c}if(!ROU.ok){ROU.q.add(v);return}if(R.id==null)col=rouCol(v,w,id);const key=id+'|'+col;if(v.rouK===key)return;rouOff(v);const G=rouFit(v,id,col,R),bm=armBody(v);if(!G||!bm)return;v.rouK=key;v.rou=[];const M=rouMats(),SK=v.rouS=rouSkel(bm);
   G.forEach((g,i)=>{if(!g)return;const m=new THREE.SkinnedMesh(g,M[i]);m.frustumCulled=false;m.castShadow=true;m.userData.rou=m.userData.racc=1;bm.parent.add(m);m.bind(SK,bm.bindMatrix);v.rou.push(m)});
   for(const k of R.k||[]){const [b,P]=ROUK[k](),B=v.B[b];if(!B)continue;const g=new THREE.Mesh(ROU['k'+k]||(ROU['k'+k]=MG(P)),acMat(0xffffff));g.rotation.y=Math.PI;g.frustumCulled=false;g.castShadow=true;g.userData.racc=1;B.add(g);v.rou.push(g)}}
 // roupa própria da classe w (HOUTW) por cima da linha comum do HOUT: troca as peças só sem traje/armadura escolhidos e o tecido só sem cor escolhida
