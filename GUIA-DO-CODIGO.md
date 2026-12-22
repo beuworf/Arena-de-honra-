@@ -124,6 +124,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | Uma conquista nova | Acrescente uma linha em `ACH` (§25) |
 | Itens do mercador, preços e passivas | `ITL`, `itP`, `PSV` (§11); no PvP as melhorias de nível continuam em `XUP` |
 | Conquista que libera cada cor/traje/arma | `LKA` (§41) |
+| Roupa principal de cada classe e armaduras extras | `ROUP` (perto do `heroClsAcc`), nomes em `LKO` |
 | Raças | `RACES` (§19) e `RBD` (proporções, §21) |
 | Cores e luz de um cenário | `PAL` (céu, chão, folhas, §02) e `PHL` (sol e céu, §03); a vila também tem as cores iniciais em `SKY`, `GM`, `LM1..3`, `HL` |
 | Anel de área no chão | `ring` (§16): anel fino que abre e some em 0,3 s; `fxUpd` anima |
@@ -164,7 +165,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 01 | Renderizador, visual PS1, recorte na frente da câmera, texturas geradas | `R`, `PSU`, `OCU`/`ocMat` (furo pontilhado no cenário entre a câmera e o herói; `ocMat(m,1)` = copa de árvore, que abre um cone largo de `OCU.uOcR` m em volta do herói: palmeiras e pinheiros `THVF`/`N2.mtF`, folhas do kit `NAT`), `TX` |
 | 02 | Cena, câmera, luzes, chão, obstáculos, paletas | `S`, `C`, `add`, `OB`, `PAL`, `pal` |
 | 03 | Clima | `WX`, `wxApply`, `wxTick` |
-| 04 | Cenários das fases e kit de natureza | `thBuild`, `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base) |
+| 04 | Cenários das fases e kit de natureza | `thBuild`, `setTheme`, `NAT`, `natFull` (kit completo, Alta), `natCI`/`natCull` (kit leve da Média: só o que está na frente da câmera), `natPend` (natureza que chega no meio da luta só troca na pausa ou na troca de fase), `N2.rk` (pedras do mapa base), `N2.lv`/`N2.lo`/`n2Low` (kit leve da Baixa) |
 | 05 | Boneco do jogador, armas e aparência | `pg`, `WG`, `LK`, `lkSet`, `APV`, `apGo` |
 | 06 | Estado do jogo | `p`, `E`, `K`, `bound`, `pushB` (colisão + borda; na borda, quem ficaria dentro de um obstáculo volta para onde estava: não escorrega para trás de muros), `cwOut` (tira quem cair nos bolsões atrás do muro da Entrada do Castelo), `hud` |
 | 07 | Inimigos: criação e nascimento | `EK`, `mkE`, `spawn`, `ENP` |

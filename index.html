@@ -1285,10 +1285,10 @@ function natLate(){return scr=='play'&&cls>=0&&!dead&&!PAUSED}
 function natPend(){if(!(NAT.pend||N2.pend)||natLate())return;NAT.pend=N2.pend=0;const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c)}
 // prepara uma lista do kit leve para o recorte por câmera: guarda as matrizes e cores de todas as cópias (rr = raio da copa, fd = até onde desenha, em m a partir do fim da névoa)
 function natCI(im,L,rr,fd){return {m:im,ti:L.ti,P:L.l,rr,fd,M:im.instanceMatrix.array.slice(),Cc:im.instanceColor?im.instanceColor.array.slice():null,ok:0,mx:0}}
-// kit leve: desenha só as cópias na frente da câmera e antes do fim da névoa (refaz a lista quando a câmera gira ou anda)
-function natCull(){const L=NAT.trL.length?NAT.trL.concat(NAT.bsL):null;if(!L||!natOn()||natFull())return;const c=C.position,fx=-Math.sin(CY),fz=-Math.cos(CY),K=NAT.ck||(NAT.ck={x:1e9,z:0,y:0,f:0});
+// kit leve (e o da Baixa, N2.lo): desenha só as cópias na frente da câmera e antes do fim da névoa (refaz a lista quando a câmera gira ou anda)
+function natCull(){const nl=natOn()&&!natFull(),lo=n2On()&&N2.lv;if(!nl&&!lo)return;const c=C.position,fx=-Math.sin(CY),fz=-Math.cos(CY),K=NAT.ck||(NAT.ck={x:1e9,z:0,y:0,f:0});
   if(Math.abs(c.x-K.x)+Math.abs(c.z-K.z)<.4&&Math.abs(Math.atan2(Math.sin(CY-K.y),Math.cos(CY-K.y)))<.03&&K.f===NAT.cf)return;K.x=c.x;K.z=c.z;K.y=CY;K.f=NAT.cf;
-  const hh=Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect)+.12;
+  const hh=Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect)+.12,L=[...(nl?NAT.trL:[]),...(nl?NAT.bsL:[]),...(lo?N2.lo:[])];
   for(const o of L){if(!o.ok){if(o.m.visible){o.m.count=0;o.m.visible=false}continue}let k=0;const A=o.m.instanceMatrix.array,AC=o.m.instanceColor&&o.m.instanceColor.array;
     for(let i=0;i<o.P.length;i++){if(o.ti[i]>=o.mx)continue;const dx=o.P[i][0]-c.x,dz=o.P[i][2]-c.z,d=Math.hypot(dx,dz);if(CAMV&&d>S.fog.far+o.fd)continue;
       if(CAMV&&d>o.rr*2&&Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/d)))>hh+Math.atan2(o.rr,d))continue;
@@ -1310,7 +1310,7 @@ function natDead(i){const g=THM.g[i];if(!g||!NAT.ok||NAT.dt[i]||!g.userData.dts|
 function natTheme(i,tn,bn){const on=natOn(),vil=i==0,full=natFull(),lt=on&&!full;if(full)natGrass();
   for(const o of OCC.slice(0,3))if(on){o.m.count=0;o.m.visible=false}
   const cnt=(L,ok,mx)=>{for(const o of L){let n=0;if(ok)for(const x of o.ti)if(x<mx)n++;o.m.count=n;o.m.visible=n>0}};
-  cnt(NAT.tr,full,tn);BSM.visible=BSM.visible&&!on;cnt(NAT.bs,full,bn);for(const o of NAT.trL){o.ok=lt;o.mx=tn}for(const o of NAT.bsL){o.ok=lt;o.mx=bn}NAT.cf=(NAT.cf||0)+1;
+  cnt(NAT.tr,full,tn);BSM.visible=BSM.visible&&!on;cnt(NAT.bs,full,bn);for(const o of NAT.trL){o.ok=lt;o.mx=tn}for(const o of NAT.bsL){o.ok=lt;o.mx=bn}if(!lt)for(const o of NAT.trL.concat(NAT.bsL)){o.m.count=0;o.m.visible=false}NAT.cf=(NAT.cf||0)+1;
   if(NAT.ok){for(const k in NAT.mt){const m=NAT.mt[k];if(/BirchTree_Leaves|MapleTree_Leaves/.test(k)){const bw=/Birch/.test(k)?NAT.lbw:NAT.mbw;m.map=vil?bw:m.userData.map0;m.color.setHex(vil?(/Birch/.test(k)?0x9ab85c:0x7a9e4a):0xffffff);m.needsUpdate=true}
       if(/Grass/.test(k)){m.color.setHex(i==1?0xd8c27a:vil?0xe0d8a8:0xffffff)}}
     RKM.material=on?NAT.rkm:NAT.rk0;NAT.rkm.color.setHex(i==2?0xf0d8a8:i==6?0xeef3f8:i==5?0xd8dce4:0xd8d8d0)}
@@ -1319,36 +1319,49 @@ function natTheme(i,tn,bn){const on=natOn(),vil=i==0,full=natFull(),lt=on&&!full
 
 // ---- Natureza 2 (Quaternius "Ultimate Nature Pack", CC0): cactos, palmeiras, pinheiros/pedras/arbustos com neve, árvores de outono e mortas,
 // salgueiros, milho, trigo, vitórias-régias, troncos e tocos (modelos/natureza2.json, cores por triângulo, sem textura). Qualidade Média e Alta.
+// Na Baixa vem o kit leve (natureza2_leve.json, feito no Blender por ferramentas/natureza2/leve.py; N2.lv=1): troca só as peças simples, sem os enfeites,
+// e também as árvores e os arbustos da Vila e do Caminho (N2.lo); tudo passa pelo recorte por câmera do natCull.
 // Troca no lugar as peças simples de cada fase (g.userData.rp, mesma colisão) e as árvores secas (quando o kit da qualidade Alta não estiver ligado),
 // e mostra os enfeites sorteados no thBuild (g.userData.ex; os maiores colidem por THM.ob2).
-var N2={ok:0,ld:0,g:{},h:{},mt:null,gr:[]};
-// a natureza 2 está carregada e a qualidade permite?
-function n2On(){return N2.ok&&QL!==0&&!N2.pend}
+var N2={ok:0,ld:0,lv:0,g:{},h:{},mt:null,gr:[],lo:[]};
+// a natureza 2 (completa ou leve) está carregada?
+function n2On(){return N2.ok&&!N2.pend}
 // modelos e altura (em m) de cada tipo de peça trocada
 const N2K={cac:[['Cactus_2','Cactus_3','CactusFlowers_2','CactusFlowers_3','Cactus_1'],3.1],palm:[['PalmTree_1','PalmTree_3','PalmTree_2'],5.6],pine:[['PineTree_Snow_1','PineTree_Snow_2','PineTree_Snow_3','PineTree_Snow_4'],4.7],
   rks:[['Rock_Snow_1','Rock_Snow_2','Rock_Snow_3'],1.5],rk:[['Rock_1','Rock_2','Rock_3'],1.4]};
-// baixa natureza2.json e monta as geometrias
-async function n2Load(){if(N2.ok||N2.ld||QL===0)return;N2.ld=1;try{const r=await fetch('modelos/natureza2.json');if(!r.ok)throw new Error(r.status);const J=await r.json(),d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
-  N2.mt=new THREE.MeshLambertMaterial({vertexColors:true});ocMat(N2.mt);N2.mtF=ocMat(new THREE.MeshLambertMaterial({vertexColors:true}),1);const c=new THREE.Color();
+// baixa o kit da qualidade atual e monta as geometrias (mudou de/para a Baixa: troca o kit; o antigo fica na tela até o novo chegar)
+async function n2Load(){const lv=QL===0?1:0;if(N2.ld||(N2.ok&&N2.lv===lv))return;N2.ld=1;try{const r=await fetch('modelos/natureza2'+(lv?'_leve':'')+'.json');if(!r.ok)throw new Error(r.status);const J=await r.json(),d=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+  if((QL===0?1:0)!==lv){N2.ld=0;return n2Load()}const old=N2.ok;n2Free();N2.lv=lv;
+  if(!N2.mt){N2.mt=new THREE.MeshLambertMaterial({vertexColors:true});ocMat(N2.mt);N2.mtF=ocMat(new THREE.MeshLambertMaterial({vertexColors:true}),1)}const c=new THREE.Color();
   for(const k in J.m){const [p,m,pal]=J.m[k],P=new Int16Array(d(p)),M=new Uint8Array(d(m)),pf=new Float32Array(P.length),cf=new Float32Array(P.length);
     for(let i=0;i<P.length;i++)pf[i]=P[i]/1000;for(let t=0;t<M.length;t++){c.setHex(pal[M[t]]);for(let v=0;v<3;v++){const o=(t*3+v)*3;cf[o]=c.r;cf[o+1]=c.g;cf[o+2]=c.b}}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pf,3));g.setAttribute('color',new THREE.BufferAttribute(cf,3));g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();N2.g[k]=g;N2.h[k]=Math.max(.05,g.boundingBox.max.y-g.boundingBox.min.y)}
-  N2.ok=1;N2.rk=n2Inst(RK.map((t,i)=>['Rock_'+(1+Math.floor(nh(i,41)*3)),t[0],0,t[2],1.05*t[3],nh(i,43)*6.28]));N2.rk.visible=false;S.add(N2.rk);   // pedras do mapa base no lugar das bolas
-  for(let i=0;i<THM.g.length;i++)if(THM.g[i])n2Build(i);N2.pend=natLate();if(N2.pend)return;const cu=THM.cur;THM.cur=-1;setTheme(cu<0?0:cu)}catch(e){console.warn('natureza 2',e);N2.ld=0}}
-// monta as instâncias da fase i: L = [[modelo,x,y,z,altura,giro]]
-function n2Inst(L){const by={},grp=new THREE.Group(),c=new THREE.Color();for(const e of L)if(N2.g[e[0]])(by[e[0]]=by[e[0]]||[]).push(e);
-  for(const k in by){const l=by[k],im=new THREE.InstancedMesh(N2.g[k],/Tree|Pine|Willow/.test(k)&&!/Dead/.test(k)?N2.mtF:N2.mt,l.length);l.forEach((e,j)=>{D.position.set(e[1],e[2],e[3]);D.scale.setScalar(e[4]/N2.h[k]);D.rotation.set(0,e[5],0);D.updateMatrix();im.setMatrixAt(j,D.matrix);im.setColorAt(j,c.setScalar(.9+nh(j+e[1]*7,29)*.2))});im.frustumCulled=false;grp.add(im)}
+  N2.ok=1;N2.rk=n2Inst(RK.map((t,i)=>['Rock_'+(1+Math.floor(nh(i,41)*3)),t[0],0,t[2],1.05*t[3],nh(i,43)*6.28]),-1);N2.rk.visible=false;S.add(N2.rk);   // pedras do mapa base no lugar das bolas
+  for(let i=0;i<THM.g.length;i++)if(THM.g[i])n2Build(i);if(lv)n2Low();N2.ld=0;N2.pend=old?0:natLate();if(N2.pend)return;const cu=THM.cur;THM.cur=-1;setTheme(cu<0?0:cu)}catch(e){console.warn('natureza 2',e);N2.ld=0}}
+// tira da cena o kit carregado, para trocar pelo da outra qualidade
+function n2Free(){if(!N2.ok)return;N2.ok=0;const rm=o=>{if(!o)return;if(o.parent)o.parent.remove(o);o.traverse(m=>{if(m.isInstancedMesh)m.dispose()})};
+  N2.gr.forEach(g=>{rm(g.grp);rm(g.gd)});rm(N2.rk);N2.lo.forEach(o=>rm(o.m));for(const k in N2.g)N2.g[k].dispose();N2.gr=[];N2.lo=[];N2.g={};N2.h={}}
+// Baixa: árvores (bs 1) e arbustos (bs 2) da Vila (th 0) e do Caminho (th 1) no lugar dos cones e dos blocos, mesmas posições
+function n2Low(){const tf=(c,i)=>c.setScalar(.88+nh(i,51)*.24);['Vila','Caminho'].forEach((f,th)=>{const by={},put=(v,t,i,h,bs)=>{const o=by[v]=by[v]||{l:[],ti:[],bs};o.l.push([t[0],0,t[2],h*t[3]/N2.h[v]]);o.ti.push(i)};
+  TR.forEach((t,i)=>put(f+'_'+(1+Math.floor(nh(i,3)*4)),t,i,4.8+nh(i,53)*1.2,1));BS.forEach((t,i)=>put('Arbusto_'+f,t,i,1.15,2));
+  for(const v in by){const L=by[v],im=inst(N2.g[v],L.bs==1?N2.mtF:N2.mt,L.l,tf);im.visible=false;N2.lo.push(Object.assign(natCI(im,L,L.bs==1?4:1.5,L.bs==1?0:-40),{th,bs:L.bs}))}})}
+// monta as instâncias da fase i (-1 = mapa base): L = [[modelo,x,y,z,altura,giro]]
+function n2Inst(L,i){const by={},grp=new THREE.Group(),c=new THREE.Color();for(const e of L)if(N2.g[e[0]])(by[e[0]]=by[e[0]]||[]).push(e);
+  for(const k in by){const l=by[k],im=new THREE.InstancedMesh(N2.g[k],/Tree|Pine|Willow/.test(k)&&!/Dead/.test(k)?N2.mtF:N2.mt,l.length);l.forEach((e,j)=>{D.position.set(e[1],e[2],e[3]);D.scale.setScalar(e[4]/N2.h[k]);D.rotation.set(0,e[5],0);D.updateMatrix();im.setMatrixAt(j,D.matrix);im.setColorAt(j,c.setScalar(.9+nh(j+e[1]*7,29)*.2))});im.frustumCulled=false;grp.add(im);
+    if(N2.lv)N2.lo.push(Object.assign(natCI(im,{l:l.map(e=>[e[1],e[2],e[3]]),ti:l.map(()=>0)},4,0),{th:i,bs:0}))}
   return grp}
 function n2Build(i){const g=THM.g[i];if(!g||!N2.ok||N2.gr[i])return;const L=[],Ld=[],u=g.userData;
   for(const k in u.rp||{}){const T=N2K[k];if(!T)continue;u.rp[k].L.forEach((e,j)=>{const md=T[0][Math.floor(nh(j+i*31,19)*T[0].length)];L.push([md,e[0],0,e[1],T[1]*e[2],nh(j,23)*6.28])})}
-  for(const e of u.ex||[])L.push([e[0],e[1],e[6]||0,e[2],e[3],e[4]]);
+  if(!N2.lv)for(const e of u.ex||[])L.push([e[0],e[1],e[6]||0,e[2],e[3],e[4]]);
   const DV=i==7?['Willow_Dead_1','Willow_Dead_2','CommonTree_Dead_1','CommonTree_Dead_2']:['CommonTree_Dead_1','CommonTree_Dead_2','CommonTree_Dead_3','CommonTree_Dead_4'];
   (u.dts||[]).forEach((d,j)=>Ld.push([DV[Math.floor(nh(j+i*50,17)*DV.length)],d[0],0,d[1],3.8*d[2],d[0]*3.1]));
-  const grp=n2Inst(L),gd=n2Inst(Ld);grp.visible=gd.visible=false;g.add(grp);g.add(gd);N2.gr[i]={grp,gd}}
+  const grp=n2Inst(L,i),gd=n2Inst(Ld,i);grp.visible=gd.visible=false;g.add(grp);g.add(gd);N2.gr[i]={grp,gd}}
 // fase i: mostra a versão 3D ou as peças simples, e a colisão dos enfeites (chamado pelo setTheme)
 function n2Theme(i){const g=THM.g[i];if(!g)return;const on=n2On(),u=g.userData,nat=typeof natFull=='function'&&natFull();
   for(const k in u.rp||{})if(k[0]!='t')u.rp[k].ms.forEach(m=>m.visible=!(on&&N2K[k]));const G=N2.gr[i];if(G){G.grp.visible=on;G.gd.visible=on&&!nat}
-  if(u.dtm)u.dtm.visible=!nat&&!on;if(N2.rk){const v=RKM.visible&&on;N2.rk.visible=v;if(v)RKM.visible=false}if(on&&THM.ob2&&THM.ob2[i])OB.push(...THM.ob2[i])}
+  if(u.dtm)u.dtm.visible=!nat&&!on;if(N2.rk){const v=RKM.visible&&on;N2.rk.visible=v;if(v)RKM.visible=false}if(on&&!N2.lv&&THM.ob2&&THM.ob2[i])OB.push(...THM.ob2[i]);
+  if(on&&N2.lv){const bt=!natOn(),tn=OCC[0].m.count,bn=BSM.count;for(const o of N2.lo){o.ok=o.bs?bt&&o.th===i:o.th===i||(o.th<0&&N2.rk.visible);o.mx=o.bs==1?tn:o.bs?bn:1}
+    if(bt&&i<2){for(const o of OCC.slice(0,3)){o.m.count=0;o.m.visible=false}BSM.visible=false}NAT.cf=(NAT.cf||0)+1}}
 
 // ---- Templo (pacote "Modular Temple", modelos/templo.json): torres, pilares, ruínas, portal, bandeiras, vasos e tapete na entrada do castelo e no castelo.
 // Aparece em todas as qualidades (tem colisão: THM.ob3). Cada triângulo é pintado pela paleta da fase: arenito na entrada, pedra escura no castelo.
@@ -1432,7 +1445,7 @@ var LKW={0:{a:[['sword','Espada'],['eSword','Espada larga'],['eKop','Khopesh'],[
   1:{a:[['long','Espada longa'],['eGreat','Montante'],['eKrieg','Kriegmesser'],['kGreat','Espada de duas mãos']]},2:{a:[['axe','Machado'],['eAxe','Machado barbado'],['eDAxe','Machado duplo'],['kAxe','Machado de aço'],['sAxe','Machado de osso']]},
   3:{a:[['bow','Arco'],['eBow','Arco longo']]},4:{a:[['spear','Lança'],['eHal','Alabarda']]},5:{a:[['dagger','Adaga'],['eLeaf','Lâmina folha'],['eSai','Sai'],['kDagger','Punhal']]},7:{a:[['hammer','Martelo'],['eClub','Clava'],['eDHam','Martelo duplo']]}},
   LKC=[null,0xb02a2a,0xd46a1a,0xd8b43a,0x3f8f4a,0x2a9f9a,0x3b6fd4,0x6a3ab0,0x8a1f6a,0x2a2a32,0xe8e0d0,0x6b4a2b,0xf2c230,0x6a0a18,0x9fe0ff,0xd8dee8],
-  LKO=['Traje da classe','Armadura azul','Capuz verde','Túnica','Armadura clara','Couro','Capuz sombrio','Manto','Couro leve','Simples'],LKG={};
+  LKO=['Traje da classe','Armadura azul','Capuz verde','Túnica','Armadura clara','Couro','Capuz sombrio','Manto','Couro leve','Simples','Guardião da muralha','Duelista carmesim','Fúria do urso','Batedor da mata','Filho das feras','Sombra silenciosa','Arquimago','Paladino do juramento','Mestre do templo','Ceifador','Arauto do abismo','Voz dos espíritos','Mestre de oficina','Caçador de presas','Placas do Norte','Placas de obsidiana','Cavaleiro esmeralda','Guarda real'],LKG={};
 var LK=(()=>{try{return JSON.parse(localStorage.getItem('arena_look')||'{}')}catch(e){return{}}})();
 // lê a aparência salva (arma, roupa, cores) da classe w
 function lkGet(w){const o=(LK&&LK[w])||{},r={a:o.a|0,b:o.b|0,ou:o.ou|0,co:o.co|0,ar:o.ar|0,st:o.st|0};for(const k in r)if(r[k]&&!lkOk(k,r[k],w))r[k]=0;return r}
@@ -1454,7 +1467,7 @@ function lkGeo(k,base){const g=WG[k];if(!g)return null;if(!base||k==base)return 
 function lkSlots(w){return w==0?{a:[b0],b:[sh2]}:w==1?{a:[b1]}:w==2?{a:[a1.children[0],a2.children[0]]}:w==3?{a:[bw]}:w==4?{a:[sp3]}:w==5?{a:[dg1,dg2]}:w==7?{a:[hmH]}:{}}
 var LKBC=null;function lkApply(w,lk){if(!LKW||!LKG)return;const own=!lk;lk=lk||lkGet(w);try{const c=LKC[lk.co];if(own)LKBC=c;body.material.color.setHex(c!=null?c:CCOL[clsOf(w)%8])}catch(e){}const L=LKW[w];if(!L)return;const S_=lkSlots(w);for(const s of['a','b']){if(!L[s]||!S_[s])continue;const op=L[s][lk[s]%L[s].length],g=lkGeo(op[0],L[s][0][0]);if(g)S_[s].forEach(m=>{if(m&&m.geometry!==g)m.geometry=g})}}
 // aplica a roupa e as cores escolhidas no herói 3D
-function lkCloth(v,lk){if(!v||!v.hero||!lk)return;if(lk.ou>0){const O=lk.ou==9?[HOUTN[0],0xffffff,0]:HOUT[lk.ou-1];for(const k in v.parts)v.parts[k].forEach(o=>o.visible=O[0].includes(k))}
+function lkCloth(v,lk){if(!v||!v.hero||!lk)return;if(lk.ou>0&&lk.ou<10){const O=lk.ou==9?[HOUTN[0],0xffffff,0]:HOUT[lk.ou-1];for(const k in v.parts)v.parts[k].forEach(o=>o.visible=O[0].includes(k))}
   const col=LKC[lk.co];if(col!=null)for(const k of['RoupaR','RoupaP']){const m=v.mats[k];if(m){m.userData.u.uCls.value.setHex(col);m.userData.u.uAmt.value=1}}armApply(v,lk.ar|0)}
 var LKE=0,LKS=0;function lkUI(){const el=APV.on&&$('apl')?$('apl'):$('lkp');if(!el)return;const w=LKE,L=LKW[w],o=lkGet(w);if(APV.on&&MAEV){el.innerHTML=maeUI()+'<div class="row"><div class="mi" id="mae">🎨 Aparência</div><div class="mi" id="lkx">'+(APV.pv=='lob'?'✔ Pronto':'▶ Começar')+'</div></div>';return}let h='<b>🎨 Aparência</b>';
   const hint=(k,n)=>{let ok=0,nx=-1;for(let i=0;i<n;i++){if(lkOk(k,i,w))ok++;else if(nx<0)nx=i}return nx<0?'':'<small class="lkh">🔒 '+ok+'/'+n+' · próxima: “'+lkAchNm(lkReq(k,nx,w))+'”</small>'};
@@ -3798,7 +3811,7 @@ function qlDetect(){const mob=matchMedia('(pointer:coarse)').matches||/Android|i
 // aplica a qualidade gráfica q (resolução, sombras, contorno, efeitos)
 function qlApply(q,quiet){QL=q;const mob=matchMedia('(pointer:coarse)').matches;
   RES=[240,320,mob?480:720][q];OLV=q>0?1:0;SHV=q==2&&!mob?1:0;FXV=q>0?1:0;GRV=q>0?1:0;NATV=q==2?1:q==1?2:0;ELOD=[.4,.65,1][q];
-  if(quiet)return;try{rs();camApply();shApply();GRS.forEach(m=>m.visible=!!GRV);const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c);if(NATV)natLoad();if(q>0)n2Load();emLod()}catch(e){console.warn(e)}}
+  if(quiet)return;try{rs();camApply();shApply();GRS.forEach(m=>m.visible=!!GRV);const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c);if(NATV)natLoad();n2Load();emLod()}catch(e){console.warn(e)}}
 // aplica o tamanho do HUD
 function hudScale(){document.documentElement.style.setProperty('--hs',HUDS)}
 // salva as configurações
@@ -6779,7 +6792,7 @@ function trSyn(c,q,lm){const mg=trNear(c,6),pl=trNear(c,7);
 // 17/12: redistribuído entre as conquistas antigas e as novas, numa curva do começo ao fim (11 fáceis, 13 de fases/chefes iniciais, 9 do meio, 7 difíceis, 3 lendárias);
 // tema quando dá: verde = Guerreiro Verde, gelo = Muralha do Norte, capuz sombrio = Ninja, escudos = defesas, armaduras = chefes e o Difícil
 const LKA={co:[null,'k10','rk25','bo1','ben100','gup10','lv3','gbt1','cm2','gdd25','hs3','grn50','gpg10000','f5a','lv6','gcr5000'],
-  ou:[null,'lv4','rk50','grn10','f3a','drp25','ef1','ev1','gml30','k1'],a:[null,'#c','f2a','bw6','bw14'],b:[null,'ee1','par25','f4a','gpr250','hs5','par100'],
+  ou:[null,'lv4','rk50','grn10','f3a','drp25','ef1','ev1','gml30','k1','c0','c0','c0','c1','c1','c1','c2','c3','c4','c5','c6','c7','c7','c7','f7a','bo5','gms9','hs9'],a:[null,'#c','f2a','bw6','bw14'],b:[null,'ee1','par25','f4a','gpr250','hs5','par100'],
   ar:[null,'tm5','bo5','f6a','f7a','f8a','hs9','eb25','ea25','gms9','gml60']};
 // regra antiga: quem já tinha liberado alguma aparência com ela continua com ela — vale a conquista antiga liberada antes desta versão
 // (cada conquista guarda a hora em que saiu; save importado e sincronização levam a hora junto)
@@ -6787,10 +6800,11 @@ const LKA0={co:[null,'k10','rk25','cr1','lv2','par1','xp5','ee1','eb1','k100','b
   ou:[null,'lv3','k50','ex1','lv4','rk50','ef1','ev1','xp10','k1'],a:[null,'#c','cr50','bw6','bw14'],b:[null,'ee30','par25','eb25','ea1','ea25','par100'],
   ar:[null,'tm5','bh1','exm1','eh25','bi1','bo15','k500','rk100','lv6','lv7']},LKCUT=1797526045820;
 function lkVet(k,i){const id=LKA0[k]&&LKA0[k][i];if(!id||id=='#c'||typeof ACH_S=='undefined'||!ACH_S.u)return false;const v=ACH_S.u[id];return !!v&&(typeof v!='number'||v<LKCUT)}
+// trajes 10–23 = roupas principais das outras classes (conquista da classe dona); 24–27 = armaduras extras
 // o que cada conquista libera na aparência (aparece no cartão da conquista)
 function achRw(id){const r=[];for(const k in LKA)LKA[k].forEach((x,i)=>{if(!x||!(x==id||(x=='#c'&&/^c\d+$/.test(id))))return;const t=k=='co'?['Cor nova']:k=='ou'?['Traje',LKO[i]]:k=='a'?['Arma alternativa da classe']:k=='b'?['Escudo novo']:k=='ar'?['Armadura',ARMN[i-1]]:null;if(t)r.push(t.map(z=>'<span>'+z+'</span>').join(': '))});return r.length?'<small class="ac-rw">🎁 <span>Libera</span> '+r.join(' · ')+'</small>':''}
 // conquista que libera a opção i de k (co, ou, a, b) na classe w
-function lkReq(k,i,w){const L=LKA[k];let id=L&&L[i];if(id=='#c')id='c'+clsOf(w==null?LKE:w);return id||null}
+function lkReq(k,i,w){const L=LKA[k];let id=L&&L[i];if(k=='ou'&&i-10===(w==null?LKE:w))return null;if(id=='#c')id='c'+clsOf(w==null?LKE:w);return id||null}
 // nome da conquista pelo id
 function lkAchNm(id){const a=typeof ACH!='undefined'&&ACH.find(x=>x[0]===id);return a?a[2]:id}
 // a opção i de k está liberada?
@@ -8409,7 +8423,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão como .glb puro, sem base64/JSON (menos memória e CPU no celular)
-const SWV='1220a';
+const SWV='1222a';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -8562,7 +8576,7 @@ const AW2H=(()=>{const M={};for(const g of ASEG)M[g[2]]=g[0];for(const s of['L',
 const ab64=(T,s)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 // base (juntas, corpo e textura) e conjuntos, baixados sob demanda
 function armBase(){if(!ARM.bp)ARM.bp=fetch('modelos/arm_base.json').then(r=>r.json()).then(j=>{const tl=new THREE.TextureLoader(),tx=d=>{const t=tl.load(d);t.flipY=false;t.magFilter=t.minFilter=THREE.NearestFilter;t.encoding=THREE.LinearEncoding;return t};
-    ARM.mat=new THREE.MeshPhongMaterial({map:tx(j.tex),color:new THREE.Color(ARMC,ARMC,ARMC),emissiveMap:tx(j.emi),emissive:new THREE.Color(.8,.8,.8),specular:new THREE.Color(.35,.35,.35),shininess:45,skinning:true,side:THREE.DoubleSide});return ARM.base=j}).catch(e=>{ARM.bp=null;throw e});return ARM.bp}
+    ARM.mat=new THREE.MeshPhongMaterial({map:tx(j.tex),color:new THREE.Color(ARMC,ARMC,ARMC),emissiveMap:tx(j.emi),emissive:new THREE.Color(.8,.8,.8),specular:new THREE.Color(.35,.35,.35),shininess:45,skinning:true,side:THREE.DoubleSide});rouBias(ARM.mat,.014);return ARM.base=j}).catch(e=>{ARM.bp=null;throw e});return ARM.bp}
 function armSet(k){if(!ARM.sp[k])ARM.sp[k]=fetch('modelos/arm_'+k+'.json').then(r=>r.json()).then(j=>ARM.set[k]=j).catch(e=>{ARM.sp[k]=null;throw e});return ARM.sp[k]}
 // malha com ossos do corpo do herói (referência do esqueleto e da pose de ligação)
 function armBody(v){let b=null;v.scene.traverse(o=>{if(!b&&o.isSkinnedMesh&&o.skeleton&&o.skeleton.bones.some(x=>((x.userData&&x.userData.name)||x.name)=='Hips'))b=o});return b}
@@ -8600,11 +8614,12 @@ function rigFit(root,bm,src,SEG,W2H){const sk=bm.skeleton,bn=sk.bones.map(x=>(x.
   return geos}
 // encaixa um conjunto de armadura no herói (sexo sx): geometrias prontas para ligar em qualquer cópia
 function armFit(v,k){const key=v.sx+k;if(ARM.fit[key])return ARM.fit[key];const bm=armBody(v),B=ARM.base,S=ARM.set[k];if(!bm||!B||!S)return null;
-  return ARM.fit[key]=rigFit(v.scene,bm,{J:B.J,body:B.body,parts:S.p},ASEG,AW2H)}
+  const G=rigFit(v.scene,bm,{J:B.J,body:B.body,parts:S.p},ASEG,AW2H),J={};bm.skeleton.bones.forEach((b,i)=>J[(b.userData&&b.userData.name)||b.name]=new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(bm.skeleton.boneInverses[i]).invert()));
+  G.forEach(o=>{if(o.s=='Shoulder')rouPad(o.g,J,.9)});return ARM.fit[key]=G}
 // veste (k = 1..10) ou tira (0) a armadura do herói v; com armadura, roupa simples por baixo e sem cabelo (o capacete cobre)
 function armApply(v,k){if(!v||!v.hero)return;k=k|0;if(v.armK===k&&(k==0||v.arm)){if(v.arm)armHide(v);return}armOff(v);v.armK=k;if(!k)return;const id=ARMS[(k-1)%ARMS.length];
-  Promise.all([armBase(),armSet(id)]).then(()=>{if(v.armK!==k)return;const G=armFit(v,id),bm=armBody(v);if(!G||!bm)return;v.arm=G.map(o=>{const m=new THREE.SkinnedMesh(o.g,ARM.mat);m.frustumCulled=false;m.castShadow=true;m.userData.arm=1;bm.parent.add(m);m.bind(bm.skeleton,bm.bindMatrix);return m});
-    armHide(v)}).catch(e=>console.warn('armadura',e))}
+  Promise.all([armBase(),armSet(id)]).then(()=>{if(v.armK!==k)return;const G=armFit(v,id),bm=armBody(v);if(!G||!bm)return;v.arm=G.map(o=>{const m=new THREE.SkinnedMesh(o.g,ARM.mat);m.frustumCulled=false;m.castShadow=true;m.userData.arm=m.userData.racc=1;bm.parent.add(m);m.bind(bm.skeleton,bm.bindMatrix);return m});
+    armHide(v);if(v.cw>=0)rouWear(v,v.cw)}).catch(e=>console.warn('armadura',e))}
 // com armadura: roupa simples por baixo e sem cabelo (o capacete cobre)
 function armHide(v){v.armOn=1;for(const pk in v.parts)v.parts[pk].forEach(o=>o.visible=HP4.includes(pk));for(const n in v.hair)v.hair[n].visible=false;if(v.cac)for(const g of v.cac)if(g.userData.hat)g.visible=false}
 function armOff(v){if(v.arm){v.arm.forEach(m=>m.parent&&m.parent.remove(m));v.arm=null}if(v.armOn){v.armOn=0;if(v.cac)heroAccVis(v)}v.armK=0}
@@ -9385,14 +9400,153 @@ function acMat(c){return XAG.m[c]||(XAG.m[c]=new THREE.MeshLambertMaterial({colo
     const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(pf,3));q.setAttribute('normal',new THREE.BufferAttribute(nf,3));q.setAttribute('color',new THREE.BufferAttribute(cf,3));q.setIndex(new THREE.BufferAttribute(new Uint16Array(d(x)),1));q.computeBoundingSphere();XAG.g[k]=q}
   for(let i=0;i<60&&!(WG.kQuiver&&WG.kQuiver.attributes.position);i++)await new Promise(r=>setTimeout(r,200)); // espera a aljava/bomba do equip.json
   XAG.ok=1;for(const v of XAG.q)heroClsAcc(v,v.cw);XAG.q.clear()}catch(e){console.warn('acessórios',e)}})();
+// ---- Roupas das classes (22/12): cada classe tem a sua roupa principal (ROU, na ordem de W) e todas aparecem também na lista de trajes (lk.ou 10+).
+// Uma roupa = peças do herói (R_/P_) + placas de modelos/roupas.json (Modular Warrior, repintadas; ferramentas/armaduras/roupas.py) + tecidos feitos aqui:
+//   lo = tecido em volta do corpo (saia, tabardo, capa, faixa): o contorno sai do próprio corpo vestido (o ponto mais para fora em cada direção, com folga), então nada atravessa;
+//   sh = camada colada (manto, gola de pele): cópia dos triângulos da roupa, afastada na normal e com os mesmos pesos; sl = manga larga.
+// Abaixo do quadril o tecido segue 4 ossos de saia (rouSkel): a frente vai com a coxa que estiver mais à frente e as costas com a que estiver mais atrás (o joelho empurra o pano, não fura).
+// Tudo ganha pesos nos ossos do herói e vira uma malha só por material (pano e metal), guardada por sexo, roupa e cor. Cores: 'M' tecido da classe (ou a cor escolhida), 'D' mais escura, 'L' mais clara.
+// o = folga (oa = folga em cima, crescendo até o), fl = abertura, jag = barra rasgada, wv = ondas, tl = faixa inclinada.
+// Ângulo a: 0 = frente, + = direita do herói; alturas em metros no modelo masculino (rouH ajusta no feminino).
+var ROU={ok:0,d:{},fit:{},q:new Set(),mt:null};
+const RB1=['R_Body','R_Arms','R_Legs','R_Feet'],RB2=['R_Body','R_Arms','R_Legs','P_Feet'],RBH=RB1.concat('R_Hood'),RPR=['P_Body','P_Arms','P_Legs','R_Feet'];
+const rouBand=(c,t,k)=>(u,w)=>w>1-k?t:c,rouEdge=(c,t,k,e)=>(u,w)=>w>1-k||u<e||u>1-e?t:c;
+// ombreiras um pouco menores, em volta da junta do braço (as do pacote tapam o rosto nos golpes); J = juntas do herói
+function rouPad(g,J,k){const P=g.attributes.position;for(let i=0;i<P.count;i++){const j=J[P.getX(i)<0?'LeftUpperArm':'RightUpperArm'];P.setXYZ(i,j.x+(P.getX(i)-j.x)*k,j.y+(P.getY(i)-j.y)*k,j.z+(P.getZ(i)-j.z)*k)}return g}
+// cruz do tabardo (x, y no plano do peito)
+const rouCross=(c,t,g,y0)=>(u,w,x,y)=>Math.abs(x)<.022&&y<y0+.13&&y>y0-.2||Math.abs(x)<.085&&Math.abs(y-y0-.03)<.024?g:u<.09||u>.91||w>.955?t:c;
+const ROUP=[   // {n nome, p peças do herói, c cor do tecido, u roupa escura por baixo das placas (sem as tiras de couro), pl [[placas],[metal, borda, couro, joia]], lo, sh, sl, a acessórios (CACC), k peças rígidas}
+ {n:'Guardião da muralha',p:RB2,c:'M',u:0x20242e,pl:['I004C I004S I004G I004L I004F',[0xa4adbd,0x6f7a8e,0x6b4a30,0xbfe4ff]],a:[['aKnightHelm','h',0xffffff]],
+  lo:[{y:[1.03,.56],a:[-.62,.62],n:12,m:9,o:.03,f:rouEdge('M',0xd8dee8,.1,.09)},{y:[1.03,.56],a:[2.5,3.78],n:12,m:9,o:.03,f:rouEdge('M',0xd8dee8,.1,.09)},{y:[1.07,1.015],o:.04,m:1,n:24,f:u=>u<.03||u>.97?0xd8dee8:0x5a3a22},{cape:1,y:[1.44,.4],f:rouEdge('D','M',.05,.05)}]},
+ {n:'Duelista carmesim',p:RB1,c:0x8f2430,cl:1,pl:['B001C B001G',[0x59606e,0xb9a06a,0x3a2a24,0xffffff]],
+  lo:[{y:[1.05,.5],a:[.35,5.93],n:30,m:9,o:.024,fl:.16,f:rouEdge('M',0xc8a860,.07,.025)},{y:[1.1,1.01],o:.036,m:2,n:24,f:0x23252e},{y:[1.02,.66],a:[-.95,-.62],n:3,m:6,o:.05,f:rouBand(0x23252e,0xc8a860,.17)}]},
+ {n:'Fúria do urso',p:['P_Arms','P_Legs','R_Feet','P_Body'],c:0x5b3a28,pl:['B001G',[0x6d5a4a,0x3f342c,0x4b3322,0xffffff]],a:[['aBarbHat','h',0xffffff]],
+  sh:[{t:(x,y,z)=>y>1.4&&Math.abs(x)<.3,o:.018,fur:.05,f:0x6b4a32,g:0x8d6a48}],
+  lo:[{y:[1.04,.7],n:34,m:6,o:.03,jag:.07,fl:.14,f:(u,w,x,y,r)=>r>.5?0x6b4a32:0x573b28},{y:[1.09,1.0],o:.045,m:2,n:24,f:(u,w)=>u<.045||u>.955?0xc9a24a:0x33231a}]},
+ {n:'Batedor da mata',p:RBH,c:'M',a:[['q','c',0xffffff]],
+  sh:[{t:(x,y,z)=>y>1.36&&Math.abs(x)<.3,o:.02,f:'D',g:'M'}],
+  lo:[{y:[1.04,.68],a:[.22,6.06],n:32,m:7,o:.026,fl:.15,f:rouEdge('M',0xc9a86a,.09,.02)},{y:[1.09,1.03],o:.04,m:1,n:24,f:(u)=>u<.04||u>.96?0xc9a86a:0x4a3220}]},
+ {n:'Filho das feras',p:RPR,c:0x7a5a36,
+  sh:[{t:(x,y,z)=>y>1.37&&Math.abs(x)<.27,o:.016,fur:.055,f:0x8a7355,g:0xc2ab86}],k:['pena'],
+  lo:[{y:[1.05,.62],a:[-.5,.5],n:9,m:8,o:.03,jag:.05,f:rouBand('M',0xd9c9a0,.12)},{y:[1.05,.62],a:[2.64,3.64],n:9,m:8,o:.03,jag:.05,f:rouBand('M',0xd9c9a0,.12)},{y:[1.05,.84],n:32,m:4,o:.022,jag:.06,fl:.1,f:0x5a4028},{y:[1.1,1.02],o:.042,m:2,n:26,f:(u,w)=>Math.floor(u*26)%4==0?0xe8dcc0:0x3c2a1c}]},
+ {n:'Sombra silenciosa',p:RBH,c:0x34303f,k:['mascara'],cl:1,
+  sh:[{t:(x,y,z)=>y>1.4&&Math.abs(x)<.24,o:.022,f:0x8a1f2c,g:0x6a1622}],
+  lo:[{y:[1.05,.5],a:[2.05,4.23],n:14,m:9,o:.028,fl:.12,jag:.05,f:rouBand('M',0x8a1f2c,.07)},{y:[1.05,.78],a:[-.55,.55],n:8,m:5,o:.028,f:rouBand('M',0x8a1f2c,.12)},{y:[1.11,1.02],o:.04,m:2,n:24,f:(u,w)=>w>.5?0x8a1f2c:0x1c1a22}]},
+ {n:'Arquimago',p:['P_Body','P_Arms','R_Legs','P_Feet'],c:'M',a:[['aMageHat','h',0xffffff]],
+  lo:[{y:[1.36,1.02],o:.02,m:6,n:28,f:(u,w,x)=>Math.abs(x)<.03&&(u<.25||u>.75)?0xe2c164:'M'},{y:[1.03,.13],oa:.03,o:.085,m:16,n:32,fl:.17,wv:1,f:(u,w,x)=>w>.94?0xe2c164:(u<.055||u>.945)?'L':(u<.075||u>.925)?0xe2c164:'M'},{y:[1.09,1.01],o:.045,m:2,n:26,f:u=>u<.04||u>.96?0x8fe0ff:0xb8923c},{cape:1,y:[1.44,.3],oa:.05,o:.125,f:rouEdge('D',0xe2c164,.04,.04)}],
+  sh:[{t:(x,y,z)=>y>1.42&&Math.abs(x)<.25,o:.024,f:'D',g:'D'}],sl:{f:(w)=>w>.86?0xe2c164:'M'}},
+ {n:'Paladino do juramento',p:RB2,c:0xd9d2c2,u:0x3a3228,pl:['G005C G002S G005G G005L G005F',[0xcfc9bb,0xc4952e,0x9a7230,0xffe9a0]],a:[['aKnightHelm','h',0xffe7a0]],
+  lo:[{y:[1.33,.5],a:[-.6,.6],n:26,m:36,o:.02,f:rouCross('M',0xd9ac3c,0xd9ac3c,.8)},{y:[1.05,.5],a:[2.54,3.74],n:14,m:12,o:.03,f:rouEdge('M',0xd9ac3c,.07,.08)},{y:[1.09,1.02],o:.042,m:2,n:26,f:u=>u<.04||u>.96?0xfff2b8:0xa87a28},{cape:1,y:[1.44,.32],f:rouEdge('M',0xd9ac3c,.045,.045)}]},
+ {n:'Mestre do templo',p:['P_Arms','P_Legs','P_Feet','P_Body'],c:'M',k:['contas'],
+  lo:[{y:[1.04,.42],n:32,m:10,o:.026,fl:.13,wv:1,f:rouBand('M',0x8a2f1a,.09)},{y:[1.5,1.38],tl:-.17,a:[-1.45,1.45],n:20,m:3,o:.022,f:0x8a2f1a},{y:[1.5,1.38],tl:.17,a:[1.69,4.59],n:20,m:3,o:.022,f:0x8a2f1a},{y:[1.12,1.0],o:.04,m:3,n:26,f:0x8a2f1a},{y:[1.02,.6],a:[.5,.85],n:3,m:7,o:.05,f:rouBand(0x8a2f1a,0xe8c060,.15)}]},
+ {n:'Ceifador',p:['R_Body','R_Arms','R_Legs','P_Feet','R_Hood'],c:0x3a3448,cl:1,pl:['DS002S',[0xcfc6ae,0x8d846c,0x2c2636,0x9cff8a]],k:['cranio'],
+  lo:[{y:[1.05,.14],oa:.03,o:.085,m:16,n:34,fl:.15,jag:.09,wv:1,f:(u,w,x)=>u<.05||u>.95?0x6a3ab0:w>.9?0x211c2c:'M'},{y:[1.1,1.01],o:.044,m:2,n:26,f:0x211c2c},{cape:1,y:[1.42,.3],oa:.05,o:.125,jag:.1,f:rouEdge('D',0x6a3ab0,.0,.04)}],sl:{f:w=>w>.88?0x6a3ab0:'M'}},
+ {n:'Arauto do abismo',p:RB2,c:0x4a1626,u:0x1c1218,cl:1,pl:['DS002C DS002S DS002G DS002L DS002F',[0x3a2c38,0x8a1f3f,0x24161e,0xff5a7a]],k:['chifres'],
+  lo:[{y:[1.03,.42],a:[.55,5.73],n:30,m:11,o:.03,fl:.13,jag:.12,f:(u,w,x,y,r)=>w>.8?0x24161e:'M'},{y:[1.08,1.01],o:.042,m:2,n:26,f:u=>u<.04||u>.96?0xff5a7a:0x24161e}]},
+ {n:'Voz dos espíritos',p:RPR,c:'M',k:['cocar','ossos'],
+  sh:[{t:(x,y,z)=>y>1.39&&Math.abs(x)<.28,o:.018,f:0xb5533a,g:0xe0b050}],
+  lo:[{y:[1.05,.34],n:34,m:14,o:.036,fl:.14,f:(u,w)=>{const z=Math.abs((u*17)%1-.5);return w>.93?0xb5533a:w>.72&&w<.72+.14*z*2+.03?0xe0b050:'M'}},{y:[1.1,1.01],o:.042,m:2,n:26,f:u=>Math.floor(u*26)%3==0?0xe8dcc0:0x7a3b28}]},
+ {n:'Mestre de oficina',p:RPR,c:0xb59a74,cl:1,pl:['B001G',[0xc08a3e,0x7a5524,0x4a2f1c,0xffe08a]],k:['oculos','ombro'],
+  lo:[{y:[1.36,.56],a:[-.78,.78],n:18,m:20,o:.026,f:(u,w,x,y)=>u<.06||u>.94||w>.96?0x3f2716:(y<.86&&y>.74&&Math.abs(x)>.04)?(y>.845?0xc08a3e:0x5a3820):0x6e4527},{y:[1.09,1.02],o:.045,m:2,n:26,f:(u,w)=>u<.04||u>.96?0xc08a3e:Math.floor(u*26)%5==2?0x8a6a3a:0x33200f}]},
+ {n:'Caçador de presas',p:RBH,c:0x5e6b35,cl:1,a:[['b','q',0xffffff],['b2','q',0xffffff],['b3','q',0xd0c0b0]],
+  sh:[{t:(x,y,z)=>y>1.33&&Math.abs(x)<.3,o:.02,fur:.03,f:0x4c5a2c,g:0x7c7a42}],
+  lo:[{y:[1.04,.74],a:[.5,5.78],n:28,m:5,o:.026,jag:.04,fl:.12,f:rouBand(0x5a4228,0x3a2a18,.14)},{y:[1.45,1.33],tl:.16,a:[-1.35,1.35],n:20,m:2,o:.045,f:(u,w)=>Math.floor(u*20)%4==1?0xb08a4a:0x3a2a18}]},
+ // armaduras extras (só na lista de trajes)
+ {n:'Placas do Norte',p:RB2,c:0x3c5878,u:0x1e2a38,cl:1,pl:['I004C I004S I004G I004B I004L I004F',[0xb8d4e8,0x4c7298,0x2c4058,0xe8fbff]],
+  sh:[{t:(x,y,z)=>y>1.44&&Math.abs(x)<.2,o:.05,fur:.05,f:0xe4ecf2,g:0xc4d2de}],lo:[{cape:1,y:[1.4,.36],f:rouEdge('M',0xe4ecf2,.07,.06)}]},
+ {n:'Placas de obsidiana',p:RB2,c:0x1c1c24,u:0x141418,cl:1,pl:['DS002C DS002S DS002G DS002B DS002L DS002F',[0x2c2e3a,0xc4472a,0x18181e,0xffb04a]],lo:[{y:[1.0,.6],a:[2.5,3.78],n:12,m:8,o:.05,jag:.08,f:rouBand('M',0xc4472a,.08)}]},
+ {n:'Cavaleiro esmeralda',p:RB2,c:0x1f5a40,u:0x14261e,cl:1,pl:['G005C G005S G005G G005B G005L G005F',[0x3f9a6c,0xd8dee4,0x5a4a2c,0xc8ffd8]],lo:[{cape:1,y:[1.44,.36],f:rouEdge('M',0xd8dee4,.05,.05)}]},
+ {n:'Guarda real',p:RB2,c:0x2c4a9a,u:0x1c2440,cl:1,pl:['B001C G002S B001G B001L B001F',[0xc6cad6,0xc4952e,0x2a3f80,0xfff0b0]],lo:[{y:[1.05,.52],a:[-.6,.6],n:12,m:10,o:.034,f:(u,w)=>u<.09||u>.91||w>.93?0xd2a640:u<.5?'M':0xe6e8ee},{y:[1.05,.52],a:[2.54,3.74],n:12,m:10,o:.034,f:rouEdge('M',0xd2a640,.07,.09)},{y:[1.09,1.02],o:.045,m:2,n:26,f:0xd2a640}]}];
+// esqueleto da roupa: os ossos do herói + 4 ossos de saia (frente/costas da coxa e do joelho para baixo), calculados na hora de desenhar
+const ROUM=[0,1,2,3,4,5,6].map(()=>new THREE.Matrix4()),ROUW=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
+function rouSkel(bm){const S0=bm.skeleton,by={},I=new THREE.Matrix4(),X=[0,1,2,3].map(()=>new THREE.Bone());S0.bones.forEach((b,i)=>by[(b.userData&&b.userData.name)||b.name]=[b,S0.boneInverses[i]]);
+  const S=new THREE.Skeleton(S0.bones.concat(X),S0.boneInverses.concat(X.map(()=>I))),jp=n=>new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(by[n][1]).invert()),hy=jp('LeftUpperLeg'),ky=jp('LeftLowerLeg'),up=S.update;
+  S.update=function(){const [A,V,L,P,Q]=ROUM,[u,k,f]=ROUW,H=by.Hips;A.multiplyMatrices(H[0].matrixWorld,H[1]);V.copy(A).invert();let tf=0,tb=0,sf=-9,sb=9;
+    for(const s of ['Left','Right']){u.setFromMatrixPosition(by[s+'UpperLeg'][0].matrixWorld).applyMatrix4(V);k.setFromMatrixPosition(by[s+'LowerLeg'][0].matrixWorld).applyMatrix4(V);f.setFromMatrixPosition(by[s+'Foot'][0].matrixWorld).applyMatrix4(V);
+      f.sub(k);k.sub(u);const a=Math.atan2(-k.z,-k.y),b=Math.atan2(-f.z,-f.y);tf=Math.max(tf,a);tb=Math.min(tb,a);sf=Math.max(sf,b);sb=Math.min(sb,b)}
+    tf=Math.min(tf,1.9);tb=Math.max(tb,-1.3);sf=Math.max(0,Math.min(sf,1.6));sb=Math.max(Math.min(0,sb),tb-.35);const c=by.LeftUpperLeg[0].scale;
+    [[tf,sf],[tb,sb]].forEach(([a,b],i)=>{P.makeRotationX(a).scale(c).setPosition(0,hy.y,hy.z).multiply(Q.makeTranslation(0,-hy.y,-hy.z));L.multiplyMatrices(A,P);X[i*2].matrixWorld.copy(L);
+      P.makeRotationX(b-a).setPosition(0,ky.y,ky.z).multiply(Q.makeTranslation(0,-ky.y,-ky.z));X[i*2+1].matrixWorld.multiplyMatrices(L,P)});up.call(this)};return S}
+// folga de profundidade em metros: a peça é testada como se estivesse d mais perto da câmera (a roupa de baixo e a perna não furam), sem mudar o desenho
+function rouBias(m,d){const b=m.onBeforeCompile;m.onBeforeCompile=function(sh){b.apply(this,arguments);sh.vertexShader=sh.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n{vec4 rq=projectionMatrix*vec4(mvPosition.xyz*(1.-'+d.toFixed(4)+'/max(.1,length(mvPosition.xyz))),1.);gl_Position.z=rq.z/rq.w*gl_Position.w;}')};
+  m.customProgramCacheKey=()=>'rou'+d;return m}
+// material do pano e do metal (cor por vértice)
+function rouMats(){return ROU.mt||(ROU.mt=[rouBias(new THREE.MeshLambertMaterial({vertexColors:true,skinning:true,side:THREE.DoubleSide}),.022),rouBias(new THREE.MeshPhongMaterial({vertexColors:true,skinning:true,side:THREE.DoubleSide,specular:0x2c2c2c,shininess:38}),.014)])}
+// qual roupa o herói usa: a da classe w ou a escolhida na lista (−1 = traje antigo ou armadura)
+function rouId(v,w){if(w<0)return -1;const lk=v.lkS||(v===VRMS.v||!VRMS.v?lkGet(w):null)||{};return lk.ar>0?-1:!(lk.ou>0)?(ROUP[w]?w:-1):lk.ou>=10&&ROUP[lk.ou-10]?lk.ou-10:-1}
+// cor do tecido principal da roupa id para a classe w (a cor escolhida ganha)
+function rouCol(v,w,id){const lk=v.lkS||(v===VRMS.v||!VRMS.v?lkGet(w):null)||{},c=LKC[lk.co|0],R=ROUP[id];return c!=null?c:typeof R.c=='number'?R.c:(HOUT[clsOf(id)]||HOUTN)[1]}
+// monta (ou pega pronta) a geometria da roupa: [pano, metal]
+function rouFit(v,id,col,R=ROUP[id]){const key=v.sx+'|'+id+'|'+col;if(ROU.fit[key])return ROU.fit[key];const bm=armBody(v);if(!bm||!ARM.base)return null;
+  const sk=bm.skeleton,bn=sk.bones.map(x=>(x.userData&&x.userData.name)||x.name),bi={};bn.forEach((n,i)=>bi[n]=i);['F','FL','T','TL'].forEach((n,i)=>bi[n]=bn.length+i);const J={};bn.forEach((n,i)=>J[n]=new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()));
+  const H=J.Neck.y/1.52,cM=new THREE.Color(col),hx=c=>c=='M'?cM:c=='D'?cM.clone().multiplyScalar(.62):c=='L'?cM.clone().lerp(new THREE.Color(1,1,1),.35):new THREE.Color(c),
+    mk=()=>({p:[],n:[],c:[],i:[],w:[],x:[]}),O=[mk(),mk()],CC={},cl=c=>CC[c]||(CC[c]=hx(c));
+  const vt=(o,p,n,c,W)=>{const k=o.p.length/3;o.p.push(p[0],p[1],p[2]);o.n.push(n[0],n[1],n[2]);o.c.push(c.r,c.g,c.b);let s=0;for(const e of W)s+=e[1];for(let j=0;j<4;j++){const e=W[j];o.i.push(e?bi[e[0]]||0:0);o.w.push(e?e[1]/s:0)}return k};
+  // placas
+  if(R.pl){const [ks,cs]=R.pl,pt=ks.split(' ').map(k=>ROU.d[k]).filter(Boolean),C4=cs.map(c=>hx(c));for(const {s,g} of rigFit(v.scene,bm,{J:ARM.base.J,body:ARM.base.body,parts:pt},ASEG,AW2H)){if(/S$/.test(s))rouPad(g,J,.84);const o=O[1],b=o.p.length/3,A=g.attributes,n=A.position.count;
+    for(let i=0;i<n;i++){const c=C4[Math.round(A.uv.array[i*2]*65535/16384)]||C4[0];o.c.push(c.r,c.g,c.b)}for(const [k,a] of [['p',A.position],['n',A.normal],['i',A.skinIndex],['w',A.skinWeight]])for(let i=0;i<a.array.length;i++)o[k].push(a.array[i]);for(const x of g.index.array)o.x.push(x+b)}}
+  // contorno do corpo vestido: para cada altura e direção, o ponto mais para fora (sem braços e cabeça)
+  const NA=48,DY=.02,NY=80,sup=Array.from({length:NY},()=>new Float32Array(NA)),ZC=.03,CS=[...Array(NA)].map((_,a)=>[Math.sin(a/NA*6.2832),-Math.cos(a/NA*6.2832)]);
+  const put=(x,y,z,arm)=>{if(arm||y<0||y>=NY*DY)return;const k=Math.floor(y/DY);for(let q=Math.max(0,k-1);q<=Math.min(NY-1,k+1);q++){const S=sup[q];for(let a=0;a<NA;a++){const d=x*CS[a][0]+(z-ZC)*CS[a][1];if(d>S[a])S[a]=d}}};
+  const isArm=n=>/Arm|Hand|Thumb|Index|Middle|Ring|Little|Head/.test(n),src=[];v.scene.traverse(o=>{if(!o.isSkinnedMesh||o.userData.arm||o.userData.rou)return;const nm=((o.userData&&o.userData.name)||o.name).replace(/_\d+$/,'');if(R.p.includes(nm)||nm=='Corpo')src.push([o,nm])});
+  for(const [o] of src){const A=o.geometry.attributes,P=A.position,bb=o.skeleton.bones.map(x=>isArm((x.userData&&x.userData.name)||x.name));for(let i=0;i<P.count;i++){let b=0,w=-1;for(let c=0;c<4;c++){const q=A.skinWeight.getComponent?A.skinWeight.getComponent(i,c):A.skinWeight.array[i*4+c];if(q>w){w=q;b=A.skinIndex.array[i*4+c]}}put(P.getX(i),P.getY(i),P.getZ(i),bb[b]||Math.abs(P.getX(i))>.23)}}
+  {const o=O[1];for(let i=0;i<o.p.length/3;i++)put(o.p[i*3],o.p[i*3+1],o.p[i*3+2],isArm(bn[o.i[i*4]])||Math.abs(o.p[i*3])>.27)}
+  if(R.arm)for(const {s,g} of ARM.fit[v.sx+R.arm]||[])if(!/Shoulder|Gaunt|Head/.test(s)){const P=g.attributes.position;for(let i=0;i<P.count;i++)put(P.getX(i),P.getY(i),P.getZ(i))}
+  // raio na direção a (envoltória convexa: a menor reta de apoio que limita a direção)
+  const rad=(y,a)=>{const S=sup[Math.max(0,Math.min(NY-1,Math.floor(y/DY)))];let r=9;for(let b=0;b<NA;b++){const d=Math.cos(a-b/NA*6.2832);if(d>.25&&S[b]>0){const q=S[b]/d;if(q<r)r=q}}return r>8?.12:r};
+  const ss=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+  // pesos do tecido em (x, y): coluna em cima, pernas embaixo do quadril (lg = quanto segue as pernas)
+  const wt=(x,y,z,lg)=>{const T=[['Hips',J.Hips.y+.03],['Spine',(J.Spine.y+J.Chest.y)/2],['Chest',(J.Chest.y+J.UpperChest.y)/2],['UpperChest',J.UpperChest.y+.05]];
+    if(y>=T[3][1])return[['UpperChest',1]];for(let k=2;k>=0;k--)if(y>=T[k][1]){const f=(y-T[k][1])/(T[k+1][1]-T[k][1]);return[[T[k][0],1-f+1e-4],[T[k+1][0],f]]}
+    const L=ss(1*H,.86*H,y)*lg,rr=Math.hypot(x,z)||1,f=ss(.05,.6,-z/rr),b=ss(.05,.6,z/rr),d=Math.max(0,1-f-b),q=ss(.62*H,.46*H,y),S=x>0?'Right':'Left',W=[['Hips',1-L+1e-4],['F',L*f*(1-q)],['FL',L*f*q],['T',L*b*(1-q)],['TL',L*b*q],[S+'UpperLeg',L*d*(1-q*.5)],[S+'LowerLeg',L*d*q*.5]];
+    return W.filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4)};
+  for(let G of R.lo||[]){if(G.cape)G=Object.assign({a:[2.02,4.26],n:16,m:14,o:.05,fl:.1,wv:1},G);const [a0,a1]=G.a||[0,6.2832],n=G.n,m=G.m,full=!G.a,P=[],mono=G.y[1]<.95;
+    for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;let rm=0;const c=[];const tp=G.cape?.55:1;for(let j=0;j<=m;j++){const w=j/m,ce=G.cape?(a-3.14)*(tp+(1-tp)*Math.min(1,w*2.5))+3.14:a,sa=Math.sin(ce),ca=-Math.cos(ce);
+        let y=(G.y[0]+(G.y[1]-G.y[0])*w)*H;let r=rad(y,ce);if(G.tl){y+=G.tl*Math.sin(ce);r=rad(y,ce)}if(mono){if(y<J.Hips.y+.12||G.cape)r=Math.max(r,rm);rm=r}
+        r+=(G.oa?G.oa+(G.o-G.oa)*ss(G.cape?.2:0,G.cape?.55:.35,w):G.o)+(G.fl||0)*w*w*.9+(G.wv?.012*w*Math.sin(ce*9):0);if(G.jag&&j==m)y+=(nh(i*3+(id|0),71)-.35)*G.jag;c.push([r*sa,y,ZC+r*ca,w,i/n])}P.push(c)}
+    const nr=(i,j)=>{const w=q=>full?(q+n)%n:Math.max(0,Math.min(n,q)),A=P[w(i-1)][j],B=P[w(i+1)][j],C=P[i%(full?n:n+1)][Math.max(0,j-1)],D=P[i%(full?n:n+1)][Math.min(m,j+1)],u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],q=[D[0]-C[0],D[1]-C[1],D[2]-C[2]];let N=[u[1]*q[2]-u[2]*q[1],u[2]*q[0]-u[0]*q[2],u[0]*q[1]-u[1]*q[0]];const l=Math.hypot(...N)||1,p=P[i][j],s=N[0]*p[0]+N[2]*(p[2]-ZC)<0?-1:1;return N.map(x=>x*s/l)};
+    const lg=1,o=O[0];for(let i=0;i<n;i++)for(let j=0;j<m;j++){const A=P[i][j],B=P[i+1][j],C=P[i+1][j+1],D=P[i][j+1],x=(A[0]+C[0])/2,y=(A[1]+C[1])/2/H,u=(i+.5)/n,w=(j+.5)/m,c=cl(typeof G.f=='function'?G.f(u,w,x,y,nh(i*31+j,17)):G.f);if(!c)continue;
+      const k=[[A,i,j],[B,i+1,j],[C,i+1,j+1],[D,i,j+1]].map(([p,a,b])=>vt(o,p,nr(a,b),c,wt(p[0],p[1],G.cape?1:p[2]-ZC,lg)));o.x.push(k[0],k[1],k[2],k[0],k[2],k[3])}}
+  // camadas coladas no corpo (manto, pele)
+  for(const G of R.sh||[])for(const [m,nm] of src){if(!/_Body|_Arms/.test(nm))continue;const g=m.geometry,A=g.attributes,ix=g.index?g.index.array:null,N=ix?ix.length:A.position.count,mb=m.skeleton.bones.map(x=>(x.userData&&x.userData.name)||x.name),o=O[0],gw=(i,c)=>A.skinWeight.getX?[A.skinWeight.getX(i),A.skinWeight.getY(i),A.skinWeight.getZ(i),A.skinWeight.getW(i)][c]:0;
+    for(let t=0;t<N;t+=3){const V=[0,1,2].map(q=>ix?ix[t+q]:t+q),Q=V.map(i=>[A.position.getX(i),A.position.getY(i),A.position.getZ(i)]);if(!Q.every(q=>G.t(q[0],q[1]/H,q[2])))continue;const Nn=V.map(i=>[A.normal.getX(i),A.normal.getY(i),A.normal.getZ(i)]),r=nh(t,23),c=cl(r>.55?G.g:G.f),W=V.map(i=>[0,1,2,3].map(q=>[mb[A.skinIndex.array[i*4+q]],gw(i,q)]).filter(e=>e[1]>0)),
+        E=Q.map((q,j)=>q.map((x,e)=>x+Nn[j][e]*G.o)),k=E.map((e,j)=>vt(o,e,Nn[j],c,W[j]));o.x.push(...k);
+      if(G.fur&&r>.68){const f=G.fur*(.7+r*.7),a=[0,1,2].map(e=>(E[0][e]+E[1][e]+E[2][e])/3+(Nn[0][e]+Nn[1][e]+Nn[2][e])/3*f*.7);a[1]-=f*.55;const kk=vt(o,a,Nn[0],cl(G.g),W[0]);for(let j=0;j<3;j++)o.x.push(k[j],k[(j+1)%3],kk)}}}
+  // mangas largas
+  if(R.sl)for(const [S,sg] of [['Left',-1],['Right',1]]){const E=J[S+'LowerArm'],Hd=J[S+'Hand'],n=14,m=7,o=O[0],P=[];for(let i=0;i<=n;i++){const a=i/n*6.2832,c=[];for(let j=0;j<=m;j++){const w=j/m,x=E.x+(Hd.x-E.x)*(-.45+w*1.38),r=.062+w*w*.05,dn=Math.max(0,-Math.cos(a))*w*w*.07;c.push([x,E.y+Math.cos(a)*r-dn,E.z+Math.sin(a)*r])}P.push(c)}
+    const W=x=>{const f=ss(-.05,.05,(x-E.x)*sg);return[[S+'UpperArm',1-f+1e-4],[S+'LowerArm',f+1e-4]]};for(let i=0;i<n;i++)for(let j=0;j<m;j++){const c=cl(R.sl.f((j+.5)/m)),k=[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]].map((p,q)=>{const a=(i+(q==1||q==2?1:0))/n*6.2832;return vt(o,p,[0,Math.cos(a),Math.sin(a)],c,W(p[0]))});o.x.push(k[0],k[1],k[2],k[0],k[2],k[3])}}
+  return ROU.fit[key]=O.map(o=>{if(!o.x.length)return null;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(o.p),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(o.n),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(o.c),3));
+    g.setAttribute('skinIndex',new THREE.BufferAttribute(new Uint16Array(o.i),4));g.setAttribute('skinWeight',new THREE.BufferAttribute(new Float32Array(o.w),4));g.setIndex(o.p.length/3>65535?new THREE.BufferAttribute(new Uint32Array(o.x),1):new THREE.BufferAttribute(new Uint16Array(o.x),1));g.computeBoundingSphere();return g})}
+// peças rígidas presas a um osso (frente = +z): [osso, peças do MG]
+const ROUK=(()=>{const S=(r,a=8,b=6)=>new THREE.SphereGeometry(r,a,b),K=(r,h,n=5)=>new THREE.ConeGeometry(r,h,n),T=(r,t,a=6.2832)=>new THREE.TorusGeometry(r,t,5,16,a),B=(x,y,z)=>new THREE.BoxGeometry(x,y,z),PI=Math.PI;
+  return{pena:()=>['Head',[[T(.098,.008),0,.145,-.005,PI/2,0,0,1,1.08,1,0x5a3a22],...[0,1,2].map(i=>[K(.016,.17,4),-.085+i*.012,.2-i*.012,-.05-i*.03,-.5,0,.35+i*.12,1,1,.3,[0xe8dcc0,0xb5533a,0x3a2a1c][i]])]],
+    mascara:()=>['Head',[[new THREE.SphereGeometry(.09,14,5,0,PI,PI*.47,PI*.3),0,.075,-.002,0,0,0,.94,1.1,1.13,0x1c1a22]]],
+    contas:()=>['UpperChest',[...Array(15).keys()].map(i=>{const a=(i/14-.5)*3.5;return[S(.017,7,5),Math.sin(a)*.115,.14-Math.cos(a)*.13,.125+Math.cos(a)*.028-Math.abs(Math.sin(a))*.05,0,0,0,1,1,1,i==7?0xe8c060:0x5a2a18]})],
+    cranio:()=>['Hips',[[S(.045,9,7),0,.1,.185,0,0,0,1,1.05,.85,0xe8e0c8],[B(.045,.03,.035),0,.06,.195,0,0,0,1,1,1,0xe8e0c8],...[-1,1].map(s=>[S(.013,6,5),s*.017,.1,.222,0,0,0,1,1,.6,0x7dff6a])]],
+    chifres:()=>['Head',[-1,1].flatMap(s=>[[K(.026,.1,7),s*.085,.2,.02,0,0,-s*1.0,1,1,1,0x2a2028],[K(.017,.13,7),s*.135,.262,.02,0,0,-s*.15,1,1,1,0x8a1f3f]])],
+    cocar:()=>['Head',[[T(.1,.012),0,.14,-.005,PI/2,0,0,1,1.08,1,0xb5533a],...[...Array(7).keys()].map(i=>{const a=(i-3)*.42;return[K(.022,.2,4),Math.sin(a)*.12,.2+Math.cos(a)*.06,-.055,-.25,0,-a*.75,1,1,.3,[0xe8dcc0,0xe0b050,0xb5533a][i%3]]})]],
+    ossos:()=>['UpperChest',[...Array(9).keys()].map(i=>{const a=(i/8-.5)*2.5;return[K(.011,.06,5),Math.sin(a)*.12,.05-Math.cos(a)*.09,.135+Math.cos(a)*.025-Math.abs(Math.sin(a))*.04,PI,0,0,1,1,1,0xeee4cc]})],
+    oculos:()=>['Head',[[T(.1,.01),0,.15,-.005,PI/2,0,0,1,1.08,1.4,0x3f2716],...[-1,1].flatMap(s=>[[T(.028,.009),s*.034,.155,.108,0,s*.25,0,1,1,1.6,0xc08a3e],[S(.024,8,6),s*.034,.155,.104,0,0,0,1,1,.45,0x8fe0ff]])]],
+    ombro:()=>['LeftUpperArm',[[new THREE.SphereGeometry(.085,10,5,0,PI*2,0,PI*.5),.04,.02,0,0,0,0,1.15,.85,1.15,0xc08a3e],[S(.018,6,5),.04,.095,0,0,0,0,1,.6,1,0x7a5524]]]}})();
+// baixa as placas e a base e veste quem estava esperando
+(async()=>{try{await window.__late;const [r]=await Promise.all([fetch('modelos/roupas.json'),armBase()]);if(!r.ok)throw new Error(r.status);ROU.d=(await r.json()).m;ROU.ok=1;for(const v of ROU.q)rouWear(v,v.cw);ROU.q.clear()}catch(e){console.warn('roupas',e)}})();
+// tira a roupa da classe do herói v
+function rouOff(v){if(v.rou)v.rou.forEach(m=>m.parent&&m.parent.remove(m));if(v.rouS)v.rouS.dispose();v.rou=v.rouK=v.rouS=null}
+// capa macia da classe para os trajes antigos e as armaduras (a rígida do CACC atravessava as pernas e as placas); null = classe sem capa ou armadura ainda baixando
+function rouCape(v,w){const c=w>=0&&(CACC[w]||[]).find(e=>/Cape$/.test(e[0]));if(!c||v.armK&&!v.arm)return null;const p=Object.keys(v.parts).filter(k=>v.parts[k][0].visible),arm=v.arm?ARMS[(v.armK-1)%ARMS.length]:0;
+  return{id:'capa'+w+'/'+(arm||p.join('')),p,arm,c:c[2],lo:[{cape:1,y:[1.44,.42],o:arm?.07:.05,f:rouBand('M','D',.05)}]}}
+// veste no herói v a roupa certa para a classe w (chamada pelo heroClsAcc)
+function rouWear(v,w){let id=rouId(v,w),R=ROUP[id],col;if(id<0){R=rouCape(v,w);if(!R){rouOff(v);return}id=R.id;col=R.c}if(!ROU.ok){ROU.q.add(v);return}if(R.id==null)col=rouCol(v,w,id);const key=id+'|'+col;if(v.rouK===key)return;rouOff(v);const G=rouFit(v,id,col,R),bm=armBody(v);if(!G||!bm)return;v.rouK=key;v.rou=[];const M=rouMats(),SK=v.rouS=rouSkel(bm);
+  G.forEach((g,i)=>{if(!g)return;const m=new THREE.SkinnedMesh(g,M[i]);m.frustumCulled=false;m.castShadow=true;m.userData.rou=m.userData.racc=1;bm.parent.add(m);m.bind(SK,bm.bindMatrix);v.rou.push(m)});
+  for(const k of R.k||[]){const [b,P]=ROUK[k](),B=v.B[b];if(!B)continue;const g=new THREE.Mesh(ROU['k'+k]||(ROU['k'+k]=MG(P)),acMat(0xffffff));g.rotation.y=Math.PI;g.frustumCulled=false;g.castShadow=true;g.userData.racc=1;B.add(g);v.rou.push(g)}}
 // roupa própria da classe w (HOUTW) por cima da linha comum do HOUT: troca as peças só sem traje/armadura escolhidos e o tecido só sem cor escolhida
-function heroWCloth(v,w){const O=HOUTW[w];if(!O||!v.mats)return;const lk=v.lkS||(v===VRMS.v||!VRMS.v?lkGet(w):null)||{};
-  if(!(lk.ou>0)&&!(lk.ar>0)){for(const k in v.parts)v.parts[k].forEach(o=>o.visible=O[0].includes(k));heroHair(v)}if(LKC[lk.co|0]==null)for(const k of['RoupaR','RoupaP']){const m=v.mats[k];if(m){m.userData.u.uCls.value.setHex(O[1]);m.userData.u.uAmt.value=O[2]}}}
+function heroWCloth(v,w){const id=rouId(v,w),U=id>=0&&ROUP[id].u,O=id>=0?[ROUP[id].p,U||rouCol(v,w,id),1]:HOUTW[w];if(!O||!v.mats)return;const lk=v.lkS||(v===VRMS.v||!VRMS.v?lkGet(w):null)||{};
+  if(id>=0||!(lk.ou>0)&&!(lk.ar>0)){for(const k in v.parts)v.parts[k].forEach((o,j)=>o.visible=O[0].includes(k)&&!(U&&k=='R_Body'&&j));heroHair(v)}if(id>=0||LKC[lk.co|0]==null)for(const k of['RoupaR','RoupaP']){const m=v.mats[k];if(m){m.userData.u.uCls.value.setHex(O[1]);m.userData.u.uAmt.value=O[2]}}}
 // veste os acessórios da classe w no herói v (w<0: nenhum)
-function heroClsAcc(v,w){if(!v||!v.hero||!v.B||!v.B.Head)return;v.cw=w;heroWCloth(v,w);if(!XAG.ok){XAG.q.add(v);return}
-  if(v.cac&&v.cacW===w){heroAccVis(v);return}if(v.cac)v.cac.forEach(o=>o.parent&&o.parent.remove(o));v.cac=[];v.cacW=w;v.hatOn=0;
+function heroClsAcc(v,w){if(!v||!v.hero||!v.B||!v.B.Head)return;v.cw=w;heroWCloth(v,w);rouWear(v,w);const ri=rouId(v,w),wk=w+'|'+ri;if(!XAG.ok){XAG.q.add(v);return}
+  if(v.cac&&v.cacW===wk){heroAccVis(v);return}if(v.cac)v.cac.forEach(o=>o.parent&&o.parent.remove(o));v.cac=[];v.cacW=wk;v.hatOn=0;
   const ch=v.B.UpperChest||v.B.Chest||v.B.Spine;
-  for(const [k,b,c] of CACC[w]||[]){const g=new THREE.Group();g.rotation.y=Math.PI;g.userData.racc=1;let m;
+  for(const [k,b,c] of (ri>=0?ROUP[ri].a:CACC[w])||[]){if(/Cape$/.test(k))continue;const g=new THREE.Group();g.rotation.y=Math.PI;g.userData.racc=1;let m;
     if(k=='q'||k[0]=='b'){const G=WG[k=='q'?'kQuiver':'kSmoke'];if(!G||!G.attributes.position)continue;m=new THREE.Mesh(G,acMat(c));
       if(k=='q'){m.scale.setScalar(.55);m.position.set(.07,.06,-.19);m.rotation.set(.3,0,-.5)}else{const P={b:[.19,.06,.04,.55],b2:[-.19,.06,.04,.5],b3:[.07,.06,-.15,.5],b4:[-.11,.15,.17,.38],b5:[0,.07,.18,.38],b6:[.11,-.01,.17,.38]}[k]||[.15,-.02,.12,.42];m.scale.setScalar(P[3]);m.position.set(P[0],P[1],P[2])}}   // b, b2, b3 = cinto de bombas do Armadilheiro
     else{const G=XAG.g[k];if(!G)continue;m=new THREE.Mesh(G,acMat(c));
