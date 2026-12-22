@@ -4,7 +4,7 @@
 // Precisa do playwright (require('playwright')). O jogo é servido direto da pasta do repositório (sem servidor);
 // se LAB_NM apontar para uma node_modules com three@0.128, three-vrm e meshoptimizer, as bibliotecas da CDN saem dali (rede fechada).
 // LAB_HTML = outro index.html (cópia fixa de uma versão); LAB_HU = JSON que troca parâmetros dos perfis noob/mediano/pro (tabela HU do lab-bot.js).
-// Mexidas para testar valores sem tocar no jogo: LAB_SBS / LAB_SB / LAB_DIFK / LAB_DLT / LAB_PHK / LAB_SBM / LAB_EGR (EZG do jogo) / LAB_BCAP (JSON) viram window.ARENA_*; LAB_TAG marca as runs.
+// Mexidas para testar valores sem tocar no jogo: LAB_SBS / LAB_SB / LAB_DIFK / LAB_DLT / LAB_PHK / LAB_SBM / LAB_EGR (EZG do jogo) / LAB_BCAP / LAB_LVK (JSON) viram window.ARENA_*; LAB_TAG marca as runs.
 // O jogo roda acelerado: o laço é chamado direto (loopBody com passos de 50 ms) e a tela não desenha.
 const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
 const ROOT=path.resolve(__dirname,'..'),NM=process.env.LAB_NM||'';
@@ -21,7 +21,7 @@ async function open(){const b=await chromium.launch({args:['--use-gl=swiftshader
   if(NM)for(const [r,f] of LIBS)await pg.route(r,q=>q.fulfill({path:path.join(NM,f)}));
   await pg.route('http://lab.local/**',q=>{const u=new URL(q.request().url());let f=decodeURIComponent(u.pathname);if(f=='/'||f=='/index.html')return q.fulfill({body:html,contentType:'text/html'});
     const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp))return q.fulfill({status:404,body:''});q.fulfill({path:fp,contentType:MIME[path.extname(fp).toLowerCase()]||'application/octet-stream'})});
-  const env={};for(const k of['SBS','DIFK','DLT','PHK','SB','SBM','EGR','BCAP'])if(process.env['LAB_'+k])env['ARENA_'+k]=JSON.parse(process.env['LAB_'+k]);if(process.env.LAB_HU)env.LAB_HU=JSON.parse(process.env.LAB_HU);
+  const env={};for(const k of['SBS','DIFK','DLT','PHK','SB','SBM','EGR','BCAP','LVK'])if(process.env['LAB_'+k])env['ARENA_'+k]=JSON.parse(process.env['LAB_'+k]);if(process.env.LAB_HU)env.LAB_HU=JSON.parse(process.env.LAB_HU);
   await pg.addInitScript(e=>{Object.assign(window,e);try{localStorage.setItem('arena_set',JSON.stringify({v2:1,vm:0,cm:1,sh:0,ql:1}));localStorage.setItem('arena_tut','1');localStorage.setItem('arena_botn','0')}catch(x){}},env);
   await pg.goto('http://lab.local/index.html#lab');await pg.waitForFunction(()=>window.__X,null,{timeout:60000});await pg.waitForTimeout(4000);
   const ev=s=>pg.evaluate(s=>__X.ev(s),s);await ev(fs.readFileSync(process.env.LAB_BOT||path.join(__dirname,'lab-bot.js'),'utf8'));return{b,pg,ev,errs}}

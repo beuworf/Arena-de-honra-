@@ -97,7 +97,9 @@ uma pessoa, mas joga uma de estratégia bem pior que quem a domina. Por isso:
 2. **Força de cada classe:** `SBS0[w] = [dano causado, dano recebido]`, sem rampas.
 3. **Crescimento da classe por nível:** hoje todas ganham +3% de dano e +4 de vida por nível
    (`xApply`). Passa a ser uma tabela por classe, `LVK[w] = [% de dano por nível, vida por nível]`,
-   para ajudar classe que fica fraca no fim sem mexer no começo.
+   para ajudar classe que fica fraca no fim sem mexer no começo. **Criada em 22/12** (rodada A2) com
+   um 3º campo, só do Armadilheiro: quanto o dano das armadilhas cresce por nível além do dano normal.
+   Hoje todas as classes [0,03; 4] (igual a antes) e o Armadilheiro [0,03; 4; 0,04].
 
 **Não mexe:** kit das classes (recargas, danos das habilidades, despertares), quantidade de
 inimigos, ondas, corações, itens e preços da loja, online e PvP.
@@ -306,3 +308,22 @@ Medido na versão `SWV` 1220a (o `SWV` não mudou), no `index.html` de verdade (
   (4 s depois de quebrar a guarda), e a chave do noob tira ~5% da vida por janela (as outras classes tiram até 36%): o medidor de combo do Maquinista
   fica em ×0,75 (não tem combos) e a chave é fraca. Precisa de decisão do dono (mexer no kit além de ±20%, ou o medidor não tirar dano no Fácil
   também no Maquinista, ou aceitar que o iniciante precisa montar torretas). Fases 6–9 não foram medidas nesta rodada.
+
+### 22/12 — rodada A2: Armadilheiro (números aprovados pelo dono, conferência rápida)
+Medido na versão `SWV` 1220a (o `SWV` não mudou), robô antigo do Armadilheiro (o mesmo da rodada A1), fases 1–6, 116 partidas em cópias fixas
+do jogo (`LAB_HTML`). Dados no scratchpad da sessão (`equipe/arm2/teste/*.jsonl`), não em `bal11-runs.jsonl`.
+- **Aplicado (antigo → novo):** `BCAPR` [3,6,9,13] → **[3,6,9]** (o Armadilheiro luta de faca a 3 m: golpe de chefe tira no máximo 1/14 no Fácil,
+  1/7 no Normal e 1/3 no Difícil, como o corpo a corpo); `SBS0[13]` [1,162; 2,196; 0; 0; 0,02] → **[1,05; 1,6; 0; 0; 0,02]**; armadilha de urso
+  4,2 → **5,0** × o dano da armadilha (o golpe pesado de um alvo dava menos que os pregos).
+- **`LVK` criada** (seção 2, item 3): `[dano por nível, vida por nível, dano extra das armadilhas por nível]`. Todas as classes [0,03; 4] (igual a antes).
+  Armadilheiro: armadilhas +8% → **+4%** por nível além do dano normal (no nível 40 as armadilhas davam ~9× o do nível 1, a faca 2,2×; agora ~5,6×).
+  Com isso o `SBM[13]` (que compensava o crescimento e deixava a classe frágil no meio da run) foi de 0,63 → **0,88**: da fase 5 em diante ela
+  recebia ×1,59 de dano e agora ×1,14; a faca bate +26% na fase 5 e as armadilhas −20% (o total quase não muda, a classe continua a que mais rápido mata).
+  Testado também +5%/nível com `SBM` 0,8: resultado igual dentro da sorte; ficou o +4% porque deixa a classe menos de vidro.
+- **Resultado (fase média; antes = rodada A1, 7 partidas por linha / depois = 8 partidas, 5 no noob Normal e Difícil):**
+  Normal pro 5,7 → 7,0 (passa as 6 fases em 8 de 8); Normal mediano 2,7 → 4,4 (Faraó F3: 0 de 5 → 4 de 8 passam); Difícil pro 2,9 → 5,3
+  (F3 0 de 6 → 6 de 8); Fácil noob 3,4 → 5,9 (F1–F4 7 de 7); Normal noob 1,1 → 1,0 (morre na Brunilda: habilidade conta); Difícil mediano 2,2,
+  Difícil noob 1,0. Tempo por fase igual (~200 s; Guardião 240–380, Necromante 200–350, Maquinista 185–320).
+- Só com os números aprovados (sem `LVK`): Normal pro 7,0, mediano 3,4, Difícil pro 4,2, Fácil noob 5,8 (35 partidas).
+- **Falta:** medir de novo com as mecânicas novas do animador (presa e golpe de caçada, armadilhas no medidor de combo, fumaça que fragiliza,
+  rede de 3,5 s, Faraó preso no chão) e a roleta do design, nas 3 dificuldades, comparando com Guardião, Necromante e Maquinista.

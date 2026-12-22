@@ -127,7 +127,9 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | Raças | `RACES` (§19) e `RBD` (proporções, §21) |
 | Cores e luz de um cenário | `PAL` (céu, chão, folhas, §02) e `PHL` (sol e céu, §03); a vila também tem as cores iniciais em `SKY`, `GM`, `LM1..3`, `HL` |
 | Anel de área no chão | `ring` (§16): anel fino que abre e some em 0,3 s; `fxUpd` anima |
-| Armadilhas do Armadilheiro | `TRPN`, `trPlant`, `trTrig` (§51) |
+| Armadilhas do Armadilheiro | `TRPN`, `trPlant`, `trTrig` (§51); roleta, faixa do HUD e ícones: `trWheel`, `trHud`, `TRIS` (§51) |
+| Armadilha que emenda no combo do Armadilheiro | presa `trPrey` (`e.prT`, `PRW`); golpe de caçada `trHunt` (no `atk`) e `trHuntHit` (no fim do `strike`), golpes em `TRHE` (Estopim) e `TRHK` (Chute na Arapuca), bônus da armadilha acesa `TREB`; fumaça `TRSM`/`trSmUpd`; rede `TRNT`; Faraó preso `trPhH` (`e.phH` no `phAI`) (§51) |
+| Poção e bomba que caem dos inimigos | `potMesh` e `bombMesh` (§33, perto de `dropLoot`) |
 | Torretas e golens do Maquinista | `MQK` (§50) |
 | Cores de roupa travadas por conquista | `LKCK` (§41) |
 | Botões de toque de cada classe | `MB` (§10) |
@@ -184,7 +186,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 23 | Áudio | `SFX_M`, `sfx`, `musTick` |
 | 24 | Teclado e tela de configurações | `kt`, `setUI` |
 | 25 | Conquistas | `ACH`, `achCheck`, `achOn*` |
-| 26 | Combo | `CMB_RANKS`, `cmbStep` (regra: golpe diferente +1; combo de 3 repetido vale 1/3, até `CMB_REP`), `cmbMul` (no Fácil, em classes com combos, nunca abaixo de 1), `cmbHit`, `cmbBreak`; máquinas do Maquinista em `mqCmb` (cada tipo de torreta/golem é um golpe, 1 por tipo a cada `MQCT` s, até `CMB_REP`) e `mqMul` (bônus no dano delas, `MQCM`) |
+| 26 | Combo | `CMB_RANKS`, `cmbStep` (regra: golpe diferente +1; combo de 3 repetido vale 1/3, até `CMB_REP`), `cmbMul` (no Fácil, em classes com combos, nunca abaixo de 1), `cmbHit`, `cmbBreak`; máquinas do Maquinista em `mqCmb` (cada tipo de torreta/golem é um golpe, 1 por tipo a cada `MQCT` s, até `CMB_REP`) e `mqMul` (bônus no dano delas, `MQCM`); armadilhas do Armadilheiro com `trCm` + `trCmbOk` (cada tipo é um golpe, 1 por tipo a cada `TRCT` s, todas 1 a cada `TRCG` s, sozinhas até `CMB_REP`) |
 | 27 | Menu inicial | `MENU0/1/2`, `menuPick`, `showScr` |
 | 28 | Bestiário | `BST`, `bstUI` |
 | 29 | Projéteis dos inimigos | `EP`, `fireE`, `epUpd` |
@@ -209,7 +211,7 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | 48 | IK dos braços | `armIK`, `armPose` |
 | 49 | Corrompido e Xamã | `corr`, `corrUpd`, `corrDash`, `crRisk`, `TOT`, `zCast`, `mkWolf` |
 | 50 | Maquinista | `MQK`, `MCS`, `mqBuild`, `mqUpd`, `mqGhost` (holograma da montagem), `csBar` (barra e anel de alcance só quando importam), `glAnim`/`glTurn` (passo e giro dos golens), `mqGear`/`mqGearGeo` (peças no chão = engrenagem instanciada), `csPop`/`csFlash`/`csAura`/`csUpFx`/`csMeFx` (efeitos de melhoria e do Mecha, também nas máquinas dos outros jogadores) |
-| 51 | Armadilheiro | `TRPN`, `trPlant`, `trTrig`, `trUpd`, `trCombo`, `trLogHit` (tora rolante), `trEmit`/`trRemote` (efeitos no online), `trBomb` (bomba 3D do KayKit por tipo), `trLog`/`trLogG` (tronco 3D da natureza 2; cilindro na qualidade Baixa) |
+| 51 | Armadilheiro | `TRPN`, `trPlant`, `trTrig`, `trUpd`, `trCombo`, `trLogHit` (tora rolante), `trEmit`/`trRemote` (efeitos no online), `trBomb` (bomba 3D do KayKit por tipo), `trLog`/`trLogG` (tronco 3D da natureza 2; cilindro na qualidade Baixa); kit na tela: `trIcon` (ícones desenhados, `TRIS`), roleta `trWheel`/`trWUI` (segurar E/R2), faixa do HUD `trHud` e ícone no □ `trBtn`, mira da isca `trBaitAim`, rede enrolada `trNetOn`/`trNetUpd` (campo `e.netT`), aviso do Faraó `trFlyHint` |
 | 52 | Óleo, alvo dos inimigos, Xamã | `ccTick`, `csTarget`, `sham` |
 | 53 | Animação simples, rastro, partículas | `poseUpd`, `trailUpd`, `puff` (manchas viradas para a câmera; as rápidas esticam), `hitFx`, `HITC` (cor da faísca por build) |
 | 54 | Câmera | `camUpd`, `occUpd` (recorte e chefe grande transparente, `ocFade`), `menuFrame` (herói fora de trás dos botões do menu) |
