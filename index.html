@@ -1842,17 +1842,20 @@ const K={},J={x:0,z:0};let tb=0,tO=0,tT=0,tL2=0,tR2=0;
 // ---- Utilidades
 const push=(o,r)=>{for(const b of OB){const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const k=(m-Math.sqrt(d2))/Math.sqrt(d2);o.x+=dx*k;o.z+=dz*k}}};
 // Bolsões: pedaços livres do mapa cercados de obstáculos, sem caminho até a área principal (atrás do muro da fase 4, vãos entre pedras). A grade PK (0,25 m; 1 = área
-// principal, 2 = bolsão) é refeita quando a fase troca (setTheme liga PK.d). O bound, que todos usam (herói, inimigos, chefes, clones, cópias), devolve quem caiu num bolsão.
+// principal, 2 = bolsão, 4 = vão apertado) é refeita quando a fase troca (setTheme liga PK.d). O bound, que todos usam (herói, inimigos, chefes, clones, cópias), devolve quem caiu num bolsão.
 var PK={d:1,g:null,n:0};
-function pkCalc(){PK.d=0;PK.n=0;if(BNDR<62||!OB.length){PK.g=null;return}const N=497,H=248,s=.25,g=PK.g&&PK.g.length===N*N?PK.g.fill(0):(PK.g=new Uint8Array(N*N));
-  for(let j=0;j<N;j++){const z=(j-H)*s,w=Math.sqrt(Math.max(0,BNDR*BNDR-z*z)),a=Math.ceil(H-w/s),b=Math.floor(H+w/s);g.fill(3,j*N+a,j*N+b+1)}   // 3 = livre, ainda não visitado
-  for(const o of OB){const R=o[2]+.45;for(let j=Math.max(0,Math.ceil((o[1]-R)/s+H)),e=Math.min(N-1,Math.floor((o[1]+R)/s+H));j<=e;j++){const z=(j-H)*s-o[1],w=Math.sqrt(R*R-z*z),a=Math.max(0,Math.ceil((o[0]-w)/s+H)),b=Math.min(N-1,Math.floor((o[0]+w)/s+H));if(b>=a)g.fill(0,j*N+a,j*N+b+1)}}
-  const q=new Int32Array(N*N);let best=0,bc=-1;const run=(c,v,f)=>{let h=0,t=1;q[0]=c;g[c]=v;while(h<t){const k=q[h++];for(const n of [k-1,k+1,k-N,k+N])if(g[n]===f){g[n]=v;q[t++]=n}}return t};
-  for(let c=N;c<N*N-N;c++)if(g[c]===3){const n=run(c,2,3);if(n>best){best=n;bc=c}}
-  if(bc>=0)run(bc,1,2);for(let c=0;c<g.length;c++)if(g[c]===2)PK.n++}
+function pkCalc(){PK.d=0;PK.n=0;if(BNDR<62||!OB.length){PK.g=null;return}const N=497,H=248,s=.25,q=new Int32Array(N*N);
+  // 3 = livre, ainda não visitado; 0 = obstáculo (raio + m)
+  const mk=(g,m)=>{g.fill(0);for(let j=0;j<N;j++){const z=(j-H)*s,w=Math.sqrt(Math.max(0,BNDR*BNDR-z*z));g.fill(3,j*N+Math.ceil(H-w/s),j*N+Math.floor(H+w/s)+1)}
+    for(const o of OB){const R=o[2]+m;for(let j=Math.max(0,Math.ceil((o[1]-R)/s+H)),e=Math.min(N-1,Math.floor((o[1]+R)/s+H));j<=e;j++){const z=(j-H)*s-o[1],w=Math.sqrt(R*R-z*z),a=Math.max(0,Math.ceil((o[0]-w)/s+H)),b=Math.min(N-1,Math.floor((o[0]+w)/s+H));if(b>=a)g.fill(0,j*N+a,j*N+b+1)}}return g};
+  const run=(g,c,v,f)=>{let h=0,t=1;q[0]=c;g[c]=v;while(h<t){const k=q[h++];for(const n of [k-1,k+1,k-N,k+N])if(g[n]===f){g[n]=v;q[t++]=n}}return t};
+  const g=mk(PK.g||(PK.g=new Uint8Array(N*N)),.45);let best=0,bc=-1;for(let c=N;c<N*N-N;c++)if(g[c]===3){const n=run(g,c,2,3);if(n>best){best=n;bc=c}}
+  if(bc<0)return;run(g,bc,1,2);
+  // segunda passada com folga (o herói tem raio 0,5): vão que só a grade fechou, mas onde dá para passar, vira 4 (não é bolsão)
+  const l=mk(new Uint8Array(N*N),.25);run(l,bc,1,3);for(let c=0;c<g.length;c++)if(g[c]===2){if(l[c]===1)g[c]=4;else PK.n++}}
 const pkAt=(x,z)=>{const g=PK.g,i=Math.round(x*4)+248,j=Math.round(z*4)+248;return g&&i>=0&&j>=0&&i<497&&j<497?g[j*497+i]:0};
 // encostado num obstáculo a célula vale 0: aí contam as vizinhas (só bolsão em volta = está no bolsão)
-const pkIn=(x,z)=>{const v=pkAt(x,z);if(v)return v===2;let b=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const w=pkAt(x+i/4,z+j/4);if(w===1)return false;if(w===2)b=1}return !!b};
+const pkIn=(x,z)=>{const v=pkAt(x,z);if(v)return v===2;let b=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const w=pkAt(x+i/4,z+j/4);if(w===1||w===4)return false;if(w===2)b=1}return !!b};
 function pkOut(o){if(PK.d)pkCalc();if(PK.n&&pkIn(o.x,o.z))pkMove(o)}
 // leva para o ponto livre mais perto da área principal
 function pkMove(o){if(!PK.g)return;let bd=1e9,bx=0,bz=0;const g=PK.g,I=Math.round(o.x*4)+248,J=Math.round(o.z*4)+248;
@@ -1860,7 +1863,7 @@ function pkMove(o){if(!PK.g)return;let bd=1e9,bx=0,bz=0;const g=PK.g,I=Math.roun
   if(bd<1e9){o.x=(bx-248)/4;o.z=(bz-248)/4}}
 var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o.z*=BNDR/d}pkOut(o)};
 // push + bound sem escorregar pela borda: se a borda devolveu o corpo para dentro de um obstáculo (torre encostada na borda), volta para x0,z0 (não passa para trás do muro)
-const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0;if(PK.g){let f=1;for(let i=-1;i<2&&f;i++)for(let j=-1;j<2;j++)if(pkAt(x0+i/4,z0+j/4)===1){f=0;break}if(f)pkMove(o)}}};   // já estava enfiado no obstáculo da borda: sai para a área livre
+const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0;if(PK.g){let f=1;for(let i=-1;i<2&&f;i++)for(let j=-1;j<2;j++)if(pkAt(x0+i/4,z0+j/4)&5){f=0;break}if(f)pkMove(o)}}};   // já estava enfiado no obstáculo da borda: sai para a área livre
 let HPT0='';const hpTx=()=>{const ht=Math.max(0,Math.ceil(p.hp))+' / '+Math.round(PMX);if(HPT0!==ht){HPT0=ht;$('hpt').textContent=ht}};
 const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:wi==3?' '+ARW[arw][0]+' '+ARW[arw][1]+arwHud():'')};
 
