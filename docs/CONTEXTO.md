@@ -47,6 +47,7 @@ Estes nomes antigos ficaram de propósito. Trocar quebra saves, salas online ou 
 
 - [ ] Jogar os combos novos de 23/12 no celular, no controle e no online com dois jogadores (só foram testados no navegador do PC, com teclado e robô).
 
+- [ ] Conferir no celular e no online com dois jogadores os chefes, armaduras e roupas novos de 23/12 e a opção "sem elmo" (só foram testados no navegador do PC).
 ## Dicas técnicas
 
 - As artes são feitas com o jogo aberto no Playwright e o robô `tools/lab-bot.js` (`LAB.begin(classe, dif, modo, fase, nível, pontos)`).
