@@ -66,28 +66,30 @@ BIG=[
  ['bre','Botas Relâmpago',28,{'sp':.12,'ev':.04,'pc':.03},['iba','bot'],'Estilo: mobilidade','and','Impulso','depois de esquivar, +30% de velocidade por 2 s'],
  ['sti','Sino do Tempo',78,{'cd':.08,'ev':.06,'pc':.03},['iar','pen'],'Estilo: mobilidade','prd','Caçada','abates zeram a recarga da esquiva e curam 3% da vida'],
  # arquétipos que faltavam (23/12): antitanque, dano instantâneo, dano contínuo, offtank, sobrevivência, combo, ouro
- ['qml','Lança Quebra-Muralha',88,{'dp':.1,'bd':.12},['amo','lam'],'Antitanque','arp','Quebra-muralha','cada acerto tira mais 2,5% da vida atual do alvo e atravessa armaduras (bom contra chefes e inimigos grandes)'],
- ['pfo','Prisma da Forja',89,{'dq':.12,'bd':.1},['amo','var'],'Antitanque','der','Derreter','cada acerto derrete a defesa do alvo: +3% do seu dano nele por 4 s (acumula 5 vezes)'],
- ['apr','Anel do Prelúdio',90,{'dq':.1,'qd':.3},['pri','var'],'Dano instantâneo','run','Prelúdio','depois de usar uma habilidade, o próximo acerto em até 4 s dá o dobro de dano'],
- ['esg','Esporas de Guerra',91,{'dp':.1,'pd':.25,'sp':.04},['fio','bot'],'Dano instantâneo','esr','Investida','depois de correr 2 s, o próximo acerto dá +60% de dano e derruba inimigos comuns'],
- ['fes','Faca de Esfolar',92,{'dp':.1,'as':.08},['luv','lam'],'Dano contínuo','ser','Ferida Aberta','acertos fazem sangrar por 3 s; inimigos sangrando levam +12% do seu dano'],
- ['cpg','Caldeirão da Praga',93,{'dq':.1,'rg':.4},['erv','var'],'Dano contínuo','pra','Praga','18% do dano de cada acerto volta como veneno em 3 s; se o alvo cair, a praga passa para o inimigo mais perto'],
- ['pbr','Peitoral em Brasas',94,{'hp':25,'dp':.08,'dq':.04},['cot','lam'],'Offtank','brs','Brasas','inimigos a até 3 m queimam sem parar: 1,2% da sua vida máx. por segundo'],
- ['ber','Broquel do Eremita',95,{'hp':25,'rp':.08,'cd':.05},['bro','eng'],'Offtank','col','Firmeza','abaixo de 30% de vida ganha um escudo de 20% da vida máx. (a cada 60 s)'],
- ['rsv','Relicário da Segunda Vida',96,{'hp':20,'rg':.5},['erv','elm'],'Estilo: sobrevivência','fen','Segunda Vida','ao cair, volta com 40% da vida e 2 s invulnerável (a cada 180 s)'],
+ ['qml','Lança Quebra-Muralha',88,{'dp':.1,'bd':.12},['ils','amo'],'Antitanque','arp','Quebra-muralha','cada acerto tira mais 2,5% da vida atual do alvo e atravessa armaduras (bom contra chefes e inimigos grandes)'],
+ ['pfo','Prisma da Forja',89,{'dq':.12,'bd':.1},['ifa','amo'],'Antitanque','der','Derreter','cada acerto derrete a defesa do alvo: +3% do seu dano nele por 4 s (acumula 5 vezes)'],
+ ['apr','Anel do Prelúdio',90,{'dq':.1,'qd':.3},['ifa','pri'],'Dano instantâneo','run','Prelúdio','depois de usar uma habilidade, o próximo acerto em até 4 s dá o dobro de dano'],
+ ['esg','Esporas de Guerra',91,{'dp':.1,'pd':.25,'sp':.04},['imc','fio'],'Dano instantâneo','esr','Investida','depois de correr 2 s, o próximo acerto dá +60% de dano e derruba inimigos comuns'],
+ ['fes','Faca de Esfolar',92,{'dp':.1,'as':.08},['ils','luv'],'Dano contínuo','ser','Ferida Aberta','acertos fazem sangrar por 3 s; inimigos sangrando levam +12% do seu dano'],
+ ['cpg','Caldeirão da Praga',93,{'dq':.1,'rg':.4},['ifa','erv'],'Dano contínuo','pra','Praga','18% do dano de cada acerto volta como veneno em 3 s; se o alvo cair, a praga passa para o inimigo mais perto'],
+ ['pbr','Peitoral em Brasas',94,{'hp':30,'rm':.1,'dp':.06},['icv','cot|lam'],'Offtank','brs','Brasas','inimigos a até 3 m queimam sem parar: 1,2% da sua vida máx. por segundo'],
+ ['ber','Broquel do Eremita',95,{'hp':25,'rp':.08,'rm':.07,'cd':.04},['bro','eng'],'Offtank','col','Firmeza','abaixo de 30% de vida ganha um escudo de 25% da vida máx. (a cada 45 s)'],
+ ['rsv','Relicário da Segunda Vida',96,{'hp':25,'rg':.6,'rm':.05},['irp','elm'],'Estilo: sobrevivência','fen','Segunda Vida','ao cair, volta com 40% da vida e 2 s invulnerável (a cada 180 s)'],
  ['ees','Escudo Espelhado',97,{'rp':.14,'ev':.04,'hp':12},['bro','pen'],'Estilo: sobrevivência','esp','Reflexo','20% de chance de devolver um projétil inimigo'],
  ['mka','Máscara do Agouro',98,{'hp':20,'hl':.06,'cd':.04},['ins','cri'],'Suporte','ido','Agouro','seus acertos amaldiçoam o inimigo por 4 s: ele causa 20% menos dano em você'],
  ['fic','Fita do Campeão',99,{'cb':.2,'as':.08,'dp':.07},['fit','luv'],'Estilo: combo','cgl','Embalo','com 10 ou mais acertos no combo, +15% de dano; levar dano só tira metade do combo (a cada 6 s)'],
  ['alg','Algibeira do Agiota',100,{'gp':.12,'hp':15},['moe','car'],'Estilo: ouro','bol','Juros','quando o mercador chega, você ganha 15% dos pontos que guardou (até o preço de 2 itens básicos)'],
  ['ctr','Colar de Troféus',101,{'dp':.1,'kh':2},['car','lam'],'Estilo: escala','trf','Troféus','+0,5% de dano físico por abate (até +30%); perde metade ao cair'],
- ['uec','Urna dos Ecos',102,{'mn':.1,'dp':.05,'dq':.05},['cra|chv','sab'],'Invocador','urn','Espectro','ao matar, invoca um espectro por 8 s que ataca o inimigo mais perto (a cada 18 s)'],
- ['ett','Estrela da Tormenta',103,{'pc':.05,'qc':.05,'cd':.05},['gem','eng'],'Estilo: crítico','ess','Tormenta','todo crítico solta um raio que salta para até 3 inimigos']]
+ ['uec','Urna dos Ecos',102,{'mn':.1,'dp':.05,'dq':.05},['iae','sab'],'Invocador','urn','Espectro','ao matar, invoca um espectro por 8 s que ataca o inimigo mais perto (a cada 18 s)'],
+ ['ett','Estrela da Tormenta',103,{'pc':.05,'qc':.05,'cd':.05},['iar','gem'],'Estilo: crítico','ess','Tormenta','todo crítico solta um raio que salta para até 3 inimigos']]
 assert len(BIG)==67 and len({b[0] for b in BIG})==67 and len({b[2] for b in BIG})==67 and len({x[0] for x in BAS+INI+BIG})==len(BAS+INI+BIG)
 ids={x[0] for x in BAS}|{x[0] for x in INI}
 for b in BIG:
     for q in b[4]:
         for o in q.split('|'):assert o in ids,(b[0],o)
 js=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+# itens que crescem em ritmo menor (60%): os de 23/12, para os arquétipos novos acompanharem o fim do jogo sem passar dos antigos
+LVH=['qml','pfo','apr','esg','fes','cpg','pbr','rsv','uec','ett']
 rows=[]
 for r in BAS:rows.append([r[0],r[1],r[2],r[3],0,0,r[4] if len(r)>4 else 1])
 for r in INI:rows.append([r[0],r[1],r[2],r[3],0,0,1.2,0,r[4],r[5],1])
@@ -95,7 +97,7 @@ for b in BIG:rows.append([b[0],b[1],b[2],b[3],0,b[4],1,b[6]])
 out='// ITENS-INICIO (gerado por ferramentas/itens/itens.py — editar lá)\n// [id, nome, ícone, atributos, classes (0 = todas: qualquer classe compra qualquer item), receita (\'a|b\' = um dos dois), peso de preço, código da habilidade, crescimento por nível, limite do crescimento, item inicial]\n'
 out+='const ITL='+js(rows)+';\n'
 out+='const PSV='+js({b[0]:[b[7],b[8]] for b in BIG})+';\n'
-out+='const IGRP='+js({b[0]:b[5] for b in BIG})+';\n// ITENS-FIM\n'
+out+='const IGRP='+js({b[0]:b[5] for b in BIG})+';\nconst LVH='+js(LVH)+';\n// ITENS-FIM\n'
 open(sys.argv[1],'w').write(out)
 json.dump({'iniciais':INI,'grandes':BIG,'basicos':BAS},open(sys.argv[2],'w'),ensure_ascii=False,indent=1)
 print('ok',len(rows),'itens')

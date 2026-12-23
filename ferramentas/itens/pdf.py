@@ -27,7 +27,7 @@ def row(ic,txt):
 rec=lambda q:' ou '.join(NM[o] for o in q.split('|'))
 doc=SimpleDocTemplate('docs/itens-grandes.pdf',pagesize=A4,leftMargin=16*mm,rightMargin=16*mm,topMargin=14*mm,bottomMargin=14*mm,title='Arena de Honra — Itens',author='Arena de Honra')
 F=[Paragraph('Arena de Honra — Itens',T),Paragraph('Qualquer classe pode comprar qualquer item: o arquétipo só indica para quem o item foi pensado. Todas as classes têm todos os atributos; os que não são da classe valem pouco (25%), então o item funciona, mas rende menos. Valores como aparecem na loja; com o aprimoramento os atributos dobram.',Sub),
-   Paragraph('Itens iniciais (escolha 1 antes da partida)',H2),Paragraph('O item inicial cresce a cada nível do personagem e é parte da receita de 3 itens grandes, que herdam esse crescimento.',Sub)]
+   Paragraph('Itens iniciais (escolha 1 antes da partida)',H2),Paragraph('O item inicial cresce a cada nível do personagem e é parte da receita de alguns itens grandes, que herdam esse crescimento.',Sub)]
 for r in d['iniciais']:
     usa=[b[1] for b in d['grandes'] if any(r[0] in q.split('|') for q in b[4])]
     F.append(row(r[2],[Paragraph(r[1],N),Spacer(1,2),Paragraph('<b>Status:</b> '+' · '.join(tx(k,v) for k,v in r[3].items()),At),Spacer(1,2),

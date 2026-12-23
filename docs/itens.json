@@ -1008,8 +1008,8 @@
     "bd": 0.12
    },
    [
-    "amo",
-    "lam"
+    "ils",
+    "amo"
    ],
    "Antitanque",
    "arp",
@@ -1025,8 +1025,8 @@
     "bd": 0.1
    },
    [
-    "amo",
-    "var"
+    "ifa",
+    "amo"
    ],
    "Antitanque",
    "der",
@@ -1042,8 +1042,8 @@
     "qd": 0.3
    },
    [
-    "pri",
-    "var"
+    "ifa",
+    "pri"
    ],
    "Dano instantâneo",
    "run",
@@ -1060,8 +1060,8 @@
     "sp": 0.04
    },
    [
-    "fio",
-    "bot"
+    "imc",
+    "fio"
    ],
    "Dano instantâneo",
    "esr",
@@ -1077,8 +1077,8 @@
     "as": 0.08
    },
    [
-    "luv",
-    "lam"
+    "ils",
+    "luv"
    ],
    "Dano contínuo",
    "ser",
@@ -1094,8 +1094,8 @@
     "rg": 0.4
    },
    [
-    "erv",
-    "var"
+    "ifa",
+    "erv"
    ],
    "Dano contínuo",
    "pra",
@@ -1107,13 +1107,13 @@
    "Peitoral em Brasas",
    94,
    {
-    "hp": 25,
-    "dp": 0.08,
-    "dq": 0.04
+    "hp": 30,
+    "rm": 0.1,
+    "dp": 0.06
    },
    [
-    "cot",
-    "lam"
+    "icv",
+    "cot|lam"
    ],
    "Offtank",
    "brs",
@@ -1127,7 +1127,8 @@
    {
     "hp": 25,
     "rp": 0.08,
-    "cd": 0.05
+    "rm": 0.07,
+    "cd": 0.04
    },
    [
     "bro",
@@ -1136,18 +1137,19 @@
    "Offtank",
    "col",
    "Firmeza",
-   "abaixo de 30% de vida ganha um escudo de 20% da vida máx. (a cada 60 s)"
+   "abaixo de 30% de vida ganha um escudo de 25% da vida máx. (a cada 45 s)"
   ],
   [
    "rsv",
    "Relicário da Segunda Vida",
    96,
    {
-    "hp": 20,
-    "rg": 0.5
+    "hp": 25,
+    "rg": 0.6,
+    "rm": 0.05
    },
    [
-    "erv",
+    "irp",
     "elm"
    ],
    "Estilo: sobrevivência",
@@ -1253,7 +1255,7 @@
     "dq": 0.05
    },
    [
-    "cra|chv",
+    "iae",
     "sab"
    ],
    "Invocador",
@@ -1271,8 +1273,8 @@
     "cd": 0.05
    },
    [
-    "gem",
-    "eng"
+    "iar",
+    "gem"
    ],
    "Estilo: crítico",
    "ess",
