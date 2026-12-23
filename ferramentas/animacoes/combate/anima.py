@@ -51,7 +51,7 @@ def ik(raiz, alvo, l1, l2, polo):
     x = d/n; p = polo-x*polo.dot(x)
     if p.length < 1e-4: p = V((0,0,1))-x*x.z
     p.normalize(); a = (l1*l1+n*n-l2*l2)/(2*n); h = math.sqrt(max(0, l1*l1-a*a)); return raiz+x*a+p*h, raiz+d
-def pose(c, arma='sword', duas=0, solta=0, thr=0, arma2=None, mem=None, inv=0, chute=0):
+def pose(c, arma='sword', duas=0, solta=0, thr=0, arma2=None, mem=None, inv=0, chute=0, junto=0):
     """canais -> rotações globais dos 22 ossos e posição do quadril (eixos do autor)"""
     G, X = {}, {}
     hr = rot(*c['qr']); G['Hips'] = hr; X['Hips'] = V((T['Hips'].x+c['q'][0], H0+c['q'][1], T['Hips'].z+c['q'][2]))
@@ -108,8 +108,9 @@ def pose(c, arma='sword', duas=0, solta=0, thr=0, arma2=None, mem=None, inv=0, c
         sg = 1 if s == 'Left' else -1; L1, L2 = T[s+'LowerLeg'].length, T[s+'Foot'].length; hp = X['Hips']+hr @ T[s+'UpperLeg']; y, pt_ = c[ka]; fr = rot(y+sg*8, pt_)
         tor = -(T[s+'Toes'].y)+.012; al = V((c[k][0], c[k][1]+tor, c[k][2]-.05)); 
         if pt_ > 0 and c[k][1] < .2: al = V((c[k][0], c[k][1]+.012, c[k][2]+.10))-fr @ T[s+'Toes']   # calcanhar levanta com a ponta plantada
-        kn, an = ik(hp, al, L1, L2, (hr.slerp(rot(y), .6)) @ V((sg*.18, .15, 1)))
-        X[s+'UpperLeg'], X[s+'LowerLeg'], X[s+'Foot'] = hp, kn, an; u = (kn-hp).normalized(); A = (an-kn).normalized(); lado = u.cross(A); fx = (hr.slerp(rot(y), .6)) @ V((1,0,0)); lado = fx if lado.length < .05 else (lado.normalized()*(1 if chute or lado.dot(fx) > 0 else -1))   # chute=1: o joelho dobra sempre para o mesmo lado, mesmo com a perna alta e aberta
+        hk = hr if junto else hr.slerp(rot(y), .6)   # junto=1 (mortal): o joelho acompanha o quadril mesmo de cabeça para baixo
+        kn, an = ik(hp, al, L1, L2, hk @ V((sg*.18, .15, 1)))
+        X[s+'UpperLeg'], X[s+'LowerLeg'], X[s+'Foot'] = hp, kn, an; u = (kn-hp).normalized(); A = (an-kn).normalized(); lado = u.cross(A); fx = hk @ V((1,0,0)); lado = fx if lado.length < .05 else (lado.normalized()*(1 if chute or lado.dot(fx) > 0 else -1))   # chute=1: o joelho dobra sempre para o mesmo lado, mesmo com a perna alta e aberta
         def mp(dv, eixo, dr): e = (eixo-dv*eixo.dot(dv)).normalized(); r = V((1,0,0)); r = (r-dr*r.dot(dr)).normalized(); return base(dv, e, dv.cross(e)) @ base(dr, r, dr.cross(r)).inverted()
         G[s+'UpperLeg'] = mp(u, lado, T[s+'LowerLeg'].normalized()); G[s+'LowerLeg'] = mp(A, lado, T[s+'Foot'].normalized()); G[s+'Foot'] = fr; G[s+'Toes'] = fr @ rot(0, -min(38, max(0, pt_))) if c[k][1] < .2 else fr @ rot(0, 8)
     if c['gir']:   # giro do corpo inteiro
@@ -128,7 +129,7 @@ def clipe(ks, dur, ti, t0=0, **o):
     n = int(round(dur*FPS))+1; q, h, ant, amostra = [], [], {}, []
     def canais(i):
         t = min(i/FPS, dur); c = {}
-        for k in PADRAO: v = curva(K[k], t-LAG[k] if 0 < i < n-1 else t); c[k] = v if len(v) > 1 else v[0]
+        for k in PADRAO: v = curva(K[k], t-LAG[k] if 0 < i < n-1 and not o.get('junto') else t); c[k] = v if len(v) > 1 else v[0]
         return c
     mem = {}; pose(canais(0), mem=mem, **o); pose(canais(0), mem=mem, **o); par = {k: mem[k] for k in mem if k[0] in 'pm'}; mem = dict(par)
     for i in range(n): pose(canais(i), mem=mem, **o)
