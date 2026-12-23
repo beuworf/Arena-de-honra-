@@ -1418,7 +1418,7 @@ function setTheme(i){if(!THM||THM.cur===i)return;if(THM.cur>=0&&typeof NAT!='und
   LAKE.visible=LRING.visible=vil||i==2;PSM.visible=false;GRS.forEach(m=>m.visible=(vil||road&&m.material===TFM)&&!!GRV&&!natFull());
   const tn=vil?TR.length:road?Math.floor(TR.length*.35):0;for(const o of OCC.slice(0,3)){o.m.count=tn;o.m.visible=tn>0}BSM.count=vil?BS.length:road?Math.floor(BS.length*.4):0;BSM.visible=BSM.count>0;
   GM.map=c[0];GM.needsUpdate=true;PTH.visible=i!=2&&i!=4&&i!=5&&i!=6&&i!=8;if(c[3]){PMM.map=c[3];PMM.needsUpdate=true}PMM.color.setHex(c[2]||0xc4beb4);SKYTOP=c[4];
-  if(typeof natTheme=='function')natTheme(i,tn,BSM.count);RKM.visible=i<4&&i!=2||i==7;OB.length=0;OB.push(...(i<4&&i!=2||i==7?OBR:[]),...THM.ob[i]);if(vil||i==2)OB.push(...OBL);OB.push(...OBT.slice(0,tn));if(typeof n2Theme=='function')n2Theme(i);if(typeof t2Theme=='function')t2Theme(i);if(typeof kitTheme=='function')kitTheme(i);if(typeof skyCol=='function'&&typeof SKYD!='undefined')skyCol();if(SHV&&typeof shCast=='function')shCast()}
+  if(typeof natTheme=='function')natTheme(i,tn,BSM.count);RKM.visible=i<4&&i!=2||i==7;OB.length=0;OB.push(...(i<4&&i!=2||i==7?OBR:[]),...THM.ob[i]);if(vil||i==2)OB.push(...OBL);OB.push(...OBT.slice(0,tn));if(typeof n2Theme=='function')n2Theme(i);if(typeof t2Theme=='function')t2Theme(i);if(typeof kitTheme=='function')kitTheme(i);PK.d=1;if(typeof skyCol=='function'&&typeof SKYD!='undefined')skyCol();if(SHV&&typeof shCast=='function')shCast()}
 setTimeout(()=>{if(THM.cur<0)setTheme(0)},0);
 // ---- Natureza 3D (Quaternius "Stylized Nature MegaKit", CC0): bétulas, bordos, árvores secas, arbustos, grama e flores.
 // Só na qualidade Alta (NATV=1): troca os pinheiros de cone, os arbustos de bloco, os tufos de grama e as árvores secas de cilindro.
@@ -1841,11 +1841,26 @@ const K={},J={x:0,z:0};let tb=0,tO=0,tT=0,tL2=0,tR2=0;
 
 // ---- Utilidades
 const push=(o,r)=>{for(const b of OB){const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r,d2=dx*dx+dz*dz;if(d2<m*m&&d2>1e-6){const k=(m-Math.sqrt(d2))/Math.sqrt(d2);o.x+=dx*k;o.z+=dz*k}}};
-var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o.z*=BNDR/d}};
+// Bolsões: pedaços livres do mapa cercados de obstáculos, sem caminho até a área principal (atrás do muro da fase 4, vãos entre pedras). A grade PK (0,25 m; 1 = área
+// principal, 2 = bolsão) é refeita quando a fase troca (setTheme liga PK.d). O bound, que todos usam (herói, inimigos, chefes, clones, cópias), devolve quem caiu num bolsão.
+var PK={d:1,g:null,n:0};
+function pkCalc(){PK.d=0;PK.n=0;if(BNDR<62||!OB.length){PK.g=null;return}const N=497,H=248,s=.25,g=PK.g&&PK.g.length===N*N?PK.g.fill(0):(PK.g=new Uint8Array(N*N));
+  for(let j=0;j<N;j++){const z=(j-H)*s,w=Math.sqrt(Math.max(0,BNDR*BNDR-z*z)),a=Math.ceil(H-w/s),b=Math.floor(H+w/s);g.fill(3,j*N+a,j*N+b+1)}   // 3 = livre, ainda não visitado
+  for(const o of OB){const R=o[2]+.45;for(let j=Math.max(0,Math.ceil((o[1]-R)/s+H)),e=Math.min(N-1,Math.floor((o[1]+R)/s+H));j<=e;j++){const z=(j-H)*s-o[1],w=Math.sqrt(R*R-z*z),a=Math.max(0,Math.ceil((o[0]-w)/s+H)),b=Math.min(N-1,Math.floor((o[0]+w)/s+H));if(b>=a)g.fill(0,j*N+a,j*N+b+1)}}
+  const q=new Int32Array(N*N);let best=0,bc=-1;const run=(c,v,f)=>{let h=0,t=1;q[0]=c;g[c]=v;while(h<t){const k=q[h++];for(const n of [k-1,k+1,k-N,k+N])if(g[n]===f){g[n]=v;q[t++]=n}}return t};
+  for(let c=N;c<N*N-N;c++)if(g[c]===3){const n=run(c,2,3);if(n>best){best=n;bc=c}}
+  if(bc>=0)run(bc,1,2);for(let c=0;c<g.length;c++)if(g[c]===2)PK.n++}
+const pkAt=(x,z)=>{const g=PK.g,i=Math.round(x*4)+248,j=Math.round(z*4)+248;return g&&i>=0&&j>=0&&i<497&&j<497?g[j*497+i]:0};
+// encostado num obstáculo a célula vale 0: aí contam as vizinhas (só bolsão em volta = está no bolsão)
+const pkIn=(x,z)=>{const v=pkAt(x,z);if(v)return v===2;let b=0;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const w=pkAt(x+i/4,z+j/4);if(w===1)return false;if(w===2)b=1}return !!b};
+function pkOut(o){if(PK.d)pkCalc();if(PK.n&&pkIn(o.x,o.z))pkMove(o)}
+// leva para o ponto livre mais perto da área principal
+function pkMove(o){if(!PK.g)return;let bd=1e9,bx=0,bz=0;const g=PK.g,I=Math.round(o.x*4)+248,J=Math.round(o.z*4)+248;
+  for(let r=1;r<248&&(r-1)*(r-1)<bd;r++)for(let k=-r;k<=r;k++)for(const [i,j] of [[I+k,J-r],[I+k,J+r],[I-r,J+k],[I+r,J+k]])if(i>=0&&j>=0&&i<497&&j<497&&g[j*497+i]===1){const d=(i-I)*(i-I)+(j-J)*(j-J);if(d<bd){bd=d;bx=i;bz=j}}
+  if(bd<1e9){o.x=(bx-248)/4;o.z=(bz-248)/4}}
+var BNDR=62;const bound=o=>{const d=Math.hypot(o.x,o.z);if(d>BNDR){o.x*=BNDR/d;o.z*=BNDR/d}pkOut(o)};
 // push + bound sem escorregar pela borda: se a borda devolveu o corpo para dentro de um obstáculo (torre encostada na borda), volta para x0,z0 (não passa para trás do muro)
-const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0}};
-// Entrada do Castelo: atrás do muro, fora do portão, há dois bolsões fechados (x 12–19, z 58,7–61); quem cair lá (investida, teleporte) volta para a frente do muro
-const cwOut=o=>{if(THM.cur===3&&o.z>58.5){o.z=53;push(o,.5)}};   // 22/12: o portão do muro agora é fechado (thCena i==3), então todo o lado de trás do muro é bolsão
+const pushB=(o,r,x0,z0)=>{push(o,r);bound(o);if(Math.hypot(o.x,o.z)>BNDR-.05&&OB.some(b=>{const dx=o.x-b[0],dz=o.z-b[1],m=b[2]+r-.15;return dx*dx+dz*dz<m*m})){o.x=x0;o.z=z0;if(PK.g){let f=1;for(let i=-1;i<2&&f;i++)for(let j=-1;j<2;j++)if(pkAt(x0+i/4,z0+j/4)===1){f=0;break}if(f)pkMove(o)}}};   // já estava enfiado no obstáculo da borda: sai para a área livre
 let HPT0='';const hpTx=()=>{const ht=Math.max(0,Math.ceil(p.hp))+' / '+Math.round(PMX);if(HPT0!==ht){HPT0=ht;$('hpt').textContent=ht}};
 const hud=()=>{$('hp').style.width=Math.max(0,p.hp)/PMX*100+'%';hpTx();$('k').textContent=kills;$('hand').textContent=W[wi].n+(wi==6?' '+EL[el]:wi==3?' '+ARW[arw][0]+' '+ARW[arw][1]+arwHud():'')};
 
@@ -2179,7 +2194,7 @@ function upd(dt){const px0=p.x,pz0=p.z;vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.
     if(!p.blk){if(wi==13)trap();else if(wi==12)mach();else if(wi==11)sham();else if(wi==10)corr();else if(wi==9)necro();else if(wi==8)pugil();else if(wi==7)pala();else if(wi==6)mage();else if(wi>=3)arch();else if(p.bh>0)atk('H');else if(p.bl>0)atk('L')}else if(wi==7)palBlk()
   }
   if(p.kbx||p.kbz){const k=1-Math.exp(-dt*20),ax=p.kbx*k,az=p.kbz*k;p.x+=ax;p.z+=az;p.kbx-=ax;p.kbz-=az;p.kdx=(p.kdx||0)+ax;p.kdz=(p.kdz||0)+az;if(Math.abs(p.kbx)+Math.abs(p.kbz)<.004)p.kbx=p.kbz=0}   // empurrão do dano: ~90% em 0,11 s
-  pushB(p,.5,px0,pz0);cwOut(p);
+  pushB(p,.5,px0,pz0);
   wolfVis(dt,il);pg.position.set(p.x,p.y+phmOy(),p.z);pg.rotation.y=p.f;{const r=RXB[race+RN*sex]||RXB[0];{const gs=wi==10?(p.gs||1):1;pg.scale.set(r[0]*gs,r[1]*(p.dg>0&&!(wi==10&&p.clp>0)&&!(VRV&&VRMS.v&&VRMS.v.mx)?.65:1)*gs,r[0]*gs)}}
   shd.position.y=.04-p.y-phmOy();const sf=p.blk||(p.att>0&&p.k=='B');sh2.position.set(sf?0:-RO.sx,RO.sy,sf?.55:.15);sh2.rotation.y=sf?Math.PI/2:0;
   body.material.color.setHex(p.fl>0?0xff5555:LKBC!=null?LKBC:[0x3b6fd4,0x3f8f4a,0x7a4ac0,0xd8b04a,0xe07b1a,0x4a3a6a,0x5a1f52,0x2a7f7a][cls]);
@@ -2228,7 +2243,7 @@ function upd(dt){const px0=p.x,pz0=p.z;vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.
     else{if(e.sw>0&&!e.boss&&d>.9){e.x+=dx/d*1.8*dt;e.z+=dz/d*1.8*dt;e.lvx=e.lvz=0}else if(!e.boss&&e.cd>.25&&!(e.wind>0)&&!(e.sp<=0))eOrbit(e,dx,dz,d,(3.2+Math.min(kills,20)*.06)*(e.slow>0?.4:1)*e.sp,dt);else eLoco(e,0,0,dt);if(e.cd<=0){e.wind=e.boss?.7:e.k=='qg'?1.1:.4;if(e.k=='qg')ring(e.x,e.z,QGR,0xff3a20)}}
     for(const o of E)if(o!==e){const ax=e.x-o.x,az=e.z-o.z,ad=Math.hypot(ax,az);
       if(ad<1.1&&ad>.001){e.x+=ax/ad*(1.1-ad)*.5;e.z+=az/ad*(1.1-ad)*.5}}
-    pushB(e,.5,ex0,ez0);cwOut(e);
+    pushB(e,.5,ex0,ez0);
     e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=eTurn(e,e.vf!=null?e.vf:Math.atan2(dx,dz),dt);
     {const wm=e.boss?.7:e.rng?.5:.4,wa=e.wind>0?Math.min(1,1-e.wind/wm):0,fr=eCanAct(e),ph=t*9+e.ph;if(e.sw>0)e.sw-=dt;
       let aa=e.sw>0?2.6-3.2*(1-e.sw/.25):2.6*wa;if(e.chw>0)aa=2.2;
@@ -2706,7 +2721,7 @@ addEventListener('keydown',e=>{if(e.repeat)return;
   if(cls<0){if(/^Digit[1-9]$/.test(e.code)&&+e.code[5]<=(stg==3?RN:stg?3:8))pickSel(+e.code[5]-1);else if(e.code=='ArrowLeft')csel=Math.max(0,csel-1);else if(e.code=='ArrowRight')csel=Math.min(stg==4?0:stg==3?RN-1:stg?2:7,csel+1);else if(e.code=='Enter')pickSel(csel);else if(e.code=='Escape'||e.code=='Backspace')back();else if(e.code=='KeyG')setSex(sex?0:1);if(cls<0)pickUI();e.stopImmediatePropagation();return}
   if(e.code=='Escape'&&typeof MQMN!='undefined'&&MQMN.open){mqMenu(0);e.stopImmediatePropagation();return}
   // M liga e desliga o som na hora (a não ser que alguém tenha posto M num controle)
-  if(e.code=='KeyM'&&!e.repeat&&!Object.values(KB).includes('KeyM')){MUTE=!MUTE;musVol();saveSet();pvUI();toast(MUTE?'Mudo':'Som ligado');e.stopImmediatePropagation();return}
+  if(e.code=='KeyM'&&!e.repeat&&!Object.values(KB).includes('KeyM')){MUTE=!MUTE;musVol();saveSet();pauVol();toast(MUTE?'Mudo':'Som ligado');e.stopImmediatePropagation();return}
   if(e.code=='Escape'||e.code=='KeyP'){setPause(!PAUSED);e.stopImmediatePropagation();return}
   if(PAUSED)return;
   if(e.code=='KeyC'){askRestart();return}
@@ -5447,7 +5462,7 @@ function pvTeam(id){return NET.tm&&NET.tms?NET.tms[id]:undefined}
 // o jogador id é do meu time?
 function pvMate(id){if(!NET.tm||!NET.tms)return false;const a=NET.tms[id],b=NET.tms[meP()];return a!==undefined&&a===b}
 // arena própria do PvP: cenário 8, limite do mapa em 31 m, sem clima
-function pvArena(on){if(on){BNDR=31;try{wxApply(0)}catch(e){}const c=PAL[8];S.background.setHex(c[0]);S.fog.color.setHex(c[0]);GM.color.setHex(c[1]);LM1.color.setHex(c[2]);LM2.color.setHex(c[3]);LM3.color.setHex(c[4]);HL.groundColor.setHex(c[5]);setTheme(8);skyCol();setTimeout(()=>{if(pvOn())toast('🏟️ Coliseu das Cinzas: use as colunas e muretas como cobertura!')},5200)}else{BNDR=62}}
+function pvArena(on){PK.d=1;if(on){BNDR=31;try{wxApply(0)}catch(e){}const c=PAL[8];S.background.setHex(c[0]);S.fog.color.setHex(c[0]);GM.color.setHex(c[1]);LM1.color.setHex(c[2]);LM2.color.setHex(c[3]);LM3.color.setHex(c[4]);HL.groundColor.setHex(c[5]);setTheme(8);skyCol();setTimeout(()=>{if(pvOn())toast('🏟️ Coliseu das Cinzas: use as colunas e muretas como cobertura!')},5200)}else{BNDR=62}}
 // ---- Até a Morte: sem troca de fase e sem limite de tempo (acaba quando sobra só um com vidas). A cada minuto o perigo sobe:
 // inimigos que nascem com +15% de vida e +10% de dano por minuto, mais inimigos ao mesmo tempo (+2/min) e nascendo mais rápido.
 // Chefes errantes: depois de 45 s, a cada ~18 s há chance de nascer um chefe qualquer (todos os chefes do jogo) com os golpes de chefe,
@@ -5510,10 +5525,10 @@ function pvTick(dt){if(!pvOn())return;PV.tk-=dt;if(PV.tk>0)return;PV.tk=1;const 
   pvUI(el)}
 // placar do PvP no HUD
 function pvUI(el){let h=$('pvh');if(!h){h=document.createElement('div');h.id='pvh';h.className='notr';document.body.appendChild(h)}if(!pvOn()){h.style.display='none';return}h.style.display='block';
-  const left=Math.max(0,Math.round(el??(performance.now()/1000-PV.t0))),S=PV.s||{},rows=Object.keys(S).sort((a,b)=>(S[b][0]+10*S[b][1])-(S[a][0]+10*S[a][1])).map(id=>(NET.tm?(pvTeam(id)?'🔴':'🔵'):'')+(id===meP()?'<b>Você</b>':esc(S[id][3]))+' '+(S[id][0]+10*S[id][1])+' '+'❤️'.repeat(Math.max(0,S[id][2]))).join(' · ');
-  {const tt=NET.tm?[0,1].map(k=>Object.keys(S).filter(id=>pvTeam(id)===k).reduce((a,id)=>a+S[id][0]+10*S[id][1],0)):null;h.dataset.tt=tt?tt.join(','):''}h.innerHTML=(NET.tm?'👥 2 contra 2 · '+(pvTeam(meP())?'🔴':'🔵')+' · 🔵 '+(h.dataset.tt.split(',')[0]||0)+' × '+(h.dataset.tt.split(',')[1]||0)+' 🔴':'⚔️ Até a Morte')+' · ❤️×'+(p.lives??3)+' · ⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · ⚠️ '+(pvMin()+1)+(rows?'<br><small>'+rows+'</small>':'')}
+  const left=Math.max(0,Math.round(el??(performance.now()/1000-PV.t0))),S=PV.s||{},rows=Object.keys(S).sort((a,b)=>(S[b][0]+10*S[b][1])-(S[a][0]+10*S[a][1])).map(id=>(NET.tm?(pvTeam(id)?'🔴':'🔵'):'')+(id===meP()?'<b>'+msT('Você')+'</b>':esc(S[id][3]))+' '+(S[id][0]+10*S[id][1])+' '+'❤️'.repeat(Math.max(0,S[id][2]))).join(' · ');
+  {const tt=NET.tm?[0,1].map(k=>Object.keys(S).filter(id=>pvTeam(id)===k).reduce((a,id)=>a+S[id][0]+10*S[id][1],0)):null;h.dataset.tt=tt?tt.join(','):''}h.innerHTML=(NET.tm?'👥 '+msT('2 contra 2')+' · '+(pvTeam(meP())?'🔴':'🔵')+' · 🔵 '+(h.dataset.tt.split(',')[0]||0)+' × '+(h.dataset.tt.split(',')[1]||0)+' 🔴':'⚔️ '+msT('Até a Morte'))+' · ❤️×'+(p.lives??3)+' · ⏱ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' · ⚠️ '+(pvMin()+1)+(rows?'<br><small>'+rows+'</small>':'')}
 // fim da partida PvP: mostra o resultado
-function pvEnd(d){PV.end=1;const S=d.s||{},nm=id=>id===meP()?'Você':esc((S[id]&&S[id][3])||'Jogador'),pts=id=>S[id]?S[id][0]+10*S[id][1]:0,ids=Object.keys(S).sort((a,b)=>pts(b)-pts(a));
+function pvEnd(d){PV.end=1;const S=d.s||{},nm=id=>id===meP()?msT('Você'):esc((S[id]&&S[id][3])||'Jogador'),pts=id=>S[id]?S[id][0]+10*S[id][1]:0,ids=Object.keys(S).sort((a,b)=>pts(b)-pts(a));
   if(d.tw!=null){const my=(d.tms||{})[meP()];$('rsum').textContent=(my===d.tw?'🏆 Vitória do seu time! ':'💀 Seu time perdeu. ')+(d.tw?'🔴 Time Vermelho venceu':'🔵 Time Azul venceu')}else $('rsum').textContent=(d.w===meP()?'🏆 Você venceu!':'🏆 Vencedor: '+nm(d.w))+(d.why=='last'?' (último com vidas)':' (mais pontos no tempo)');
   $('rtb').innerHTML='<table><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Inimigos</th><th>Jogadores derrubados</th><th>Vidas</th></tr>'+ids.map((id,i)=>'<tr'+((d.tw!=null?(d.tms||{})[id]===d.tw:id===d.w)?' class="top"':'')+'><td>'+(['🥇','🥈','🥉'][i]||i+1)+'</td><td>'+(d.tw!=null?((d.tms||{})[id]?'🔴 ':'🔵 '):'')+nm(id)+'</td><td><b>'+pts(id)+'</b></td><td>'+S[id][0]+'</td><td>'+S[id][1]+'</td><td>'+'❤️'.repeat(Math.max(0,S[id][2]))+'</td></tr>').join('')+'</table>';$('rank').style.display='flex';sfx(d.w===meP()?'ach':'die')}
 
@@ -6802,12 +6817,12 @@ function recSave(){achFlushEnd(1);const nk=kills>(REC.k|0),nl=LV>(REC.lv|0);if(n
 function recShow(){let r={};try{r=JSON.parse(localStorage.getItem('arena_rec')||'{}')}catch(e){}let pd=null;try{pd=localStorage.getItem('arena_premio_dif')}catch(e){}$('mrec').textContent=(r.k?'🏆 Recorde: '+r.k+' abates · nível '+(r.lv|0)+' · ':'')+'🎖️ Conquistas: '+Object.keys(ACH_S.u).length+'/'+ACH.length+(pd?' · 🐻 Urso-trovão liberado':'')}
 let PAUSED=false;
 // pausa/despausa
-function setPause(v){if(v)pvUI();if(NET.on&&NET.ph=='p'&&scr=='play'){onPause(v&&!NET.pm);return}if(v&&(NET.on||dead||cls<0||scr!='play'))return;
+function setPause(v){if(v)pauVol();if(NET.on&&NET.ph=='p'&&scr=='play'){onPause(v&&!NET.pm);return}if(v&&(NET.on||dead||cls<0||scr!='play'))return;
   PAUSED=v;pauseLook(0);$('phelp').textContent=matchMedia('(pointer:coarse)').matches?'Analógico esquerdo: mover. Arraste o lado direito da tela (ou o analógico da câmera) para girar a câmera. ○ golpe rápido, △ golpe forte, □ defesa, ✕ pular, R1 esquivar, L1 habilidade da classe (no mercador: comprar), R2 e L2: habilidades extras de algumas classes, START pausa. Tiros: parado, miram no inimigo mais próximo; andando, saem na direção do analógico':$('help').textContent;$('pause').style.display=v?'flex':'none';if(!v)last=performance.now()}
 // online: o jogo não para; o mesmo painel mostra o placar ao vivo de cada jogador e a opção de desistir
 function pauseLook(on){$('pause').classList.toggle('pon',!!on);$('ptl').textContent=on?'📊 Placar':'PAUSADO';$('pgo').textContent=on?'▶ Voltar ao jogo':'▶ Continuar';$('prs').style.display=on?'none':'';$('pgu').textContent=on?'🏳 Desistir (conta como morte)':'🏳 Desistir da run';$('pesc').textContent=on?'O jogo continua: no online não há pausa':'Esc ou P também continuam · M liga e desliga o som';$('psc').style.display=on?'block':'none';$('phelp').style.display=on?'none':''}
 // pause no online (o jogo continua)
-function onPause(v){NET.pm=v?1:0;if(v)pvUI();pauseLook(v);{const b=$('plv');b.style.display=v?'':'none';b.dataset.cf='';b.textContent=NET.h?'🚪 Encerrar a partida e sair':'🚪 Sair da partida'}$('xup').style.visibility=v?'hidden':'';$('pause').style.display=v?'flex':'none';$('pgu').style.display=v&&NET.gh?'none':'';if(v)pscUI()}
+function onPause(v){NET.pm=v?1:0;if(v)pauVol();pauseLook(v);{const b=$('plv');b.style.display=v?'':'none';b.dataset.cf='';b.textContent=NET.h?'🚪 Encerrar a partida e sair':'🚪 Sair da partida'}$('xup').style.visibility=v?'hidden':'';$('pause').style.display=v?'flex':'none';$('pgu').style.display=v&&NET.gh?'none':'';if(v)pscUI()}
 // placar no pause online
 function pscUI(){if(!NET.pm)return;const d=NET.h?rankData():NET.scd;if(!d||!d.rows){$('psc').textContent='…';return}const T=['n','r','c','b','B'],tot=r=>T.reduce((a,k)=>a+(r.k[k]||0),0),rows=d.rows.slice().sort((a,b)=>tot(b)-tot(a)||b.bd-a.bd);
   const esc=x=>String(x).replace(/[<&]/g,c=>c=='<'?'&lt;':'&amp;');$('psc').innerHTML='<table><tr><th>Jogador</th><th>Nv</th><th>Abates</th><th>Dano no chefe</th><th>Apoio</th><th></th></tr>'+rows.map(r=>'<tr><td class="notr">'+esc(r.nm)+'</td><td>'+r.lv+'</td><td>'+tot(r)+'</td><td>'+Math.round(r.bd)+'</td><td>'+(r.su||0)+'</td><td>'+(r.dd?'💀':'❤️')+'</td></tr>').join('')+'</table><small>'+'Nível '+d.lv+' · '+'Abates do grupo: '+d.kc+'</small>'}
@@ -6817,8 +6832,8 @@ function netQuit(){if(!NET.on)return;const b=$('plv');if(NET.h){if(!b.dataset.cf
 function giveUpOnline(){if(NET.gh||!NET.on||NET.ph!='p')return;onPause(false);toast('Você desistiu: conta como morte');p.mk=0;p.hp=0;netDie()}
 $('pgo').addEventListener('pointerdown',e=>{e.stopPropagation();setPause(false)});
 // som no menu de pausa (o mesmo volume geral e o mesmo Mudo das configurações)
-function pvUI(){const n=$('pvn'),m=$('pvm');if(n)n.textContent=Math.round(VOL*100)+'%';if(m){m.textContent=MUTE?'Mudo':'Som ligado';m.classList.toggle('on',!!MUTE)}}
-$('pvol').addEventListener('pointerdown',e=>{e.stopPropagation();const t=e.target.closest('[data-pv]');if(!t)return;const v=t.dataset.pv;if(v=='m')MUTE=!MUTE;else{VOL=Math.max(0,Math.min(1,Math.round((VOL+.1*+v)*10)/10));if(+v>0&&MUTE)MUTE=false}musVol();saveSet();pvUI();sfx('pick')});$('plv').addEventListener('pointerdown',e=>{e.stopPropagation();sfx('click');netQuit()});$('lkp').addEventListener('pointerdown',e=>{e.stopPropagation();const t=e.target.closest('[data-lk],[data-co],#lkx');if(!t)return;lkClick(t)});$('prs').addEventListener('pointerdown',e=>{e.stopPropagation();setPause(false);openC()});$('pgu').addEventListener('pointerdown',e=>{e.stopPropagation();if(NET.on&&NET.pm){giveUpOnline();return}setPause(false);if(!dead&&!NET.on){dead=true;$('ovt').textContent='Você desistiu';recSave();rsShow();$('over').style.display='flex'}});
+function pauVol(){const n=$('pvn'),m=$('pvm');if(n)n.textContent=Math.round(VOL*100)+'%';if(m){m.textContent=MUTE?'Mudo':'Som ligado';m.classList.toggle('on',!!MUTE)}}
+$('pvol').addEventListener('pointerdown',e=>{e.stopPropagation();const t=e.target.closest('[data-pv]');if(!t)return;const v=t.dataset.pv;if(v=='m')MUTE=!MUTE;else{VOL=Math.max(0,Math.min(1,Math.round((VOL+.1*+v)*10)/10));if(+v>0&&MUTE)MUTE=false}musVol();saveSet();pauVol();sfx('pick')});$('plv').addEventListener('pointerdown',e=>{e.stopPropagation();sfx('click');netQuit()});$('lkp').addEventListener('pointerdown',e=>{e.stopPropagation();const t=e.target.closest('[data-lk],[data-co],#lkx');if(!t)return;lkClick(t)});$('prs').addEventListener('pointerdown',e=>{e.stopPropagation();setPause(false);openC()});$('pgu').addEventListener('pointerdown',e=>{e.stopPropagation();if(NET.on&&NET.pm){giveUpOnline();return}setPause(false);if(!dead&&!NET.on){dead=true;$('ovt').textContent='Você desistiu';recSave();rsShow();$('over').style.display='flex'}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!PAUSED)setPause(true)});
 // mostra a ajuda e some depois
 function helpFade(){const h=$('help');h.classList.remove('off');clearTimeout(helpFade.t);helpFade.t=setTimeout(()=>h.classList.add('off'),15000)}
@@ -6896,7 +6911,7 @@ const MSD=[{t:'f',n:5,nm:'Apague os incêndios da vila'},{t:'e',nm:'Escolte o vi
 const MSLT=8;let MS={on:0};
 const msT=s=>window.I18N?I18N.t(s):s,msD=()=>MSD[MS.p]||MSD[0],msOk=()=>NET.pvp||MS.st==1;
 // ponto livre no mapa para missão
-function msPt(r0,r1){for(let k=0;k<40;k++){const a=rnd(0,PI2),r=rnd(r0,r1),x=Math.cos(a)*r,z=Math.sin(a)*r;if(!OB.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]+1.6))return[x,z]}return[rnd(-20,20),rnd(-20,20)]}
+function msPt(r0,r1){for(let k=0;k<40;k++){const a=rnd(0,PI2),r=rnd(r0,r1),x=Math.cos(a)*r,z=Math.sin(a)*r;if(PK.d)pkCalc();if(pkAt(x,z)!==2&&!OB.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]+1.6))return[x,z]}return[rnd(-20,20),rnd(-20,20)]}
 // vários pontos livres espalhados
 function msSpread(n,r0,r1){const P=[];for(let k=0;k<300&&P.length<n;k++){const q=msPt(r0,r1);if(P.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>(k<200?9:4)))P.push(q)}while(P.length<n)P.push(msPt(r0,r1));return P.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10])}
 // fogo: um "inimigo" parado, sem corpo, que perde força com os golpes e volta a crescer se ficar sem apanhar
