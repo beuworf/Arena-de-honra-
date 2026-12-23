@@ -8736,7 +8736,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão como .glb puro, sem base64/JSON (menos memória e CPU no celular)
-const SWV='1222c';
+const SWV='1222d';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -8894,15 +8894,15 @@ function bearAcc(v,g,S){const Sp=(r,m,x,y,z,sx=1,sy=1,sz=1,p=g)=>{const o=new TH
 function heroRace(v){if(!v||!v.hero)return;const i=race,r=RBD[i+RN*sex]||RBD[0],tx=r[2],ty=r[3],tz=r[4],a=r[5],lg=r[6],hh=r[7],B=v.B,
     hx=1+(tx-1)*.6,hz=1+(tz-1)*.6,k=(Math.min(1.2,tx*.92)+lg)/2,S=(n,x,y,z)=>{if(B[n])B[n].scale.set(x,y,z)};
   // proporções: quadril/tronco largos, cabeça, braços e pernas (o tamanho geral já vem da escala do grupo do jogador)
-  S('Hips',hx,1,hz);heroTorso(v,i,sex);
-  for(const sd of['Left','Right']){S(sd+'UpperLeg',k/hx,lg,k/hz);S(sd+'Foot',1,k/lg,1)}
+  heroTorso(v,i,sex);for(const sd of['Left','Right'])S(sd+'Foot',1,k/lg,1);
   v.dy=-((v.hipY-v.ftY)*(1-lg)+v.ftY*(1-k))*v.k;v.lean=r[8];v.lg=lg;
   const c=new THREE.Color(RACES[i].skin),f=i>=4&&i!=BEAR?1.25:1;v.tint.value.set(c.r/HUM.r*f,c.g/HUM.g*f,c.b/HUM.b*f);v.skm.color.setRGB(.667*v.tint.value.x,.463*v.tint.value.y,.318*v.tint.value.z);
   (v.hm||[]).forEach(m=>m.color.setHex((sex?RXCF:RXC)[i]));v.acc.forEach(g=>g&&(g.visible=false));v.rcI=i;heroAcc(v,i).visible=true;if(v.bearB)v.bearB.forEach(g=>g.visible=i==BEAR);heroHair(v)}
-const RPLF=.3;   // fração da largura da raça (tronco e ombros) que fica por baixo de peitoral/ombreiras de placa: a placa rígida inchava nos corpos largos (Meio-orc, Anão, Minotauro) e a cabeça ficava pequena
-// tronco, pescoço e ombros da raça i (sexo sx) no herói v; com peitoral (v.plC) ou ombreiras (v.plS) de placa usa a largura reduzida pelo RPLF
-function heroTorso(v,i,sx){const r=RBD[i+RN*sx];if(!r||!v.B)return;const B=v.B,tx=r[2],ty=r[3],tz=r[4],hh=r[7],hx=1+(tx-1)*.6,hz=1+(tz-1)*.6,f=x=>1+(x-1)*RPLF,cx=v.plC?f(tx):tx,cz=v.plC?f(tz):tz,a=v.plS?f(r[5]):r[5],S=(n,x,y,z)=>{if(B[n])B[n].scale.set(x,y,z)};
-  S('Spine',cx/hx,ty,cz/hz);S('Neck',hh/cx,hh/ty,hh/cz);for(const sd of['Left','Right'])S(sd+'Shoulder',a/cx,a/ty,a/cz)}
+const RPLF=[.3,.3,.35,.3,.4,.3,.4,.3,.3];   // por raça: fração da largura da raça (quadril, tronco e ombros) que fica por baixo de peitoral/ombreiras de placa (a placa rígida inchava nos corpos largos e a cabeça ficava pequena); Meio-orc e Minotauro guardam mais para continuar maiores que o Humano
+// quadril, tronco, pescoço, ombros e coxas da raça i (sexo sx) no herói v; com peitoral (v.plC) ou ombreiras (v.plS) de placa usa a largura reduzida pelo RPLF
+function heroTorso(v,i,sx){const r=RBD[i+RN*sx];if(!r||!v.B)return;const B=v.B,tx=r[2],ty=r[3],tz=r[4],hh=r[7],lg=r[6],k=(Math.min(1.2,tx*.92)+lg)/2,F=RPLF[i]??.3,f=x=>1+(x-1)*F,c=v.plC,hx=1+(tx-1)*.6,hz=1+(tz-1)*.6,
+    qx=c?f(hx):hx,qz=c?f(hz):hz,cx=c?f(tx):tx,cz=c?f(tz):tz,a=v.plS?f(r[5]):r[5],S=(n,x,y,z)=>{if(B[n])B[n].scale.set(x,y,z)};
+  S('Hips',qx,1,qz);S('Spine',cx/qx,ty,cz/qz);S('Neck',hh/cx,hh/ty,hh/cz);for(const sd of['Left','Right']){S(sd+'Shoulder',a/cx,a/ty,a/cz);S(sd+'UpperLeg',k/qx,lg,k/qz)}}
 // marca se o herói v (roupa da classe w ou armadura) veste peitoral ou ombreiras de placa e refaz o tronco da raça se mudou (vale para os avatares online: usa v.rcI e v.sx)
 function rouPlate(v,w){const k=v.arm?'C S':((ROUP[rouId(v,w)]||{}).pl||[''])[0],c=/C\b/.test(k),s=/S\b/.test(k);if(c==!!v.plC&&s==!!v.plS)return;v.plC=c;v.plS=s;if(v.rcI!=null)heroTorso(v,v.rcI,v.sx)}
 // ---- Armaduras (pacote "Modular Warrior", Imphenzia): 10 conjuntos (capacete, ombreiras, peitoral, manoplas, cinto, perneiras e botas).
@@ -9766,21 +9766,21 @@ const RB1=['R_Body','R_Arms','R_Legs','R_Feet'],RB2=['R_Body','R_Arms','R_Legs',
 const rouBand=(c,t,k)=>(u,w)=>w>1-k?t:c,rouEdge=(c,t,k,e)=>(u,w)=>w>1-k||u<e||u>1-e?t:c;
 // ombreiras um pouco menores, em volta da junta do braço (as do pacote tapam o rosto nos golpes); J = juntas do herói
 function rouPad(g,J,k){const P=g.attributes.position;for(let i=0;i<P.count;i++){const j=J[P.getX(i)<0?'LeftUpperArm':'RightUpperArm'];P.setXYZ(i,j.x+(P.getX(i)-j.x)*k,j.y+(P.getY(i)-j.y)*k,j.z+(P.getZ(i)-j.z)*k)}return g}
-// placas justas no corpo, por tipo de peça (C peito, S ombreira, G manopla, B cinto, L perna, F bota, H elmo): [folga que fica g, fração k do resto, folga extra máxima mx] em metros (as do pacote ficavam largas no herói)
-const RTRIM={C:[.01,.5,.05],S:[.012,.45,.055],G:[.006,.8,.04],B:[.01,.55,.045],L:[.008,.6,.045],F:[.006,.85,.04],H:[.01,.85,.06]};
+// placas justas no corpo, por tipo de peça (C peito, S ombreira, G manopla, B cinto, L perna, F bota, H elmo): [folga que fica g, fração k do resto, folga extra máxima mx, n = faixa (m) abaixo do pescoço onde o aperto some (a gola fica como no pacote)] em metros (as do pacote ficavam largas no herói)
+const RTRIM={C:[.01,.5,.05,.05],S:[.012,.45,.055],G:[.006,.8,.04],B:[.01,.55,.045],L:[.008,.6,.045],F:[.006,.85,.04],H:[.01,.85,.06]};
 // regra do RTRIM para a peça s (roupas.json: 'G005C'; armaduras: 'Chestplate'…)
 const rtT=s=>RTRIM[/^[A-Z]+\d+[A-Z]$/.test(s)?s.slice(-1):{Headgear:'H',Shoulder:'S',Chestplate:'C',Gauntlets:'G',Belt:'B',Legguards:'L',Boots:'F'}[s]];
 // pontos da pele e da roupa de baixo (peças ps) na pose de ligação, numa grade de 5 cm {a canto, n tamanho, C células}
 function rouSkin(v,bm,ps){const L=[],inv=new THREE.Matrix4().copy(bm.bindMatrix).invert(),T=new THREE.Vector3(),a=[9,9,9],b=[-9,-9,-9];v.scene.traverse(o=>{if(!o.isSkinnedMesh||o.userData.rou||o.userData.arm)return;const nm=((o.userData&&o.userData.name)||o.name).replace(/_\d+$/,'');if(!(o.material&&/Corpo|Pele/.test(o.material.name))&&!ps.includes(nm))return;
   const P=o.geometry.attributes.position,M=new THREE.Matrix4().multiplyMatrices(inv,o.bindMatrix);for(let i=0;i<P.count;i+=2){T.fromBufferAttribute(P,i).applyMatrix4(M);L.push(T.x,T.y,T.z);for(let k=0;k<3;k++){const x=T.getComponent(k);if(x<a[k])a[k]=x;if(x>b[k])b[k]=x}}});
-  const n=a.map((x,k)=>Math.max(1,Math.floor((b[k]-x)/.05)+1)),C=[];for(let i=0;i<L.length;i+=3){const c=(Math.floor((L[i]-a[0])/.05)*n[1]+Math.floor((L[i+1]-a[1])/.05))*n[2]+Math.floor((L[i+2]-a[2])/.05);(C[c]=C[c]||[]).push(L[i],L[i+1],L[i+2])}return{a,n,C}}
+  const n=a.map((x,k)=>Math.max(1,Math.floor((b[k]-x)/.05)+1)),C=[],jn=bm.skeleton.bones.findIndex(x=>((x.userData&&x.userData.name)||x.name)=='Neck'),yn=jn<0?9:new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(bm.skeleton.boneInverses[jn]).invert()).applyMatrix4(inv).y;for(let i=0;i<L.length;i+=3){const c=(Math.floor((L[i]-a[0])/.05)*n[1]+Math.floor((L[i+1]-a[1])/.05))*n[2]+Math.floor((L[i+2]-a[2])/.05);(C[c]=C[c]||[]).push(L[i],L[i+1],L[i+2])}return{a,n,C,yn}}
 // aperta a peça g no corpo (grade K do rouSkin): a folga d até o ponto mais perto vira g+e·mx/(mx+e), e = (d−g)·k (regra T do RTRIM); vértices repetidos saem do cache
-function rouTrim(g,K,T){if(!T)return g;const [g0,k,mx]=T,{a,n,C}=K,P=g.attributes.position,A=P.array,M=new Map(),Q=[];let X,Y,Z;
+function rouTrim(g,K,T){if(!T)return g;const [g0,k,mx,nk]=T,{a,n,C,yn}=K,P=g.attributes.position,A=P.array,M=new Map(),Q=[];let X,Y,Z;
   const cl=(r,sh)=>{Q.length=0;for(let x=Math.max(0,X-r);x<=Math.min(n[0]-1,X+r);x++)for(let y=Math.max(0,Y-r);y<=Math.min(n[1]-1,Y+r);y++)for(let z=Math.max(0,Z-r);z<=Math.min(n[2]-1,Z+r);z++){if(sh&&Math.max(Math.abs(x-X),Math.abs(y-Y),Math.abs(z-Z))<r)continue;const L=C[(x*n[1]+y)*n[2]+z];if(L)Q.push(L)}return Q};
   for(let i=0;i<A.length;i+=3){const px=A[i],py=A[i+1],pz=A[i+2],h=Math.round(px*2e4)+','+Math.round(py*2e4)+','+Math.round(pz*2e4),o=M.get(h);if(o){A[i]=o[0];A[i+1]=o[1];A[i+2]=o[2];continue}
     X=Math.floor((px-a[0])/.05);Y=Math.floor((py-a[1])/.05);Z=Math.floor((pz-a[2])/.05);let d=1;for(let r=0;r<=5;r++){for(const L of cl(r,1))for(let j=0;j<L.length;j+=3){const u=px-L[j],w=py-L[j+1],q=pz-L[j+2],e=u*u+w*w+q*q;if(e<d)d=e}if(d<=r*r*.0025)break}
     d=Math.sqrt(d);let nx=px,ny=py,nz=pz;if(d>g0&&d<=.25){const t=(d+.012)*(d+.012);let sx=0,sy=0,sz=0,m=0;for(const L of cl(Math.ceil((d+.012)/.05),0))for(let j=0;j<L.length;j+=3){const u=px-L[j],w=py-L[j+1],q=pz-L[j+2];if(u*u+w*w+q*q<t){sx+=L[j];sy+=L[j+1];sz+=L[j+2];m++}}
-      const qx=px-sx/m,qy=py-sy/m,qz=pz-sz/m,l=Math.hypot(qx,qy,qz)||1,e=(d-g0)*k,f=(g0+e*mx/(mx+e)-d)/l;nx+=qx*f;ny+=qy*f;nz+=qz*f}
+      const qx=px-sx/m,qy=py-sy/m,qz=pz-sz/m,l=Math.hypot(qx,qy,qz)||1,e=(d-g0)*k,f=(g0+e*mx/(mx+e)-d)/l*(nk?Math.max(0,Math.min(1,(yn-py)/nk)):1);nx+=qx*f;ny+=qy*f;nz+=qz*f}
     A[i]=nx;A[i+1]=ny;A[i+2]=nz;M.set(h,[nx,ny,nz])}P.needsUpdate=true;g.computeBoundingSphere();return g}
 // cruz do tabardo (x, y no plano do peito)
 const rouCross=(c,t,g,y0)=>(u,w,x,y)=>Math.abs(x)<.022&&y<y0+.13&&y>y0-.2||Math.abs(x)<.085&&Math.abs(y-y0-.03)<.024?g:u<.09||u>.91||w>.955?t:c;

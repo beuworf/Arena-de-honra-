@@ -125,8 +125,8 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | Itens do mercador, preços e passivas | `ITL`, `itP`, `PSV` (§11); no PvP as melhorias de nível continuam em `XUP` |
 | Conquista que libera cada cor/traje/arma | `LKA` (§41) |
 | Roupa principal de cada classe e armaduras extras | `ROUP` (perto do `heroClsAcc`), nomes em `LKO` |
-| Quanto as placas ficam afastadas do corpo | `RTRIM` (por tipo de peça: C peito, S ombreira, G manopla, B cinto, L perna, F bota, H elmo), aplicado por `rouTrim` com a pele de `rouSkin` no `rouFit` (roupas) e no `armFit` (armaduras); `rouPad` encolhe as ombreiras em volta da junta (não tapam o rosto nos golpes) |
-| Largura das raças por baixo das placas | `RPLF` (fração da largura de tronco e ombros que fica com peitoral/ombreiras de placa), aplicado por `heroTorso` (chamado no `heroRace` e pelo `rouPlate` no começo do `rouWear`; marca `v.plC`/`v.plS`) |
+| Quanto as placas ficam afastadas do corpo | `RTRIM` (por tipo de peça: C peito, S ombreira, G manopla, B cinto, L perna, F bota, H elmo), aplicado por `rouTrim` com a pele de `rouSkin` no `rouFit` (roupas) e no `armFit` (armaduras); o 4º número do peito é a faixa abaixo do pescoço onde o aperto some (a gola fica como no pacote; `rouSkin` devolve a altura do pescoço em `yn`); `rouPad` encolhe as ombreiras em volta da junta (não tapam o rosto nos golpes) |
+| Largura das raças por baixo das placas | `RPLF` (uma fração por raça: quanto da largura de quadril, tronco e ombros fica com peitoral/ombreiras de placa; Anão .35, Meio-orc e Minotauro .4, as outras .3), aplicado por `heroTorso` (que agora também faz quadril e coxas) (chamado no `heroRace` e pelo `rouPlate` no começo do `rouWear`; marca `v.plC`/`v.plS`) |
 | Raças | `RACES` (§19) e `RBD` (proporções, §21); orelhas, narizes, chifres, barba e gorro 3D em `RKP` (§57: arquivo, faixa de cor da pele e opções) e ajuste por sexo em `RKO` |
 | Cores e luz de um cenário | `PAL` (céu, chão, folhas, §02) e `PHL` (sol e céu, §03); a vila também tem as cores iniciais em `SKY`, `GM`, `LM1..3`, `HL` |
 | Anel de área no chão | `ring` (§16): anel fino que abre e some em 0,3 s; `fxUpd` anima |
