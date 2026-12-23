@@ -1,7 +1,7 @@
 # Contexto das conversas com o dono
 
 Resumo para qualquer sessão do Claude continuar de onde paramos. Não é a conversa palavra por palavra.
-Última atualização: 18/12/2026.
+Última atualização: 23/12/2026.
 
 ## O jogo e os nomes
 
@@ -44,6 +44,8 @@ Estes nomes antigos ficaram de propósito. Trocar quebra saves, salas online ou 
 - [ ] Doação sugerida: está em R$ 2; a ideia é US$ 2 quando a conta passar para dólar. O dono cuida do pagamento.
 - [ ] Gravar um trailer novo. Roteiro em `itch/divulgacao/trailer-roteiro.md`.
 - [ ] Seguir o plano de divulgação de 19/12 a 18/01 (`itch/divulgacao/calendario.md`). Decisões do líder em `docs/decisoes.md`.
+
+- [ ] Jogar os combos novos de 23/12 no celular, no controle e no online com dois jogadores (só foram testados no navegador do PC, com teclado e robô).
 
 ## Dicas técnicas
 

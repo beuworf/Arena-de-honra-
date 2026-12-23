@@ -116,6 +116,9 @@ Se der erro dentro de `upd`, o jogo **não trava**: aparece um aviso "Erro: …"
 | Quero mudar… | Onde mexer |
 |---|---|
 | Dano, alcance ou velocidade de um golpe | `W[build]` (§11): `L` leve, `H` forte, `C` combos, `AC` combos aéreos. `m` = multiplicador de dano, `r` = alcance, `d` = duração; `mf` = dano fixo que o medidor de combo não multiplica (Corte Triplo); `st` = atordoamento e `scd` = folga mínima antes de atordoar o mesmo inimigo de novo (escudo do Guardião) |
+| Combos no ar | Nomes em `ACN`, números no laço logo abaixo dele (monta `W[i].AC`) |
+| Combo com pausa | Chave com hífen em `C`, ex.: `'LL-L'`; o tempo da pausa é `RTP` |
+| A animação de um golpe novo (`cS1`, `cGU`…) | `ferramentas/animacoes/combate/golpes.py` (roda no Blender) |
 | Vida/dano/velocidade de um inimigo | `EK` (§07) |
 | Balanceamento geral de uma classe | `SB0` (§14). **Cuidado:** foi calibrado com simulações (`tools/balanceamento.js`) |
 | Um chefe final | A função AI dele (§36): `brAI`, `dkAI`, `phAI`, `twAI`, `dmAI`, `oAI`, `vrAI`/`vuAI`, `sepAI` |
