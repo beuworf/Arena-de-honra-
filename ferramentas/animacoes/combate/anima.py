@@ -120,7 +120,10 @@ def clipe(ks, dur, ti, t0=0, **o):
     """ks = [(tempo, {canais que mudam}, tenso?)]; canais não ditos vêm da pose anterior"""
     cur = dict(PADRAO); cur.update(o.pop('ini', {})); K = {c: [] for c in PADRAO}
     for k in ks:
-        t, d = k[0], k[1]; cur = {**cur, **d}
+        t, d = k[0], dict(k[1]); pc = {**cur, **d}
+        for w, c in (('dm','d'),('em','e')):   # dm/em = direção da arma em relação ao CHÃO (cajado em pé, pancada rente ao piso); d/e são em relação ao tronco
+            if w in d: d[c] = tuple((rot(*pc['qr']) @ rot(*pc['t'])).inverted() @ V(d.pop(w)))
+        cur = {**cur, **d}
         for c in PADRAO: v = cur[c]; K[c].append((t, tuple(v) if isinstance(v, (tuple, list)) else (v,), len(k) > 2))
     n = int(round(dur*FPS))+1; q, h, ant, amostra = [], [], {}, []
     def canais(i):

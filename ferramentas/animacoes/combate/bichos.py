@@ -1,4 +1,4 @@
-# Golpes dos animais do Caçador Selvagem (boi, burro e lobo). Uso: blender -b --factory-startup -P bichos.py  -> modelos/ani_golpes.json
+# Golpes dos animais: Caçador Selvagem (boi, burro e lobo), lobo do Xamã, cão e demônio do Necromante. Uso: blender -b --factory-startup -P bichos.py  -> modelos/ani_golpes.json
 # Parte da pose parada (ou do galope) de cada modelo e gira tronco, pescoço, cabeça, rabo e patas; as patas seguem o chão (IK).
 # Eixos: x = lado esquerdo do animal, y = cima, z = frente. Medidas em "alturas" (H = altura do quadril), ângulos em graus.
 import sys, os, json, math, base64, struct; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -143,8 +143,71 @@ C['lobo'].update(wA=(P,.46),wB=(espelho(P),.46),
  wX=([(0,d(b=(0,-.18,-.06),br=(0,-4,0),nk=(0,16,0),hd=(0,0,0),ore=60,tl=(0,40))),(.06,d(sf=1,sh=1,b=(0,.10,.10),br=(0,-8,0),f1=(.05,.12,.44),f2=(-.05,.08,.38),h1=(.03,.04,-.40),h2=(-.03,.0,-.46),pf1=10,pf2=10,ph1=80,ph2=80,nk=(0,10,0),hd=(0,-8,0),tl=(0,70))),(.22,d(b=(0,.12,.10),br=(0,4,0))),(.32,d(b=(0,-.14,.16),br=(0,8,0),sf=0,sh=0,f1=(.05,0,.34),f2=(-.05,0,.22),h1=(0,0,.12),h2=(0,0,.04),pf1=0,pf2=0,ph1=0,ph2=0,nk=(14,14,8),hd=(0,8,0))),(.42,d(nk=(-14,14,-8))),(.74,fim())],.74),
  wU=([(0,d(pv=-1,b=(0,-.14,-.04),nk=(0,24,0),hd=(0,16,0),ore=60)),(.18,d(b=(0,-.02,-.05),br=(0,-10,0),nk=(0,-44,0),hd=(0,-34,0),ore=60,tl=(0,-10))),(.42,d(nk=(3,-50,0),hd=(0,-38,0),br=(0,-12,0))),(.62,d(nk=(-3,-46,0),hd=(0,-36,0))),(1.0,fim(pv=-1))],1.0))
 C['lobo']['w2']=(espelho(C['lobo']['w1'][0]),.50)
+# ---------- CÃO DE OSSOS do Necromante: h1 mordida que sacode, h2 patada, h3 agarra e derruba, hP bote. O jogo começa o clipe antes, para o impacto (NKT no index.html) cair na hora do dano
+P=[(0,d()),(.10,d(pv=-1,b=(-.03,.01,-.08),br=(-14,-18,-6),sp=(-6,0),f2=(-.16,.56,.42),pf2=20,nk=(-8,8,0),hd=(0,6,0),ore=40,tl=(-22,20))),(.20,d(b=(0,-.07,.18),br=(14,4,6),sp=(6,0),f2=(.24,.14,.64),pf2=0,nk=(10,14,0),hd=(0,-4,0),tl=(22,30))),(.29,d(b=(.02,-.09,.17),br=(17,6,6),f2=(.28,.02,.30))),(.58,fim())]
+C['husky']=d(h1=([(0,d()),(.10,d(b=(0,-.16,-.18),br=(0,-3,0),nk=(0,10,0),hd=(0,-14,0),ore=60,tl=(0,20))),(.20,d(b=(0,.05,.34),br=(0,-3,0),nk=(0,2,0),hd=(0,10,0),f1=(0,0,.32),f2=(0,0,.18),h1=(0,0,.06),tl=(0,60))),(.28,d(nk=(22,10,16),hd=(8,10,10),sp=(6,0))),(.36,d(nk=(-20,10,-14),hd=(-8,8,-10),sp=(-5,0),b=(0,.0,.26))),(.66,fim())],.66),
+ h2=(P,.58),
+ h3=([(0,d()),(.12,d(b=(0,-.20,-.20),br=(0,-4,0),nk=(0,14,0),hd=(0,-12,0),ore=60,tl=(0,20))),(.24,d(b=(0,.12,.36),br=(0,-16,0),sf=1,f1=(.10,.10,.24),f2=(-.10,.10,.22),pf1=20,pf2=20,nk=(0,10,0),hd=(0,12,0),tl=(0,60))),(.35,d(b=(0,-.18,.22),br=(0,12,6),sf=0,f1=(.08,0,.30),f2=(-.08,0,.26),pf1=0,pf2=0,nk=(14,34,16),hd=(8,20,12))),(.46,d(b=(0,-.16,.08),nk=(-20,32,-16),hd=(-8,18,-10),sp=(-6,0))),(.57,d(b=(0,-.15,.0),nk=(18,30,14),hd=(6,16,8),sp=(5,0))),(.95,fim())],.95),
+ hP=([(0,d()),(.08,d(b=(0,-.24,-.12),br=(0,-2,0),nk=(0,10,0),hd=(0,-8,0),ore=60)),(.18,d(b=(0,.44,.04),br=(0,-12,0),sf=1,sh=1,f1=(.05,.16,.34),f2=(-.05,.12,.30),h1=(0,.04,-.36),h2=(0,.0,-.32),pf1=20,pf2=20,ph1=80,ph2=80,nk=(0,4,0),hd=(0,-4,0),tl=(0,60))),(.26,d(b=(0,.28,.12),br=(0,10,0),f1=(.05,.02,.36),f2=(-.05,.0,.32),h1=(0,.06,-.10),h2=(0,.04,-.06))),(.33,d(b=(0,-.10,.22),br=(0,10,0),sf=0,sh=0,f1=(.04,0,.40),f2=(-.04,0,.34),h1=(0,0,.12),h2=(0,0,.06),pf1=0,pf2=0,ph1=0,ph2=0,nk=(0,18,0),hd=(0,12,0))),(.46,d(b=(0,-.14,.20),nk=(14,20,10))),(.86,fim())],.86))
+# ---------- DEMÔNIO VOADOR do Necromante: fica batendo as asas (Flying_Idle) e o golpe entra por cima. m/o = posição das mãos (esquerda/direita, em medidas do modelo), w = asas para cima, ws = asas para trás
+DPAD=dict(b=Z3,br=Z3,hd=Z3,m=(1.22,.95,.57),o=(-1.22,.95,.57),w=0,ws=0)
+class Demonio(Bicho):
+    def quadro(s,clip,t):
+        G,X=Bicho.quadro(s,'Flying_Idle',t%1.1667)
+        if clip=='Idle': return G,{**X,'Back':X['Torso']}
+        return G,X
+    def pose(s,base,c):
+        G0,X0=base; D,X={},{}; RB=rot(*c['br']); pv=X0['Torso']
+        def ombro(b):   # leva a mão ao alvo: dois ossos (braço e antebraço); os dedos seguem o antebraço
+            l=b[-1]; up,lo='UpperArm.'+l,'LowerArm.'+l; dp=D[s.par[up]]; S=X[up]; h0=X0['Middle1.'+l]; a=(X0[lo]-X0[up]).length; n2=(h0-X0[lo]).length
+            alvo=pv+RB@(V(c['m' if l=='L' else 'o'])-pv)+V(c['b']); dd=alvo-S; n=max(abs(a-n2)+.05,min((a+n2)*.995,dd.length)); eix=dd.normalized(); pol=RB@V((.8 if l=='L' else -.8,-.5,-.45)); pol=(pol-eix*pol.dot(eix)).normalized()
+            ca=(a*a+n*n-n2*n2)/(2*n); K=S+eix*ca+pol*math.sqrt(max(0,a*a-ca*ca)); D[up]=(dp@(X0[lo]-X0[up])).rotation_difference(K-S)@dp; X[lo]=K; D[lo]=(D[up]@(h0-X0[lo])).rotation_difference(S+eix*n-K)@D[up]
+        for b in s.ord:
+            p=s.par[b]
+            if p is None: D[b]=RB; X[b]=pv+RB@(X0[b]-pv)+V(c['b']); continue
+            if b.startswith('LowerArm'): continue
+            X[b]=X[p]+D[p]@(X0[b]-X0[p]); q=Q(); sg=1 if b.endswith('L') else -1
+            if b=='Neck': q=rot(*[v*.4 for v in c['hd']])
+            elif b=='Head': q=rot(*[v*.6 for v in c['hd']])
+            elif b[:5] in ('Wing1','Wing2'): k=1 if b[4]=='1' else .5; q=rot(sg*c['ws']*k,0,sg*c['w']*k)
+            D[b]=D[p]@q
+            if b.startswith('UpperArm'): ombro(b)
+        return {b:D[b]@G0[b] for b in D},X
+    def clipe(s,ks,dur):
+        cur=dict(DPAD); K={k:[] for k in DPAD}
+        for k in ks:
+            cur={**cur,**k[1]}
+            for c in DPAD: v=cur[c]; K[c].append((k[0],tuple(v) if isinstance(v,tuple) else (v,),0))
+        n=int(round(dur*FPS))+1; q,p=[],[]; ant={}
+        for i in range(n):
+            t=min(i/FPS,dur); c={}
+            for k in DPAD: v=curva(K[k],t); c[k]=v if len(v)>1 else v[0]
+            G,X=s.pose(s.quadro('',t),c)
+            for b in s.ord:
+                P=s.par[b]; r=(G[P].inverted()@G[b] if P else G[b]).normalized()
+                if b in ant and ant[b].dot(r)<0: r=-r
+                ant[b]=r; q+=[round(x*32767) for x in (r.x,r.y,r.z,r.w)]
+            p+=[round(x*2000) for x in X['Root']]
+        e=lambda a: base64.b64encode(struct.pack('<%dh'%len(a),*a)).decode()
+        return dict(d=round((n-1)/FPS,4),n=n,q=e(q),p=e(p))
+DF=dict(DPAD); dfim=lambda **k:{**DF,**k}
+def despelho(ks):
+    out=[]
+    for t,k in ks:
+        z={}
+        for c,v in k.items():
+            if c in('m','o','b'): v=(-v[0],)+tuple(v[1:])
+            elif c in('br','hd'): v=(-v[0],v[1],-v[2])
+            z[{'m':'o','o':'m'}.get(c,c)]=v
+        out.append((t,z))
+    return out
+# d1/d2 garras (uma e outra mão), d3 mergulho com as duas mãos, dF cospe fogo
+P=[(0,d()),(.13,d(b=(0,.10,-.18),br=(34,-10,8),hd=(-24,6,0),m=(1.35,2.25,-.35),o=(-.75,1.25,1.0),w=16)),(.24,d(b=(0,-.10,.40),br=(-34,20,-10),hd=(20,-10,0),m=(-.10,1.0,1.55),o=(-1.35,1.05,-.05),w=-22,ws=18)),(.34,d(br=(-42,22,-12),m=(-.55,.70,1.05),w=-14)),(.72,dfim())]
+C['demonio']=d(d1=(P,.72),d2=(despelho(P),.72),
+ d3=([(0,d()),(.15,d(b=(0,.38,-.12),br=(0,-26,0),hd=(0,18,0),m=(1.0,2.75,.05),o=(-1.0,2.75,.05),w=34)),(.27,d(b=(0,-.30,.40),br=(0,46,0),hd=(0,-30,0),m=(.42,.55,1.35),o=(-.42,.55,1.35),w=-30,ws=30)),(.44,d(b=(0,-.34,.36),br=(0,40,0),w=-22)),(1.0,dfim())],1.0),
+ dF=([(0,d()),(.13,d(b=(0,.08,-.20),br=(0,-16,0),hd=(0,-34,0),m=(1.35,1.2,-.05),o=(-1.35,1.2,-.05),w=18)),(.23,d(b=(0,-.05,.30),br=(0,16,0),hd=(0,20,0),m=(1.30,.80,-.15),o=(-1.30,.80,-.15),w=-18,ws=14)),(.36,d(hd=(0,14,0))),(.72,dfim())],.72))
 if __name__=='__main__':
     out=dict(v=1,fps=FPS,pos=2000)
     for n,cs in C.items():
-        B=Bicho(n); out[n]=dict(b=B.ord,pb=POSB,c={k:B.clipe(*a) for k,a in cs.items()})
+        B=(Demonio if n=='demonio' else Bicho)(n); out[n]=dict(b=B.ord,pb=['Root'] if n=='demonio' else POSB,c={k:B.clipe(*a) for k,a in cs.items()})
     f=os.path.join(REPO,'modelos','ani_golpes.json'); json.dump(out,open(f,'w',encoding='utf8',newline=''),separators=(',',':')); print('BICHOS',{n:len(c) for n,c in C.items()},os.path.getsize(f))
