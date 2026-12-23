@@ -68,8 +68,13 @@ def mat(nome, c, esc=None, quina=None, q=.6, rug=.5, esca=9, tipo='ruido', brilh
         else: L(v, e.inputs[0])
     L(e1.outputs[0], o.inputs[0]); return m
 # ---------- formas (devolvem objeto do Blender)
+VIR = [0]
 def obj(nome, bm, m=None, liso=True):
-    me = bpy.data.meshes.new(nome); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]) if bm.faces else None; bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o)
+    me = bpy.data.meshes.new(nome)
+    if bm.faces:
+        bm.normal_update(); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        if all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces[:]); VIR[0] += 1   # chapinhas saíam do avesso (pretas)
+    bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o)
     for f in me.polygons: f.use_smooth = liso
     if m: me.materials.append(MT[m] if isinstance(m, str) else m)
     return o
