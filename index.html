@@ -863,6 +863,12 @@ function blob(g,s){const b=add(BLG,BLM,0,.05,0,g);b.rotation.x=-Math.PI/2;b.scal
 // ║ OB = lista de obstáculos de colisão [x, z, raio, altura]. PAL = paleta de cores de cada fase.
 // ║ NPH = quantidade de fases no ciclo (depois da última volta para a primeira, mais difícil).
 // ╚════════════════════════════════════════════════════════════════════════════════════════════════════
+// ---- Desempenho: ao desenhar, o three.js recalculava a posição de TODAS as peças da cena (~9.700), e ~8.000 delas são modelos escondidos,
+// guardados para reaproveitar. Aqui, só no desenho da cena S, o que está escondido é pulado e marcado para recalcular quando aparecer.
+// Os ossos nunca são pulados (a malha que os usa pode estar visível); quem chama updateMatrixWorld fora do desenho continua recalculando tudo.
+let UMV=0;THREE.Object3D.prototype.updateMatrixWorld=function(f){if(UMV&&!this.visible&&!this.isBone){this.matrixWorldNeedsUpdate=true;return}
+  if(this.matrixAutoUpdate)this.updateMatrix();if(this.matrixWorldNeedsUpdate||f){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;f=true}
+  const c=this.children;for(let i=0,l=c.length;i<l;i++)c[i].updateMatrixWorld(f)};
 const SKY=0xaecbd6,S=new THREE.Scene();S.background=new THREE.Color(SKY);S.fog=new THREE.Fog(SKY,28,70);
 const C=new THREE.PerspectiveCamera(48,1,2,90);
 const HL=new THREE.HemisphereLight(0xffffff,0x6e5c40,.95);S.add(HL);
@@ -1488,13 +1494,13 @@ function natLate(){return scr=='play'&&cls>=0&&!dead&&!PAUSED}
 function natPend(){if(!(NAT.pend||N2.pend)||natLate())return;NAT.pend=N2.pend=0;const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c)}
 // prepara uma lista do kit leve para o recorte por câmera: guarda as matrizes e cores de todas as cópias (rr = raio da copa, fd = até onde desenha, em m a partir do fim da névoa)
 function natCI(im,L,rr,fd){return {m:im,ti:L.ti,P:L.l,rr,fd,M:im.instanceMatrix.array.slice(),Cc:im.instanceColor?im.instanceColor.array.slice():null,ok:0,mx:0}}
-// kit leve (e o da Baixa, N2.lo): desenha só as cópias na frente da câmera e antes do fim da névoa (refaz a lista quando a câmera gira ou anda)
-function natCull(){const nl=natOn()&&!natFull(),lo=n2On()&&N2.lv;if(!nl&&!lo)return;const c=C.position,fx=-Math.sin(CY),fz=-Math.cos(CY),K=NAT.ck||(NAT.ck={x:1e9,z:0,y:0,f:0});
-  if(Math.abs(c.x-K.x)+Math.abs(c.z-K.z)<.4&&Math.abs(Math.atan2(Math.sin(CY-K.y),Math.cos(CY-K.y)))<.03&&K.f===NAT.cf)return;K.x=c.x;K.z=c.z;K.y=CY;K.f=NAT.cf;
+// kit leve e natureza 2 (N2.lo): desenha só as cópias na frente da câmera e antes do fim da névoa (refaz a lista quando a câmera gira ou anda)
+function natCull(){const nl=natOn()&&!natFull(),lo=n2On();if(!nl&&!lo)return;const c=C.position,fx=-Math.sin(CY),fz=-Math.cos(CY),K=NAT.ck||(NAT.ck={x:1e9,z:0,y:0,f:0});
+  if(Math.abs(c.x-K.x)+Math.abs(c.z-K.z)<.4&&Math.abs(Math.atan2(Math.sin(CY-K.y),Math.cos(CY-K.y)))<.03&&K.f===NAT.cf&&K.q===(cls<0))return;K.x=c.x;K.z=c.z;K.y=CY;K.f=NAT.cf;K.q=cls<0;
   const hh=Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect)+.12,L=[...(nl?NAT.trL:[]),...(nl?NAT.bsL:[]),...(lo?N2.lo:[])];
   for(const o of L){if(!o.ok){if(o.m.visible){o.m.count=0;o.m.visible=false}continue}let k=0;const A=o.m.instanceMatrix.array,AC=o.m.instanceColor&&o.m.instanceColor.array;
     for(let i=0;i<o.P.length;i++){if(o.ti[i]>=o.mx)continue;const dx=o.P[i][0]-c.x,dz=o.P[i][2]-c.z,d=Math.hypot(dx,dz);if(CAMV&&d>S.fog.far+o.fd)continue;
-      if(CAMV&&d>o.rr*2&&Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/d)))>hh+Math.atan2(o.rr,d))continue;
+      if(CAMV&&!(o.a2&&K.q)&&d>o.rr*2&&Math.acos(Math.max(-1,Math.min(1,(dx*fx+dz*fz)/d)))>hh+Math.atan2(o.rr,d))continue;
       A.set(o.M.subarray(i*16,i*16+16),k*16);if(AC&&o.Cc)AC.set(o.Cc.subarray(i*3,i*3+3),k*3);k++}
     o.m.count=k;o.m.visible=k>0;o.m.instanceMatrix.needsUpdate=true;if(AC)o.m.instanceColor.needsUpdate=true}}
 // grama e flores 3D (só no kit completo): mesmos lugares dos tufos, juntados em blocos de 16 m (só os blocos na tela são desenhados)
@@ -1551,7 +1557,9 @@ function n2Low(){const tf=(c,i)=>c.setScalar(.88+nh(i,51)*.24);['Vila','Caminho'
 // monta as instâncias da fase i (-1 = mapa base): L = [[modelo,x,y,z,altura,giro]]
 function n2Inst(L,i){const by={},grp=new THREE.Group(),c=new THREE.Color();for(const e of L)if(N2.g[e[0]])(by[e[0]]=by[e[0]]||[]).push(e);
   for(const k in by){const l=by[k],im=new THREE.InstancedMesh(N2.g[k],/Tree|Pine|Willow/.test(k)&&!/Dead/.test(k)?N2.mtF:N2.mt,l.length);l.forEach((e,j)=>{D.position.set(e[1],e[2],e[3]);D.scale.setScalar(e[4]/N2.h[k]);D.rotation.set(0,e[5],0);D.updateMatrix();im.setMatrixAt(j,D.matrix);im.setColorAt(j,c.setScalar(.9+nh(j+e[1]*7,29)*.2))});im.frustumCulled=false;grp.add(im);
-    if(N2.lv)N2.lo.push(Object.assign(natCI(im,{l:l.map(e=>[e[1],e[2],e[3]]),ti:l.map(()=>0)},4,0),{th:i,bs:0}))}
+    // kit completo (a2): raio de verdade da maior cópia (com folga para a sombra), distância até o fim da câmera e sem recorte no menu, para a imagem ficar igual
+    const bs=N2.g[k].boundingSphere,rr=N2.lv?4:Math.max(4,(Math.hypot(bs.center.x,bs.center.z)+bs.radius)*Math.max(...l.map(e=>e[4]))/N2.h[k]+2.5);
+    N2.lo.push(Object.assign(natCI(im,{l:l.map(e=>[e[1],e[2],e[3]]),ti:l.map(()=>0)},rr,N2.lv?0:45),{th:i,bs:0,a2:!N2.lv}))}
   return grp}
 function n2Build(i){const g=THM.g[i];if(!g||!N2.ok||N2.gr[i])return;const L=[],Ld=[],u=g.userData;
   for(const k in u.rp||{}){const T=N2K[k];if(!T)continue;u.rp[k].L.forEach((e,j)=>{const md=T[0][Math.floor(nh(j+i*31,19)*T[0].length)];L.push([md,e[0],0,e[1],T[1]*e[2],nh(j,23)*6.28])})}
@@ -1563,7 +1571,7 @@ function n2Build(i){const g=THM.g[i];if(!g||!N2.ok||N2.gr[i])return;const L=[],L
 function n2Theme(i){const g=THM.g[i];if(!g)return;const on=n2On(),u=g.userData,nat=typeof natFull=='function'&&natFull();
   for(const k in u.rp||{})if(k[0]!='t')u.rp[k].ms.forEach(m=>m.visible=!(on&&N2K[k]));const G=N2.gr[i];if(G){G.grp.visible=on;G.gd.visible=on&&!nat}
   if(u.dtm)u.dtm.visible=!nat&&!on;if(N2.rk){const v=RKM.visible&&on;N2.rk.visible=v;if(v)RKM.visible=false}if(on&&!N2.lv&&THM.ob2&&THM.ob2[i])OB.push(...THM.ob2[i]);
-  if(on&&N2.lv){const bt=!natOn(),tn=OCC[0].m.count,bn=BSM.count;for(const o of N2.lo){o.ok=o.bs?bt&&o.th===i:o.th===i||(o.th<0&&N2.rk.visible);o.mx=o.bs==1?tn:o.bs?bn:1}
+  if(on){const bt=!!N2.lv&&!natOn(),tn=OCC[0].m.count,bn=BSM.count;for(const o of N2.lo){o.ok=o.bs?bt&&o.th===i:o.th===i||(o.th<0&&N2.rk.visible);o.mx=o.bs==1?tn:o.bs?bn:1}
     if(bt&&i<2){for(const o of OCC.slice(0,3)){o.m.count=0;o.m.visible=false}BSM.visible=false}NAT.cf=(NAT.cf||0)+1}}
 
 // ---- Templo (pacote "Modular Temple", modelos/templo.json): torres, pilares, ruínas, portal, bandeiras, vasos e tapete na entrada do castelo e no castelo.
@@ -2246,7 +2254,7 @@ function upd(dt){const px0=p.x,pz0=p.z;vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.
   else if(p.att>0){
     p.att-=dt;const pr=1-Math.max(p.att,0)/p.dur;if(p.att<=0)p.atE=t;
     if(p.stg)stgUpd(dt);
-    if(p.lg>0){p.lg-=dt;const q=p.lgT;if(!(q&&q.hp>0&&Math.hypot(q.x-p.x,q.z-p.z)<.8+.5*(q.sz||1))){p.x+=Math.sin(p.f)*8*dt;p.z+=Math.cos(p.f)*8*dt}}   // o avanço para antes de atravessar o alvo
+    if(p.lg>0){p.lg-=dt;const q=p.lgT;if(!(q&&q.hp>0&&!q.boss&&Math.hypot(q.x-p.x,q.z-p.z)<.8+.5*(q.sz||1))){p.x+=Math.sin(p.f)*8*dt;p.z+=Math.cos(p.f)*8*dt}}   // o avanço para antes de atravessar o alvo (menos chefe: atravessar tira o herói da frente dos golpes; sem isso o Paladino morria no Fácil)
     if(!p.hit&&pr>p.ht){p.hit=1;strike()}
     {const sv=swingS(pr,Math.min(.8,Math.max(.1,p.ht))),d=p.n?1:-1;AN2.s=sv;AN2.k=p.k;AN2.d=d;AN2.pr=pr;sw.rotation.y=p.k=='S'?eio(pr)*PI2:p.k=='L'?d*1.45*sv:0;sw.rotation.x=p.k=='H'||p.k=='G'?(sv<0?2.6*sv:1.4*sv):0;sw2.rotation.y=-sw.rotation.y;sw2.rotation.x=sw.rotation.x;sw.position.z=p.k=='T'?.1+(sv<0?.3*sv:.95*sv):.1}
     sl.material.opacity=.8*(1-pr);
@@ -7780,16 +7788,18 @@ function eAnim(e,dt,fr,wa){const vx=dt>0?(e.x-(e.px??e.x))/dt:0,vz=dt>0?(e.z-(e.
   if(e.ht>0){const qh=Math.min(1,e.ht/.32),kl=Math.hypot(e.kx||0,e.kz||0);if(kl>.5){const sf=Math.sin(e.g.rotation.y),cf=Math.cos(e.g.rotation.y),fw=((e.kx||0)*sf+(e.kz||0)*cf)/kl,sd=((e.kx||0)*cf-(e.kz||0)*sf)/kl;ln=Math.max(-.62,Math.min(.35,(fw*.42-.12)*qh));rz=-sd*.3*qh}else rz=((e.hc||1)&1?1:-1)*.16*qh;e.aL.rotation.x=-.45*qh;e.aR.rotation.x=-.45*qh}
   if(e.ice>0){ln=0;bob=0;rz=0}
   if(e.md){ln*=e.ht>0?.75:.3;rz*=e.ht>0?1.2:1;bob=0;const d=e.md,iv=emVis(e);d.acc=(d.acc||0)+dt;if(d.sc.visible!==iv)d.sc.visible=iv;
+    // olhos são uma malha à parte: longe, com menos de 1 pixel, não vale uma chamada de desenho
+    if(d.ey===undefined){d.ey=null;if(!e.boss&&!d.chw)d.sc.traverse(o=>{if(!d.ey&&o.isSkinnedMesh&&o.visible&&/_Eyes/.test(o.name))d.ey=o})}if(d.ey&&iv&&!d.chw){const v=EMV.d<RES/22;if(d.ey.visible!==v)d.ey.visible=v}
     // fora da tela: nem desenha nem calcula ossos; anima de vez em quando só para não perder o estado. Longe: anima em quadros alternados
     if(iv?(EMV.far&&(d.fc=(d.fc||0)+1)&1&&d.acc<.1):d.acc<.5);else{emAnim(e,d.acc,fr,wa);d.acc=0}}
   if(!e.boss&&!(e.ice>0)){if(e.lf>0||(e.y||0)>.3){const w=Math.sin(t*7+e.ph);ln=(e.toss>0?-1.35:-1.0)+w*.18;rz=Math.sin(t*4.3+e.ph)*.3;bob=0}else if(e.kd>0){ln=-1.45;rz=0;bob=0}}
   e.al=(e.al||0)+(ln-(e.al||0))*Math.min(1,dt*14);e.g.rotation.x=e.al;e.g.rotation.z=rz;e.g.position.y+=bob}
 // visibilidade dos modelos 3D dos inimigos (frustum da câmera do quadro anterior, com folga)
-const EMV={fr:new THREE.Frustum(),m:new THREE.Matrix4(),s:new THREE.Sphere(),t:-1,far:0};
+const EMV={fr:new THREE.Frustum(),m:new THREE.Matrix4(),s:new THREE.Sphere(),t:-1,far:0,d:0};
 // o inimigo está visível na câmera?
 function emVis(e){if(EMV.t!==t){EMV.t=t;EMV.m.multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse);EMV.fr.setFromProjectionMatrix(EMV.m)}
   if(e.boss||e.dying||!CAMV){EMV.far=0;return true}EMV.s.center.set(e.x,1.2*(e.sz||1),e.z);EMV.s.radius=2.6*(e.sz||1)+1;const iv=EMV.fr.intersectsSphere(EMV.s);
-  EMV.far=Math.hypot(e.x-C.position.x,e.z-C.position.z)>30;return iv}
+  EMV.d=Math.hypot(e.x-C.position.x,e.z-C.position.z);EMV.far=EMV.d>(ELOD<1?20:30);return iv}
 const DY=[];function dieAnim(e){if(e.k=='fz'||e.k=='bx'){enRelE(e);return}if(e.boss){sfx('bdie');impact(0,0,0,.1);rumble(1,140)}else if(Math.random()<.35&&Math.hypot(e.x-p.x,e.z-p.z)<22)sfx('edie');if(e.md)e.md.sc.visible=true;if(e.pssA){e.g.remove(e.pssA);e.pssA.material.dispose();e.pssA=null}const d=e.md,rig=e._rig||null;e._rig=null;const c=rig?rig.c0.setHex(e.cl):new THREE.Color(e.cl);if(e.k=='F5'&&dmDie(e,rig,c))return;if(e.k=='i'&&mimDie(e,rig,c))return;if(e.k=='Q'&&cbDie(e,rig,c))return;if(d&&d.A&&d.A.death){if(d.one)d.one.stop();for(const k in d.A)if(k!='death'&&d.A[k].isScheduled())d.A[k].stop();const a=d.A.death;a.reset();const lg=EMXF[d.nm]?a.getClip().duration:0;const bs=e.boss&&!lg;a.timeScale=lg||bs?1:1.25;a.play();DY.push({g:e.g,m:e.m,t:0,r:e.g.rotation.x,c,md:d,rig,sk:lg?lg+.3:bs?1.9:.75,T:lg?lg+1.6:bs?3.1:1.25});return}const mt=e.boss&&(e.k=='F2'||e.k=='H');DY.push({g:e.g,m:e.m,t:0,r:e.g.rotation.x,c,rig,T:mt?3:1,mt:mt?(e.sz||1):0})}
 // por quadro: animação de morte
 function dyUpd(dt){for(let i=DY.length-1;i>=0;i--){const d=DY[i];d.t+=dt;
@@ -8834,6 +8844,7 @@ const POST=(()=>{const rt=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.Neare
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
     fragmentShader:'uniform sampler2D tD,tZ;uniform vec2 rs;uniform float cn,cf;varying vec2 vU;float lz(vec2 u){float z=texture2D(tZ,u).x*2.-1.;return 2.*cn*cf/(cf+cn-z*(cf-cn));}void main(){vec4 c=texture2D(tD,vU);float z=lz(vU);vec2 px=1./rs;float m=min(min(lz(vU+vec2(px.x,0.)),lz(vU-vec2(px.x,0.))),min(lz(vU+vec2(0.,px.y)),lz(vU-vec2(0.,px.y))));float e=step(.06*z+.12,z-m)*(1.-smoothstep(22.,60.,m));gl_FragColor=vec4(mix(c.rgb,c.rgb*.16,e),1.);}'});
   const sc=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat);q.frustumCulled=false;sc.add(q);return{rt,mat,sc,cam:new THREE.OrthographicCamera(-1,1,1,-1,0,1)}})();
+S.updateMatrixWorld=function(f){UMV=f?0:1;try{THREE.Object3D.prototype.updateMatrixWorld.call(this,f)}finally{UMV=0}};
 // desenha a cena (com contorno em pixel se ligado) e os sinais rápidos
 function renderFrame(){if(SGQ.l.length||SGQ.menu)sgUpd();if(OLV){POST.mat.uniforms.cn.value=C.near;POST.mat.uniforms.cf.value=C.far;R.setRenderTarget(POST.rt);R.render(S,C);R.setRenderTarget(null);R.render(POST.sc,POST.cam)}else R.render(S,C)}
 
@@ -8881,7 +8892,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1223n';
+const SWV='1223o';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -9836,6 +9847,15 @@ const QDHM={};function qdHueMap(tx,dh){const key=tx.uuid+':'+dh;if(QDHM[key])ret
   const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0);const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data,c=new THREE.Color(),h={};
   for(let i=0;i<a.length;i+=4){c.setRGB(a[i]/255,a[i+1]/255,a[i+2]/255);c.getHSL(h);if(h.s<.08)continue;c.setHSL((h.h+dh+1)%1,h.s,h.l);a[i]=c.r*255;a[i+1]=c.g*255;a[i+2]=c.b*255}
   cx.putImageData(d,0,0);const t=new THREE.CanvasTexture(cv);t.flipY=tx.flipY;t.encoding=tx.encoding;t.wrapS=tx.wrapS;t.wrapT=tx.wrapT;t.magFilter=tx.magFilter;t.minFilter=tx.minFilter;return QDHM[key]=t}catch(e){return tx}}
+// animais: cada um vem em 4 a 8 malhas que só mudam a cor lisa do material; aqui a cor vai para os vértices e tudo vira uma malha só (1 chamada de desenho em vez de 8).
+// Com textura ou material diferente (olhos que brilham), a malha fica como está. mk(material) = o material único com vertexColors.
+const QDCG={};function qdMerge(sc,key,mk){if(!sc)return;const L=[];sc.traverse(o=>{if(o.isSkinnedMesh&&o.visible&&!o.material.map&&!o.material.isMeshBasicMaterial&&o.material.color)L.push(o)});if(L.length<2)return;
+  const T=L[0].material,mt=mk(T);mt.vertexColors=true;mt.color=new THREE.Color(1,1,1);mt.name='bicho';
+  for(const o of L){const g=o.geometry,c=o.material.color,vc=o.material.vertexColors&&g.attributes.color,k=g.uuid+'|'+c.r+','+c.g+','+c.b+(vc?'v':'');let q=QDCG[k];
+    if(!q){q=QDCG[k]=new THREE.BufferGeometry();for(const n in g.attributes)if(n!='color'&&n!='uv'){let b=g.attributes[n];if(b.isInterleavedBufferAttribute){const z=b.itemSize,D0=b.data,A=new D0.array.constructor(b.count*z);for(let i=0;i<b.count;i++)for(let j=0;j<z;j++)A[i*z+j]=D0.array[i*D0.stride+b.offset+j];b=new THREE.BufferAttribute(A,z,b.normalized)}q.setAttribute(n,b)}q.setIndex(g.index);const N=g.attributes.position.count,a=new Float32Array(N*3),d=vc&&vc.normalized?(vc.array instanceof Uint8Array?255:65535):1;
+      for(let i=0;i<N;i++){a[i*3]=c.r*(vc?vc.getX(i)/d:1);a[i*3+1]=c.g*(vc?vc.getY(i)/d:1);a[i*3+2]=c.b*(vc?vc.getZ(i)/d:1)}q.setAttribute('color',new THREE.BufferAttribute(a,3))}
+    o.geometry=q;o.material=mt}
+  rigMerge(sc,'qd|'+key)}
 // prende animal 3D
 function qdAttach(g,nm,o={}){const src=QDM.m[nm];if(!src||!THREE.SkeletonUtils)return null;const sc=THREE.SkeletonUtils.clone(src.scene),B={},mc={};
   sc.traverse(c=>{const n=(c.userData&&c.userData.name)||c.name;if(c.isBone)B[n]=c;if(!c.isMesh)return;c.frustumCulled=false;const m=c.material,k=m.name;
@@ -9843,7 +9863,7 @@ function qdAttach(g,nm,o={}){const src=QDM.m[nm];if(!src||!THREE.SkeletonUtils)r
       if(/Eye/i.test(k)&&o.eye!==undefined&&!/White/i.test(k))n2=new THREE.MeshBasicMaterial({color:o.eye,skinning:true});
       else if(o.ghost)n2=new THREE.MeshLambertMaterial({map:m.map||null,color:col.lerp(new THREE.Color(o.ghost),.75),emissive:new THREE.Color(o.ghost).multiplyScalar(.45),transparent:true,opacity:.82,skinning:true});
       else{if(o.set&&o.set[k]!==undefined)col.setHex(o.set[k]);if(o.hue){const h={};col.getHSL(h);col.setHSL((h.h+o.hue+1)%1,h.s,h.l)}if(o.cor)col.multiply(new THREE.Color(o.cor));n2=new THREE.MeshLambertMaterial({map:o.hue&&m.map?qdHueMap(m.map,o.hue):m.map||null,color:col,skinning:true});if(o.emi)n2.emissive=new THREE.Color(o.emi)}
-      n2.name=k;mc[k]=n2}c.material=mc[k]});
+      n2.name=k;mc[k]=n2}c.material=mc[k]});qdMerge(sc,nm,m=>m.clone());
   const s=(o.len||1.4)/src.len*(o.k||1);sc.scale.setScalar(s);sc.position.y=-src.minY*s+(o.dy||0);sc.rotation.y=(src.alongX&&!o.noAlong?-Math.PI/2:0)+(o.ry||0);
   const hid=[];if(o.hide!==false)g.children.forEach(c=>{if(c.geometry===BLG||c===o.keep)return;if(c.visible){hid.push(c);c.visible=false}});g.add(sc);
   const mx=new THREE.AnimationMixer(sc),A={};for(const c of o.gp?src.clips.concat(qdGolpes(nm)):src.clips){const a=mx.clipAction(c);if(!/Idle$|Walk|Gallop$|Idle_2|aRun/.test(c.name)){a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true}A[c.name]=a}
@@ -10555,13 +10575,13 @@ function ambFree(x,z,i){const L=OBT.concat(OBH,OBL,THM.ob[i]||[]);return Math.ab
 // cria animais do cenário
 function ambBuild(i){if(AMB.g[i]||!THM.g[i]||!AMBL[i]||!THREE.SkeletonUtils)return;const L=AMBL[i];if(!L.every(a=>QDM.m[a[0]]))return;const grp=new THREE.Group();
   L.forEach(([nm,x,z,len],k)=>{for(let n=0;n<24&&!ambFree(x,z,i);n++){x+=Math.cos(n*2.4)*1.6;z+=Math.sin(n*2.4)*1.6}
-    const m=QDM.m[nm],o=THREE.SkeletonUtils.clone(m.scene),sc=len/m.len;o.scale.setScalar(sc);o.position.set(x,-m.minY*sc,z);o.rotation.y=nh(k+i*9,21)*6.28;o.traverse(c=>{if(c.isMesh)c.frustumCulled=false});grp.add(o);
+    const m=QDM.m[nm],o=THREE.SkeletonUtils.clone(m.scene),sc=len/m.len;o.scale.setScalar(sc);o.position.set(x,-m.minY*sc,z);o.rotation.y=nh(k+i*9,21)*6.28;o.traverse(c=>{if(c.isMesh)c.frustumCulled=false});qdMerge(o,nm,m=>m.clone());grp.add(o);
     const mx=new THREE.AnimationMixer(o),cl=n=>m.clips.find(c=>c.name==n),a=mx.clipAction(cl('Eating')||m.clips[0]);a.play();mx.update(nh(k,3)*3);
     const ob=[x,z,len*.42];AMB.a.push({mx,i,cl,t:4+nh(k,5)*6,cur:a,o,nm,len,ob,id:i*10+k,fo:0});THM.ob[i].push(ob);if(THM.cur===i)OB.push(ob)});
   THM.g[i].add(grp);AMB.g[i]=grp}
 // por quadro: animais do cenário
 function ambTick(dt){const i=THM.cur;if(QL>=1&&(i==0||i==1)&&!AMB.g[i]&&QDM.ok)ambBuild(i);for(const k in AMB.g)AMB.g[k].visible=QL>=1;if(QL<1)return;
-  for(const a of AMB.a){if(a.i!==i)continue;a.mx.update(dt);a.t-=dt;if(a.t<=0){a.t=5+Math.random()*7;const c=a.cl(['Eating','Idle','Idle_2','Idle_Headlow','Eating'][Math.floor(Math.random()*5)]);
+  for(const a of AMB.a){if(a.i!==i)continue;if(CAMV&&cls>=0){a.o.visible=emVis({x:a.o.position.x,z:a.o.position.z,sz:1.3});if(!a.o.visible)continue}else a.o.visible=true;a.mx.update(dt);a.t-=dt;if(a.t<=0){a.t=5+Math.random()*7;const c=a.cl(['Eating','Idle','Idle_2','Idle_Headlow','Eating'][Math.floor(Math.random()*5)]);
     if(c){const b=a.mx.clipAction(c);if(b!==a.cur){b.reset().play();a.cur.crossFadeTo(b,.6,false);a.cur=b}}}}}
 // ---- Carregamento na tela de abertura: espera os modelos 3D e deixa tudo pronto antes do menu (shaders compilados, texturas já na placa
 // de vídeo e alguns inimigos de cada tipo montados no estoque). Evita as travadinhas na primeira vez que cada coisa aparece na partida.
