@@ -3571,6 +3571,9 @@ function difS(){return NET.on?1:DIFS}function achOff(){return difS()==0||PWH}
 // x[5] (opcional) = menos dano recebido no fim da run: dano ÷ (1+x[5] por fase a partir da 6ª) (fase 9 com 0,08 = ÷1,32)
 function sbOf(){const b=SB[wi]||[1,1,0];const x=SBS[wi]||[1,1],q=DIFK[difS()],lv=Math.min(LV,12)-5,rp=x[2]?Math.max(.35,1+x[2]*lv):1,ro=x[3]?Math.max(.35,1-x[3]*lv):1,lt=x[4]?1+x[4]*Math.max(0,lv):1,lr=x[5]?1/(1+x[5]*Math.max(0,lv)):1;SBC[0]=b[0]*x[0]*q[0]*ro*lt;SBC[1]=b[1]*x[1]*q[1]*rp*lr;{const D=DLT[difS()];if(lv>0){SBC[0]*=1+D[0]+(D[2]||0)*(lv-1);SBC[1]/=1+D[1]+(D[3]||0)*(lv-1)}}{const g=(EZG[difS()]||[])[LV-1];if(g){SBC[0]*=1+g;SBC[1]/=1+g}}{const m=SBM[wi]||1;if(m!=1){const k=Math.pow(m,Math.min(1,Math.max(0,(LV-2)/3)));SBC[0]*=k;SBC[1]/=k}}SBC[2]=b[2];return SBC}
 // por quadro: aplica o balanceamento ao dano que os inimigos levaram neste quadro
+// tempo de luta com o chefe final parecido entre as classes: dano da classe SÓ contra o chefe final [fases 1 a 4, fase 5 em diante] (medido com tools/lab-chefes.js; o resto da fase não muda)
+const BSK=window.ARENA_BSK||[[.9,1],[.9,.62],[1,1.8],[1.35,1.15],[1,1.1],[.75,.55],[1.1,.75],[1.25,1.9],[1,1.25],[1.35,2],[1.3,2.3],[1.3,2],[1,1.25],[.85,.5]];
+function bsk(e){return e.boss&&e.k[0]=='F'&&!e.wb&&!NET.pvp?(BSK[wi]||[1,1])[LV<5?0:1]:1}
 // ===== Resistências dos inimigos: [dano físico levado, dano mágico levado, resistência a controle] (1 = normal; controle > 1 = dura menos)
 // cada classe tem uma parte física/mágica do dano (PHS); o multiplicador final mistura as duas
 const ERS={r:[1.1,.95,.9],c:[1.15,.8,1],b:[.85,1.15,1.4],k:[.9,1.1,1],e:[.85,1.1,1.2],a:[.8,1.2,1.3],f:[1.1,.9,.8],u:[1.1,.85,1],g:[.85,1.15,1.2],g1:[.85,1.15,1.1],g2:[.85,1.15,1],
@@ -3592,7 +3595,7 @@ function eCC(e){const r=ERS[e.k];return r?r[2]:1}
 // aviso do chefe: resiste a quê e é fraco contra quê
 function resToast(k){const r=ERS[k];if(!r||NET.pvp)return;setTimeout(()=>{if(k=='F4a')toast('⚔️ Uma sentinela resiste a dano físico e a outra a magia: troque de alvo');else if(r[0]<r[1])toast('🛡️ Este chefe resiste a dano físico e é fraco contra magia');else if(r[1]<r[0])toast('✨ Este chefe resiste a magia e é fraco contra dano físico');if(r[2]>=1.4)toast('⛓️ Difícil de controlar: atordoar e prender duram menos')},1800)}
 function sbTick(){const f=sbOf()[0];for(const e of E){if(e.dlh===undefined){e.dlh=e.hp;continue}if(e.nk){e.dlh=e.hp;continue}   // removido pelo jogo (não é dano): não mexe
-  const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*(eRes(e)+eSexB(e));if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;if(e.arm>0){const L=e.dlh-e.hp;if(L>0&&e.hp>0){const r=L-elArm(e,L);e.hp+=r}}e.dlh=e.hp;e.lh=e.hp}}
+  const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*(eRes(e)+eSexB(e))*bsk(e);if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;if(e.arm>0){const L=e.dlh-e.hp;if(L>0&&e.hp>0){const r=L-elArm(e,L);e.hp+=r}}e.dlh=e.hp;e.lh=e.hp}}
 // explosão em área no ponto (x, z): dano, empurrão e efeitos
 function boom(x,z,r,m,kb,cmv,scmb){if(TWS)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)twMark(e);const bc=RC.bear&&cmv&&!scmb?crit(0):1,bcr=bc>1;let c1=null;const mul=(cmv?cmbMul():1)*bc;let any=0;sfx('boom');for(const e of E){if(e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){LHE=e;c1=c1||e;e.hp-=m*mul*(BXF?bxM(e):1);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,m>=2?.46:.36,.12);any=1}}qbBoom(x,z,r);if(any&&cmv)cmbHit(cmv,scmb);if(bcr&&c1)critFx(c1,0,0,.4);shake=Math.max(shake,.2)}
 // Arqueiro: tipos de flecha (△ ou 1–5 troca). Valem na rajada, no cone e na flecha do salto (esquiva).
@@ -6816,7 +6819,7 @@ function pingUI(){const el=$('npg');if(!el)return;const v=NET.on&&NET.R&&NET.R.r
 function netPost(dt){if(NET.ph!='p')return;
   if(p.att>0&&!NET.wasAtt){NET.atk++;NET.ak=[p.k,p.n?1:0,+p.dur.toFixed(2),+p.ht.toFixed(2),p.cl||''].join(',')}NET.wasAtt=p.att>0;
   if(NET.c){for(const e of E){if(!e.id||!e.b)continue;let st=null;for(const f of NSF)if(e[f]>(e.b[f]||0)+.02){(st=st||{})[f]=+e[f].toFixed(2);e.b[f]=e[f]}
-      const dh=e.hs-e.hp,kb=(e.kx||e.kz)?[+e.kx.toFixed(1),+e.kz.toFixed(1)]:null;if(dh>.001||st||kb){if(dh>.001){if(e.k=='j')thorn(e,dh);e.sent=(e.sent||0)+dh*sbOf()[0];e.sentT=performance.now()}NET.pend.push([e.id,+(dh*sbOf()[0]).toFixed(2),st,kb]);e.hs=e.hp;e.kx=e.kz=0}}
+      const dh=e.hs-e.hp,kb=(e.kx||e.kz)?[+e.kx.toFixed(1),+e.kz.toFixed(1)]:null;if(dh>.001||st||kb){if(dh>.001){if(e.k=='j')thorn(e,dh);e.sent=(e.sent||0)+dh*sbOf()[0]*bsk(e);e.sentT=performance.now()}NET.pend.push([e.id,+(dh*sbOf()[0]*bsk(e)).toFixed(2),st,kb]);e.hs=e.hp;e.kx=e.kz=0}}
     NET.dT+=dt;if(NET.dT>=.12&&NET.pend.length){NET.dT=0;nemit('dmg',{d:NET.pend.splice(0,40)})}}
   if(NET.ally&&!NET.pvp&&al.hp>NET.alHp0+.01){const hv=(al.hp-NET.alHp0)*RC.ally;nemit('ev',{t:'heal',to:NET.ally.peer,a:+hv.toFixed(1)});xSup(hv,NET.ally)}
   NET.pT+=dt;if(NET.pT>=.1){NET.pT=0;const o={x:+p.x.toFixed(1),z:+p.z.toFixed(1),y:+p.y.toFixed(1),f:+p.f.toFixed(2),hp:Math.max(0,Math.round(p.hp/PMX*100)),xl:XL.lv,su:Math.round(XL.sup),d:NET.gh?1:0,sh:p.sh>0?1:0,at:NET.atk,ak:NET.ak||'',b:p.blk?1:0,g:p.dg>0?1:0,bd:wi==12&&p.mqB?1:wi==13&&trKn()?2:0,gi:wi==10&&p.gi>0?1:0,wf:wi==11&&p.wf?1:0,mk:p.mk?1:0,zo:stnOn()?1:0,zm:p.zmb?1:0,
@@ -7261,7 +7264,7 @@ function dkAI(dt){for(const e of E){if(e.k!='F2'||e.hp<=0)continue;const F=v=>+v
   if(e.ms===undefined){e.ms='m';e.pool=e.hp;e.pmx=e.mx;e.hcc=0;e.hccT=0;e.chN=0;e.ab=2;e.nohit=1;e.sp0=e.sp}
   if(e.ms=='m'){
     // montado: leva 15% do dano (com o multiplicador da classe); controle vira desgaste do cavalo
-    if(e.hp<e.pool){if(Math.random()<.35)puff(e.x,2.4,e.z,3,0xd0d4e0,4,2,.25,.08);if(!(e.imT>0)){e.imT=7;secFx({a:'zm',m:'🛡️ Montado ele quase não sente os golpes: atordoe ou canse o cavalo!'})}}if(e.hp<e.pool)e.pool=Math.max(1,e.pool-(e.pool-e.hp)*.15*sbOf()[0]*eRes(e));e.hp=e.pool;e.dlh=e.hp;e.imT-=dt;
+    if(e.hp<e.pool){if(Math.random()<.35)puff(e.x,2.4,e.z,3,0xd0d4e0,4,2,.25,.08);if(!(e.imT>0)){e.imT=7;secFx({a:'zm',m:'🛡️ Montado ele quase não sente os golpes: atordoe ou canse o cavalo!'})}}if(e.hp<e.pool)e.pool=Math.max(1,e.pool-(e.pool-e.hp)*.15*sbOf()[0]*eRes(e)*bsk(e));e.hp=e.pool;e.dlh=e.hp;e.imT-=dt;
     const g=Math.min(2,e.stun>0?e.stun:0)+Math.min(2,e.ice>0?e.ice:0)+Math.min(2,e.fear>0?e.fear:0)+Math.min(2,e.kd>0?e.kd:0)+Math.min(1,e.slow>0?e.slow*.3:0);
     e.hccT-=dt;if(g>0&&e.hccT<=0){e.hcc+=Math.min(g,2.5);e.hccT=.25;puff(e.x,1.2,e.z,4,0x5ab4ff,3,2,.4,.1)}e.stun=e.ice=e.fear=e.kd=e.slow=0;
     e.mT=(e.mT||0)+dt;if(e.hcc>=3||e.chN>=4||e.mT>22){const cc=e.hcc>=3;e.mT=0;e.ms='d';e.hcc=0;e.chN=0;e.dT=12;e.chg=null;e.sp=0;dkRider(e,0);
@@ -7424,7 +7427,7 @@ function dmNext(e){if(PHO.m.length)secFx({a:'ob',on:0});const sh=E.find(o=>o.k==
 // O Demônio do Castelo (chefe final do Castelo): comportamento
 function dmAI(dt){for(const e of E){if(e.k!='F5'||e.hp<=0||bIn(e,dt))continue;const D=e.dm,F=v=>+v.toFixed(1);
   if(e.dpi===undefined){e.dpi=-1;e.vw=0;e.bhp=e.hp;e.nohit=1;e.sp0=e.sp;dmNext(e)}
-  {const ls=e.bhp-e.hp;if(ls>0){if(e.vw>0){if(e.hp<e.wfl){e.hp=e.wfl;e.vw=Math.min(e.vw,.6)}}else{e.hp=e.bhp-ls*.08;if(Math.random()<.3)puff(e.x,2.6,e.z,3,0xff6040,3,2,.3,.08)}}e.bhp=e.hp}
+  {const ls=e.bhp-e.hp;if(ls>0){if(e.vw>0){if(e.hp<e.wfl){e.hp=e.wfl;e.vw=Math.min(e.vw,.6)}}else if(e.bhp>e.mx*.04){e.hp=e.bhp-ls*.08;if(Math.random()<.3)puff(e.x,2.6,e.z,3,0xff6040,3,2,.3,.08)}}e.bhp=e.hp}
   e.cd=9;const ph=DMP[e.dpi];
   if(e.vw>0){e.vw-=dt;e.sp=0;if(e.vw<=0)dmNext(e);continue}
   if(e.dash){const q=e.dash;q.t+=dt;if(q.t>0){const u=Math.min(1,q.t/q.T);e.x=q.sx+(q.tx-q.sx)*u;e.z=q.sz+(q.tz-q.sz)*u;bound(e);e.kx=e.kz=0;if(u>=1){e.dash=null;shake=Math.max(shake,.4);if(ph=='voo')e.dv++}}}
