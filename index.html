@@ -961,7 +961,7 @@ var NPH=8;
 // modelos do Jack Geisel: só baixados quando a run chega ao Castelo ou ao Pico (≈4 MB)
 function vrLoad(){if(EMD.vrl)return;if(!EMD.one){EMD.vrw=1;return}EMD.vrl=1;EMH.valrei_h=1.85;EMH.valrei_u=2.3;EMD.one('valrei_h').catch(()=>{});EMD.one('valrei_u').catch(()=>{})}
 // aplica a paleta de cores da fase n (céu, névoa, chão) e começa a baixar os chefes das fases finais
-function pal(n){estNew();if(n%NPH>=5&&typeof otoLoad=='function')otoLoad();if(n%NPH>=6&&typeof vrLoad=='function')vrLoad();if(typeof chFase=='function')setTimeout(()=>chFase(n%NPH),1500);const c=PAL[n%NPH];S.background.setHex(c[0]);S.fog.color.setHex(c[0]);GM.color.setHex(c[1]);LM1.color.setHex(c[2]);LM2.color.setHex(c[3]);LM3.color.setHex(c[4]);HL.groundColor.setHex(c[5]);if(typeof TFM!='undefined')TFM.color.setHex(c[4]);if(typeof THM!='undefined'&&THM)setTheme(n%NPH);try{wxApply(n)}catch(e){console.warn(e)}if(typeof SKYD!='undefined')skyCol()}
+function pal(n){qaPal();estNew();if(n%NPH>=5&&typeof otoLoad=='function')otoLoad();if(n%NPH>=6&&typeof vrLoad=='function')vrLoad();if(typeof chFase=='function')setTimeout(()=>chFase(n%NPH),1500);const c=PAL[n%NPH];S.background.setHex(c[0]);S.fog.color.setHex(c[0]);GM.color.setHex(c[1]);LM1.color.setHex(c[2]);LM2.color.setHex(c[3]);LM3.color.setHex(c[4]);HL.groundColor.setHex(c[5]);if(typeof TFM!='undefined')TFM.color.setHex(c[4]);if(typeof THM!='undefined'&&THM)setTheme(n%NPH);try{wxApply(n)}catch(e){console.warn(e)}if(typeof SKYD!='undefined')skyCol()}
 
 // ╔════════════════════════════════════════════════════════════════════════════════════════════════════
 // ║ §03 CLIMA (WX): chuva, neve, tempestade e poeira por fase
@@ -4416,28 +4416,68 @@ const ACT=[['up','Mover ↑','KeyW',null],['left','Mover ←','KeyA',null],['dow
 const BTN_N=['PlayStation △○✕□','Xbox ⓎⒷⒶⓍ','Switch ⓍⒶⒷⓎ'];
 function btApply(){document.body.classList.toggle('bx',BTNV==1);document.body.classList.toggle('bn',BTNV==2);if(window.I18N&&I18N.setBs)I18N.setBs(BTNV)}
 // carrega as configurações salvas
-function loadSet(){try{const o=JSON.parse(localStorage.getItem('arena_set')||'{}');FPSV=o.fp?1:0;BTNV=Math.max(0,Math.min(2,o.bt|0));if(o.res)RES=o.res;if(o.vol!==undefined)VOL=o.vol;if(o.mv!==undefined)MUSV=o.mv;if(o.fv!==undefined)SFXV=o.fv;MUTE=!!o.mute;if(o.sx!==undefined)sex=o.sx?1:0;if(o.p1!==undefined)PS1V=o.p1;if(o.cm!==undefined)CAMV=o.cm;if(o.fx!==undefined)FXV=o.fx;if(o.cj!==undefined)CJV=o.cj;if(o.at!==undefined)ATKV=o.at;if(o.se)SENS=Math.max(.25,Math.min(3,o.se));if(o.vm!==undefined&&o.v2)VRV=o.vm;if(o.sh!==undefined)SHV=o.sh;if(o.ol!==undefined)OLV=o.ol;if(o.gr!==undefined)GRV=o.gr;if(o.wx!==undefined)WXV=o.wx;if(o.hs)HUDS=Math.max(.6,Math.min(1,o.hs));if(o.ql!==undefined){QL=o.ql;ELOD=[.4,.65,1][QL]??1;NATV=QL==2?1:QL==1?2:0;NBV=nbDef(QL)}if(o.nb!==undefined)NBV=o.nb?1:0;if(o.an!==undefined)ACHN=o.an?1:0;Object.assign(KB,o.kb||{});Object.assign(GM2,o.gm||{})}catch(e){}ACT.forEach(a=>{if(!KB[a[0]])KB[a[0]]=a[2]})}
+function loadSet(){try{const o=JSON.parse(localStorage.getItem('arena_set')||'{}');FPSV=o.fp?1:0;BTNV=Math.max(0,Math.min(2,o.bt|0));if(o.res)RES=o.res;if(o.vol!==undefined)VOL=o.vol;if(o.mv!==undefined)MUSV=o.mv;if(o.fv!==undefined)SFXV=o.fv;MUTE=!!o.mute;if(o.sx!==undefined)sex=o.sx?1:0;if(o.p1!==undefined)PS1V=o.p1;if(o.cm!==undefined)CAMV=o.cm;if(o.fx!==undefined)FXV=o.fx;if(o.cj!==undefined)CJV=o.cj;if(o.at!==undefined)ATKV=o.at;if(o.se)SENS=Math.max(.25,Math.min(3,o.se));if(o.vm!==undefined&&o.v2)VRV=o.vm;if(o.sh!==undefined)SHV=o.sh;if(o.ol!==undefined)OLV=o.ol;if(o.gr!==undefined)GRV=o.gr;if(o.wx!==undefined)WXV=o.wx;if(o.hs)HUDS=Math.max(.6,Math.min(1,o.hs));if(o.ql!==undefined){QL=o.ql;ELOD=[.4,.65,1][QL]??1;NATV=QL==2?1:QL==1?2:0;NBV=nbDef(QL)}if(o.nb!==undefined)NBV=o.nb|0;if(o.an!==undefined)ACHN=o.an?1:0;Object.assign(KB,o.kb||{});Object.assign(GM2,o.gm||{})}catch(e){}ACT.forEach(a=>{if(!KB[a[0]])KB[a[0]]=a[2]})}
 // ---- Qualidade gráfica: Baixa (aparelhos simples, ex. Galaxy Tab A9), Média (celulares comuns, iPhone) e Alta (PC e celulares fortes).
 // Ajusta resolução, contorno, sombras, efeitos, grama, árvores 3D e o detalhe dos modelos dos inimigos (versão simplificada).
 const QLN=['Baixa','Média','Alta'];
-// detecta a qualidade gráfica ideal para o aparelho
-function qlDetect(){const mob=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);if(!mob)return 2;let gpu='';
+// lê o que o navegador conta do aparelho: placa de vídeo, memória, núcleos e se é celular (alguns navegadores escondem parte disso)
+let DVI=null;function devInfo(){if(DVI)return DVI;const ua=navigator.userAgent,mob=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(ua);let gpu='';
   try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=String((x&&gl.getParameter(x.UNMASKED_RENDERER_WEBGL))||gl.getParameter(gl.RENDERER)||'')}catch(e){}
-  const mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||6;
-  if(/Apple|iPhone|iPad/i.test(gpu+navigator.userAgent))return 1;
-  if(/Mali-(T|G31|G51|G52|G57|G68|G71|G72|G76)|Adreno \(TM\) ([1-5]\d\d|6[0-4]\d)|PowerVR|Xclipse 5|IMG/i.test(gpu)||mem<=4||cores<=4)return 0;
+  const m=/^ANGLE \(([^,]*), (.*?)(, [^,]*)?\)$/.exec(gpu),nm=(m?m[2]:gpu).replace(/\((TM|R)\)/gi,'').replace(/ (Direct3D|OpenGL|Vulkan|vs_).*$/i,'').replace(/^ANGLE Metal Renderer: /,'').replace(/\/PCIe.*$/,'').replace(/\s+/g,' ').trim();
+  return DVI={mob,gpu,nm:/^(webkit webgl|mozilla|)$/i.test(nm)?'':nm.slice(0,40),mem:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0,ios:/Apple|iPhone|iPad/i.test(gpu+ua)&&mob}}
+// detecta a qualidade gráfica ideal para o aparelho
+function qlDetect(){const d=devInfo();if(/SwiftShader|llvmpipe|Basic Render/i.test(d.gpu))return 0;if(!d.mob)return 2;if(d.ios)return 1;
+  if(/Mali-(T|(G31|G51|G52|G57|G68|G71|G72|G76)(?!\d))|Adreno \(TM\) ([1-5]\d\d|6[0-4]\d)|PowerVR|Xclipse 5|IMG/i.test(d.gpu)||(d.mem||4)<=4||(d.cores||6)<=4)return 0;
   return 1}
+// ---- Qualidade automática (QAU): começa no degrau que combina com o aparelho (qaStart) e, durante a partida, mede o FPS a cada 4 s:
+// lento, desce um degrau; folgado por 24 s, tenta subir um. O degrau aprendido fica guardado (arena_qa) e a próxima partida já começa nele.
+// Só o que é leve de trocar (resolução, névoa, contorno, efeitos, sombras) muda na hora; o que recarrega cenário e modelos espera a troca de fase (qaPal).
+// Cada degrau: [qualidade (Baixa/Média/Alta), resolução, névoa (2 = a mais perto), contorno, efeitos, sombras]
+const QAT=[[[0,200,2,0,0,0],[0,240,2,0,0,0],[0,320,2,0,1,0],[1,280,1,1,1,0],[1,320,1,1,1,0],[1,400,1,1,1,0],[2,480,0,1,1,0]],
+  [[0,200,2,0,0,0],[0,240,2,0,0,0],[0,320,2,0,1,0],[1,280,1,1,1,0],[1,320,1,1,1,0],[1,480,0,1,1,0],[2,480,0,1,1,0],[2,720,0,1,1,0],[2,720,0,1,1,1]]];
+let QAU=1;const QA={s:-1,mx:99,mt:0,pq:-1,up:0,un:0,ut:-1e9,ok:0,d:0,s0:0,f0:0,tv:0,t:0,f:0,h:0,sk:3,lv:0,fps:0,av:0};
+// degrau inicial pelo aparelho e o mais alto que o automático pode usar nele (celular só passa da Média com placa forte e 8 GB)
+const qaFort=()=>/Adreno \(TM\) (7[3-9]\d|8\d\d)|Mali-G(71[0-9]|[89]\d\d|6[12]\d)|Immortalis|Xclipse 9/i.test(DVI.gpu),
+  qaMax=()=>Math.min(DVI.mob?(DVI.mem>=8&&qaFort()?6:5):8,QA.mx),
+  qaStart=()=>{const d=devInfo(),q=qlDetect();if(!d.mob)return q==0?1:/Intel|Vega|Radeon Graphics/i.test(d.gpu)&&!/Arc/i.test(d.gpu)?6:8;if(q==0)return (d.mem&&d.mem<=2)||/Mali-(T|G31|G51)|Adreno \(TM\) ([1-4]\d\d|50\d)|PowerVR/i.test(d.gpu)?1:2;return qaFort()?5:4};
+function qaSave(){try{localStorage.setItem('arena_qa',JSON.stringify({s:QA.s,mx:QA.mx,mt:QA.mt,g:DVI.gpu}))}catch(e){}}
+// põe o degrau n. full = aplica tudo já (tela de Configurações e troca de fase); boot = só as variáveis (o jogo ainda está carregando)
+function qaGo(n,full,boot){QA.s=Math.max(0,Math.min(qaMax(),n));const [q,r,nb,ol,fx,sh]=QAT[DVI.mob?0:1][QA.s],s0=SHV,q0=QL;let hv=q!==QL;QA.pq=-1;if(hv&&!full&&!boot){QA.pq=q;hv=0}if(hv)qlApply(q,1);RES=r;NBV=nb;OLV=ol;FXV=fx;SHV=sh;QA.sk=2;QA.t=QA.f=0;
+  if(!boot)try{if(hv&&q0>=0)qlShow();else{rs();fgSet();if(s0!==SHV)shApply()}}catch(e){console.warn(e)}saveSet();qaSave()}
+// começo de fase: hora de trocar cenário e modelos, se o degrau pediu (chamado pelo pal, que monta o tema em seguida)
+function qaPal(){if(!QAU||QA.s<0)return;if(QA.wup){QA.wup=0;qaGo(QA.s+1);QA.up=1;QA.un=0;QA.ut=performance.now()}if(QA.pq<0)return;const q=QA.pq,[,r,nb,ol,fx,sh]=QAT[DVI.mob?0:1][QA.s];QA.pq=-1;qlApply(q,1);RES=r;NBV=nb;OLV=ol;FXV=fx;SHV=sh;THM.cur=-1;GRS.forEach(m=>m.visible=!!GRV);if(NATV)natLoad();n2Load();emLod();rs();fgSet();saveSet()}
+// decide com o FPS dos últimos 4 s
+function qaDec(fps){const now=performance.now(),teto=n=>{QA.mx=Math.max(1,n);QA.mt=Date.now()};QA.fps=fps;QA.av=QA.av?QA.av*.7+fps*.3:fps;
+  if(QA.up){if(fps<50){QA.up=0;QA.ok=0;teto(QA.s-1);qaGo(QA.s-1);return}if(++QA.un>=3)QA.up=0;return}
+  if(fps<42){QA.ok=0;QA.wup=0;if(QA.tv)return;if(!QA.d){QA.s0=QA.s;QA.f0=fps}
+    // desceu e não adiantou (aparelho travado em 30 FPS ou limite que não é da placa): devolve o visual e para de mexer nesta sessão
+    if(fps<QA.f0*1.08&&(QA.d>=3||(QA.s==0&&QA.d))){QA.tv=1;QA.d=0;qaGo(QA.s0);return}
+    if(QA.s>0){if(now-QA.ut<9e4)teto(QA.s-1);if(!QA.d&&!QA.av0){QA.av0=1;toast('⚙️ Gráficos ajustados para o jogo ficar mais fluido')}QA.d++;qaGo(QA.s-(fps<24?2:1))}return}
+  QA.d=0;if(fps<56){QA.ok=0;return}
+  if(++QA.ok>=6&&!QA.tv&&QA.s<qaMax()){QA.ok=0;if(QAT[DVI.mob?0:1][QA.s+1][0]!==QL){QA.wup=1;return}qaGo(QA.s+1);QA.up=1;QA.un=0;QA.ut=now}}
+// a cada quadro (dt real, sem corte): só conta jogando de verdade, e pula o começo da fase, a volta da pausa e engasgos soltos de carregamento
+function qaTick(dt){if(!QAU||QA.s<0)return;if(scr!='play'||cls<0||dead||PAUSED||VND.open||document.hidden){QA.t=QA.f=0;QA.sk=3;return}
+  if(QA.lv!==LV){QA.lv=LV;QA.t=QA.f=0;QA.sk=4}if(QA.sk>0){QA.sk-=Math.min(dt,.25);return}QA.h=dt>.25?QA.h+1:0;if(dt>.25&&QA.h<4)return;
+  QA.t+=dt;QA.f++;if(QA.t<4)return;const q=QA.f/QA.t;QA.t=QA.f=0;qaDec(q)}
+// ao abrir o jogo: retoma o degrau aprendido neste aparelho, ou começa pelo que o navegador conta dele. Quem já tinha mudado os gráficos à mão continua no manual.
+function qaBoot(o){devInfo();QLR=qlDetect();if(o.qa!==undefined)QAU=o.qa?1:0;else if(QL>=0){const c=[RES,OLV,SHV,FXV,GRV].join(),q=QL;qlApply(q,1);const pad=c==[RES,OLV,SHV,FXV,GRV].join()&&q==QLR;[RES,OLV,SHV,FXV,GRV]=c.split(',').map(Number);if(o.nb!==undefined)NBV=o.nb;QAU=pad?1:0}
+  if(!QAU){if(QL<0)qlApply(QLR,1);saveSet();return}let a={},n=-1;try{a=JSON.parse(localStorage.getItem('arena_qa')||'{}')||{}}catch(e){}if(a.g===DVI.gpu&&a.s>=0){n=a.s|0;if(a.mx<99&&Date.now()-a.mt<2592e5){QA.mx=a.mx;QA.mt=a.mt}}if(n<0)n=qaStart();
+  // o navegador derrubou o jogo na última partida: começa dois degraus abaixo e não passa disso por 3 dias
+  try{const b=JSON.parse(localStorage.getItem('arena_bc')||'null');if(b&&b.on&&Date.now()-b.t<36e5&&DVI.mob){n=Math.max(0,n-2);QA.mx=Math.max(1,n);QA.mt=Date.now()}}catch(e){}
+  qaGo(n,0,1)}
 // neblina de desempenho ligada de fábrica: qualidade Baixa e celulares na Média
 const nbDef=q=>q==0||(q==1&&matchMedia('(pointer:coarse)').matches)?1:0;
 // aplica a qualidade gráfica q (resolução, sombras, contorno, efeitos)
 function qlApply(q,quiet){QL=q;const mob=matchMedia('(pointer:coarse)').matches;
   RES=[240,320,mob?480:720][q];OLV=q>0?1:0;SHV=q==2&&!mob?1:0;FXV=q>0?1:0;GRV=q>0?1:0;NATV=q==2?1:q==1?2:0;ELOD=[.4,.65,1][q];NBV=nbDef(q);
-  if(quiet)return;try{rs();camApply();shApply();GRS.forEach(m=>m.visible=!!GRV);const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c);if(NATV)natLoad();n2Load();emLod()}catch(e){console.warn(e)}}
+  if(!quiet)qlShow()}
+// refaz a cena com a qualidade escolhida
+function qlShow(){try{rs();camApply();shApply();GRS.forEach(m=>m.visible=!!GRV);const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c);if(NATV)natLoad();n2Load();emLod()}catch(e){console.warn(e)}}
 // aplica o tamanho do HUD
 function hudScale(){document.documentElement.style.setProperty('--hs',HUDS)}
 // salva as configurações
-function saveSet(){if(window.__svLock)return;try{localStorage.setItem('arena_set',JSON.stringify({v2:1,sx:sex,at:ATKV,se:SENS,vm:VRV,cj:CJV,fx:FXV,cm:CAMV,sh:SHV,ol:OLV,gr:GRV,nb:NBV,wx:WXV,hs:HUDS,an:ACHN,fp:FPSV,bt:BTNV,ql:QL,p1:PS1V,res:RES,vol:VOL,mv:MUSV,fv:SFXV,mute:MUTE,kb:KB,gm:GM2}))}catch(e){}}
-loadSet();btApply();hudScale();QLR=qlDetect();if(QL<0){qlApply(QLR,1);saveSet()}setRace(race);$('sxr').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sx]');if(t){e.stopPropagation();setSex(+t.dataset.sx)}});PSU.uPs.value=PS1V;GRS.forEach(m=>m.visible=!!GRV);
+function saveSet(){if(window.__svLock)return;try{localStorage.setItem('arena_set',JSON.stringify({v2:1,sx:sex,at:ATKV,se:SENS,vm:VRV,cj:CJV,fx:FXV,cm:CAMV,sh:SHV,ol:OLV,gr:GRV,nb:NBV,wx:WXV,hs:HUDS,an:ACHN,fp:FPSV,bt:BTNV,ql:QL,qa:QAU,p1:PS1V,res:RES,vol:VOL,mv:MUSV,fv:SFXV,mute:MUTE,kb:KB,gm:GM2}))}catch(e){}}
+loadSet();btApply();hudScale();{let o={};try{o=JSON.parse(localStorage.getItem('arena_set')||'{}')||{}}catch(e){}qaBoot(o)}setRace(race);$('sxr').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-sx]');if(t){e.stopPropagation();setSex(+t.dataset.sx)}});PSU.uPs.value=PS1V;GRS.forEach(m=>m.visible=!!GRV);
 
 // ╔════════════════════════════════════════════════════════════════════════════════════════════════════
 // ║ §23 ÁUDIO: efeitos sonoros e música
@@ -4634,7 +4674,7 @@ const kn=c=>String(c).replace('Key','').replace('Digit','').replace('Arrow','').
 // ---- Código de save (09/12): copia o progresso (conquistas, recordes, desbloqueios, aparência, BOTs e configurações) num texto.
 // Colado em outro aparelho ou navegador, conquistas e recordes se somam ao que já existe; o resto é trocado. Sem servidor e sem senha.
 // Ficam de fora as chaves internas (arena__*), o registro de erros, o aviso de travamento, a reconexão e o pacote de idioma.
-const SVX={arena_errs:1,arena_rj:1,arena_bc:1,arena_lpk:1},SVDEV=['ql','nb','res','sh','gr','wx','p1','ol','fx','cj'],SVC={m:'',code:'',msg:''};
+const SVX={arena_errs:1,arena_rj:1,arena_bc:1,arena_lpk:1,arena_qa:1},SVDEV=['ql','qa','nb','res','sh','gr','wx','p1','ol','fx','cj'],SVC={m:'',code:'',msg:''};
 function svHash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
 function svExp(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('arena_')==0&&k.indexOf('arena__')!=0&&!SVX[k])o[k.slice(6)]=localStorage.getItem(k)}}catch(e){}
   const j=JSON.stringify({v:1,d:o}),b=btoa(unescape(encodeURIComponent(j)));return 'ARENA1-'+b+'-'+svHash(j)}
@@ -4667,7 +4707,10 @@ function svClick(a){
   return 0}
 // desenha a tela de Configurações
 function setUI(){const lk=a=>listen&&listen[0]=='k'&&listen[1]==a,lg=a=>listen&&listen[0]=='g'&&listen[1]==a;
-  let h='<div class="row"><b>Qualidade gráfica</b>'+QLN.map((n,i)=>'<span class="btn'+(QL==i?' on':'')+'" data-ql="'+i+'">'+n+'</span>').join('')+'<span style="font-size:12px;opacity:.8">recomendada para este aparelho: '+QLN[QLR]+'</span></div><div class="row" style="font-size:12px;opacity:.8">Ajusta de uma vez resolução, contorno, sombras, efeitos, grama, árvores 3D e o detalhe dos inimigos. Depois dá para mudar cada item abaixo.</div>';
+  const sm='<span style="font-size:12px;opacity:.8">',d=devInfo(),qs=(x,c)=>sm+x+(c?'</span>'+sm+c:'')+'</span>';
+  let h='<div class="row"><b>Qualidade gráfica</b><span class="btn'+(QAU?' on':'')+'" data-ql="-1">Automática</span>'+QLN.map((n,i)=>'<span class="btn'+(!QAU&&QL==i?' on':'')+'" data-ql="'+i+'">'+n+'</span>').join('')+(QAU?'':sm+'recomendada para este aparelho: '+QLN[QLR]+'</span>')+'</div>';
+  h+='<div class="row">'+qs('Seu aparelho:',[d.nm,d.mem?d.mem+' GB':'',d.cores?d.cores+' CPU':''].filter(Boolean).join(', ')||'?')+(QAU?qs('Usando agora:',QLN[QAT[d.mob?0:1][QA.s][0]])+qs(RES+'p')+(QA.av?qs(Math.round(QA.av)+' FPS'):''):'')+'</div>';
+  h+='<div class="row" style="font-size:12px;opacity:.8">'+(QAU?'O jogo mede os quadros por segundo durante a partida e ajusta os gráficos sozinho. Mudar resolução, sombras, contorno, efeitos, neblina ou grama abaixo desliga o automático.':'Ajusta de uma vez resolução, contorno, sombras, efeitos, grama, árvores 3D e o detalhe dos inimigos. Depois dá para mudar cada item abaixo.')+'</div>';
   h+='<div class="row"><b>Resolução</b>'+RESO.map(r=>'<span class="btn'+(r==RES?' on':'')+'" data-res="'+r+'">'+r+'p</span>').join('')+'</div>';
   h+='<div class="row"><b>Estilo dos botões</b>'+BTN_N.map((n,i)=>'<span class="btn notr'+(BTNV==i?' on':'')+'" data-bt="'+i+'">'+n+'</span>').join('')+'<span style="font-size:12px;opacity:.8">muda só os ícones dos botões nas dicas, no tutorial e na tela de toque</span></div>';
   const tg=(n,k,v,a,b,d)=>'<div class="row"><b>'+n+'</b><span class="btn'+(v?' on':'')+'" data-'+k+'="1">'+(v?a:b)+'</span>'+(d?'<span style="font-size:12px;opacity:.8">'+d+'</span>':'')+'</div>';
@@ -4688,12 +4731,13 @@ function setUI(){const lk=a=>listen&&listen[0]=='k'&&listen[1]==a,lg=a=>listen&&
   h+='<div class="row"><b>Controles</b><span style="font-size:12px;opacity:.8">toque num botão e pressione a nova tecla</span></div>';
   h+=ACT.map(a=>'<div class="row"><b>'+a[1]+'</b><span class="btn'+(lk(a[0])?' on':'')+'" data-kb="'+a[0]+'">'+(lk(a[0])?'pressione...':kn(KB[a[0]]))+'</span>'+(a[3]!==null?'<span class="btn'+(lg(a[0])?' on':'')+'" data-gp="'+a[0]+'">'+(lg(a[0])?'aperte...':'Controle: '+gname(a[3]))+'</span>':'')+'</div>').join('');
   h+=svUI()+'<div class="row"><span class="btn" data-reset="1">Restaurar padrão</span></div>';$('sc').innerHTML=h;svAfter()}
-$('set').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-lko],[data-ql],[data-fpv],[data-bt],[data-hs],[data-an],[data-atk],[data-sens],[data-vr],[data-vup],[data-vdel],[data-cj],[data-led],[data-cm],[data-sh],[data-ol],[data-gr],[data-ps],[data-res],[data-vol],[data-mvol],[data-fvol],[data-mute],[data-kb],[data-gp],[data-reset],[data-svc],#sbk');if(!t||SVC.lock)return;
+$('set').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-lko],[data-ql],[data-fpv],[data-bt],[data-hs],[data-an],[data-atk],[data-sens],[data-vr],[data-vup],[data-vdel],[data-cj],[data-led],[data-cm],[data-sh],[data-ol],[data-fx],[data-nb],[data-wx],[data-gr],[data-ps],[data-res],[data-vol],[data-mvol],[data-fvol],[data-mute],[data-kb],[data-gp],[data-reset],[data-svc],#sbk');if(!t||SVC.lock)return;
   if(t.id=='sbk'){listen=null;SVC.m='';saveSet();showScr('menu');return}
   if(t.dataset.svc){svClick(t.dataset.svc);setUI();return}
-  if(t.dataset.ql){qlApply(+t.dataset.ql)}else if(t.dataset.hs){HUDS=+t.dataset.hs;hudScale()}else if(t.dataset.an){ACHN=ACHN?0:1}else if(t.dataset.fpv){FPSV=FPSV?0:1;$('fps').textContent=''}else if(t.dataset.bt){BTNV=+t.dataset.bt;btApply()}else if(t.dataset.atk){ATKV=ATKV?0:1}else if(t.dataset.sens){SENS=Math.round(Math.max(.25,Math.min(3,SENS+(+t.dataset.sens)*(SENS<1||(SENS==1&&+t.dataset.sens<0)?.125:.25)))*1000)/1000}else if(t.dataset.vr){VRV=VRV?0:1;if(VRV&&!VRMS.v&&!VRMS.boot)vrmBoot();vrmShow()}else if(t.dataset.vup){$('vfile').click()}else if(t.dataset.vdel){IDB('del','vrm').then(()=>{VRMS.custom=0;vrmBoot()})}else if(t.dataset.cj){CJV=CJV?0:1;document.body.classList.toggle('cjoff',!CJV)}else if(t.dataset.led){ledOpen();return}else if(t.dataset.lko){lkOpen(true,1);return}if(t.dataset.cm){CAMV=CAMV?0:1;camApply()}else if(t.dataset.sh){SHV=SHV?0:1;shApply()}else if(t.dataset.nb){NBV=NBV?0:1;fgSet()}else if(t.dataset.ol){OLV=OLV?0:1}else if(t.dataset.fx){FXV=FXV?0:1}else if(t.dataset.wx){WXV=WXV?0:1;try{if(scr=='play'&&cls>=0)pal(LV-1)}catch(e){}}else if(t.dataset.gr){GRV=GRV?0:1;GRS.forEach(m=>m.visible=!!GRV);{const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c)}}else if(t.dataset.ps){PS1V=PS1V?0:1;PSU.uPs.value=PS1V}else if(t.dataset.res){RES=+t.dataset.res;rs()}else if(t.dataset.vol){VOL=Math.max(0,Math.min(1,Math.round((VOL+.1*+t.dataset.vol)*10)/10));sfx('pick');musVol()}else if(t.dataset.mvol){MUSV=Math.max(0,Math.min(1,Math.round((MUSV+.1*+t.dataset.mvol)*10)/10));musStart();musVol()}else if(t.dataset.fvol){SFXV=Math.max(0,Math.min(1,Math.round((SFXV+.1*+t.dataset.fvol)*10)/10));musVol();sfx('pick')}else if(t.dataset.mute){MUTE=!MUTE;musVol()}
+  for(const k of['res','sh','ol','fx','nb','gr'])if(t.dataset[k])QAU=0;
+  if(t.dataset.ql){if(+t.dataset.ql<0){QAU=1;QA.tv=QA.d=QA.up=0;qaGo(QA.s<0?qaStart():QA.s,1)}else{QAU=0;qlApply(+t.dataset.ql)}}else if(t.dataset.hs){HUDS=+t.dataset.hs;hudScale()}else if(t.dataset.an){ACHN=ACHN?0:1}else if(t.dataset.fpv){FPSV=FPSV?0:1;$('fps').textContent=''}else if(t.dataset.bt){BTNV=+t.dataset.bt;btApply()}else if(t.dataset.atk){ATKV=ATKV?0:1}else if(t.dataset.sens){SENS=Math.round(Math.max(.25,Math.min(3,SENS+(+t.dataset.sens)*(SENS<1||(SENS==1&&+t.dataset.sens<0)?.125:.25)))*1000)/1000}else if(t.dataset.vr){VRV=VRV?0:1;if(VRV&&!VRMS.v&&!VRMS.boot)vrmBoot();vrmShow()}else if(t.dataset.vup){$('vfile').click()}else if(t.dataset.vdel){IDB('del','vrm').then(()=>{VRMS.custom=0;vrmBoot()})}else if(t.dataset.cj){CJV=CJV?0:1;document.body.classList.toggle('cjoff',!CJV)}else if(t.dataset.led){ledOpen();return}else if(t.dataset.lko){lkOpen(true,1);return}if(t.dataset.cm){CAMV=CAMV?0:1;camApply()}else if(t.dataset.sh){SHV=SHV?0:1;shApply()}else if(t.dataset.nb){NBV=NBV?0:1;fgSet()}else if(t.dataset.ol){OLV=OLV?0:1}else if(t.dataset.fx){FXV=FXV?0:1}else if(t.dataset.wx){WXV=WXV?0:1;try{if(scr=='play'&&cls>=0)pal(LV-1)}catch(e){}}else if(t.dataset.gr){GRV=GRV?0:1;GRS.forEach(m=>m.visible=!!GRV);{const c=THM.cur;THM.cur=-1;setTheme(c<0?0:c)}}else if(t.dataset.ps){PS1V=PS1V?0:1;PSU.uPs.value=PS1V}else if(t.dataset.res){RES=+t.dataset.res;rs()}else if(t.dataset.vol){VOL=Math.max(0,Math.min(1,Math.round((VOL+.1*+t.dataset.vol)*10)/10));sfx('pick');musVol()}else if(t.dataset.mvol){MUSV=Math.max(0,Math.min(1,Math.round((MUSV+.1*+t.dataset.mvol)*10)/10));musStart();musVol()}else if(t.dataset.fvol){SFXV=Math.max(0,Math.min(1,Math.round((SFXV+.1*+t.dataset.fvol)*10)/10));musVol();sfx('pick')}else if(t.dataset.mute){MUTE=!MUTE;musVol()}
   else if(t.dataset.kb)listen=['k',t.dataset.kb];else if(t.dataset.gp)listen=['g',t.dataset.gp];
-  else if(t.dataset.reset){ACT.forEach(a=>KB[a[0]]=a[2]);for(const k in GM2)delete GM2[k];VOL=.6;MUTE=false;RES=320;PS1V=0;PSU.uPs.value=0;GRV=1;GRS.forEach(m=>m.visible=true);CAMV=OLV=FXV=CJV=1;ATKV=0;SENS=1;HUDS=1;ACHN=0;hudScale();document.body.classList.remove('cjoff');SHV=matchMedia('(pointer:coarse)').matches?0:1;camApply();shApply();rs()}
+  else if(t.dataset.reset){ACT.forEach(a=>KB[a[0]]=a[2]);for(const k in GM2)delete GM2[k];VOL=.6;MUTE=false;RES=320;PS1V=0;PSU.uPs.value=0;GRV=1;GRS.forEach(m=>m.visible=true);CAMV=OLV=FXV=CJV=1;ATKV=0;SENS=1;HUDS=1;ACHN=0;hudScale();document.body.classList.remove('cjoff');SHV=matchMedia('(pointer:coarse)').matches?0:1;camApply();shApply();rs();QAU=1;QA.mx=99;QA.tv=0;qaGo(qaStart(),1)}
   saveSet();setUI()});
 $('set').addEventListener('input',e=>{if(e.target.id=='svt'&&SVC.m=='p')SVC.code=e.target.value});['keydown','keyup'].forEach(n=>$('set').addEventListener(n,e=>{if(e.target.id=='svt')e.stopPropagation()}));
 // ---- Conquistas: sistema puramente de mérito próprio (515 conquistas, zero impacto no combate ou atributos)
@@ -9009,7 +9053,7 @@ function squashUpd(){for(const e of E)if(e.fl>0){e.g.scale.x*=1.14;e.g.scale.z*=
 let CY=0,CP=.3,camIdle=9,cyy=0,camRel=0;const CT={id:null,x:0,y:0},CS={x:0,y:0},CAM={d:6.3,sh:.85,h:1.6},clP=v=>Math.max(aimOn()?-.12:.06,Math.min(.85,v));
 // ajusta câmera
 // névoa de perto (NBV: celulares e qualidade Baixa) ou de longe; o clima (fn/ff) só pode encurtar
-function fgSet(fn=1,ff=1){const q=CAMV&&NBV?(QL==0?[20,58]:[27,74]):[1e9,1e9];S.fog.near=Math.min((CAMV?32:28)*fn,q[0]);S.fog.far=Math.min((CAMV?100:70)*ff,q[1])}
+function fgSet(fn=1,ff=1){const q=CAMV&&NBV?(QL==0||NBV==2?[20,58]:[27,74]):[1e9,1e9];S.fog.near=Math.min((CAMV?32:28)*fn,q[0]);S.fog.far=Math.min((CAMV?100:70)*ff,q[1])}
 // ---- Cenário por pedaços: as malhas juntadas do cenário (casas, muros, pedras, chão) viram células de 12 m, e só os triângulos das células
 // que estão na frente da câmera e antes do fim da névoa vão para a placa de vídeo. A malha original não muda (quebrar e subir usam ela):
 // na hora de desenhar entra uma cópia que divide os mesmos vértices e só tem outra lista de triângulos (vcUp põe, vcDo tira).
@@ -9174,7 +9218,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1224e';
+const SWV='1224f';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -10011,7 +10055,7 @@ let errT=0;
 const BC={t:0,warn:0,lm:'',lt:0};function bcSave(on){try{localStorage.setItem('arena_bc',JSON.stringify({on:on?1:0,lv:LV,n:NET.on?1:0,t:Date.now()}))}catch(e){}}
 // registra erro
 function errLog(err){const m=String(err&&err.message||err).slice(0,160),n=Date.now();if(m==BC.lm&&n-BC.lt<5000)return;BC.lm=m;BC.lt=n;try{const a=JSON.parse(localStorage.getItem('arena_errs')||'[]');a.push({m,s:String(err&&err.stack||'').split('\n').slice(1,3).join('|').slice(0,240),lv:LV,n:NET.on?1:0,t:n});localStorage.setItem('arena_errs',JSON.stringify(a.slice(-6)))}catch(e){}}
-try{const o=JSON.parse(localStorage.getItem('arena_bc')||'null');if(o&&o.on&&Date.now()-o.t<36e5)BC.warn='O jogo fechou sozinho na última partida (fase '+o.lv+'). Se acontecer de novo, escolha Qualidade gráfica Baixa em Configurações';bcSave(0)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('arena_bc')||'null');if(o&&o.on&&Date.now()-o.t<36e5)BC.warn=QAU&&DVI.mob?'O jogo fechou sozinho na última partida: deixei os gráficos mais leves para não acontecer de novo':'O jogo fechou sozinho na última partida (fase '+o.lv+'). Se acontecer de novo, escolha Qualidade gráfica Baixa em Configurações';bcSave(0)}catch(e){}
 addEventListener('pagehide',()=>bcSave(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)bcSave(0)});
 try{R.domElement.addEventListener('webglcontextlost',()=>{errLog('webglcontextlost');bcSave(0);toast('O navegador reiniciou os gráficos: aguarde um instante')})}catch(e){}
 // laço principal: pede o próximo quadro e roda loopBody; um erro vira aviso sem travar o jogo
@@ -10024,9 +10068,9 @@ function bvRest(){for(const e of E)if(e._ly!==undefined&&e.g){e.g.rotation.y=e._
 function bvSmooth(dt){const k=1-Math.exp(-dt*14);for(const e of E){if(!e.g||!(e.boss||(e.sz||1)>1.3))continue;const ly=e.g.rotation.y;if(e.hp<=0||!(e._vy<1e9&&e._vy>-1e9)){e._vy=ly;continue}const d=Math.atan2(Math.sin(ly-e._vy),Math.cos(ly-e._vy));e._vy=Math.abs(d)<.002?ly:e._vy+d*k;e._ly=ly;e.g.rotation.y=e._vy}}
 // UM QUADRO DO JOGO: atualiza tudo na ordem (entrada, jogador, inimigos, chefes, rede, efeitos, câmera) e desenha
 function loopBody(n){
-  const rdt=Math.max(0,Math.min((n-last)/1000,.05));last=n;let dt=rdt;t+=rdt;
+  qaTick(Math.max(0,(n-last)/1000));const rdt=Math.max(0,Math.min((n-last)/1000,.05));last=n;let dt=rdt;t+=rdt;
   fa+=rdt;fc++;if(fa>.5){if(FPSV||location.hash=='#dbg')$('fps').textContent=Math.round(fc/fa)+' fps';fa=fc=0}
-  if(scr=='play'&&cls>=0&&!dead&&!PAUSED&&!PFS.w){PFS.t+=rdt;PFS.f++;if(PFS.t>20){if(PFS.f/PFS.t<30&&QL>0){PFS.w=1;toast('🐢 O jogo está lento neste aparelho: em Configurações, escolha Qualidade gráfica Baixa')}PFS.t=PFS.f=0}}
+  if(!QAU&&scr=='play'&&cls>=0&&!dead&&!PAUSED&&!PFS.w){PFS.t+=rdt;PFS.f++;if(PFS.t>20){if(PFS.f/PFS.t<30&&QL>0){PFS.w=1;toast('🐢 O jogo está lento neste aparelho: em Configurações, escolha Qualidade gráfica Automática')}PFS.t=PFS.f=0}}
   try{pad()}catch(e){}
   try{bars()}catch(e){}xTick();thTick();try{ambTick(rdt)}catch(e){}
   if(hs>0){hs-=rdt;dt=0}
