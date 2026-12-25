@@ -6167,7 +6167,7 @@ function pwGot(id,r){const d=DR.find(o=>o.k=='w'&&o.id==id);if(d)secFx({a:'pw',k
 // avisos que chegam a todos: dr = caiu, on = ligou, z = raio, gb = o colosso explodiu, vb = o redemoinho estourou
 function pwEv(d){if(d.k=='dr'){pwPut(d);return}
   if(d.k=='z'){zapFx([d.x+rnd(-2,2),15,d.z+rnd(-2,2),d.x+rnd(-.6,.6),7,d.z+rnd(-.6,.6),d.x,.4,d.z],.13,0x9fe8ff);lring(d.x,d.z,2,0x9fe8ff);puff(d.x,.6,d.z,10,0xc8f4ff,5,4,.4,.16);return}
-  if(d.k=='gb'){pwGOff();for(let k=0;k<4;k++)fxBurn('fireBoom',d.x+rnd(-2,2),1+k*.7,d.z+rnd(-2,2));lring(d.x,d.z,10,0xb060ff);lring(d.x,d.z,6,0xff8a3a);puff(d.x,1.5,d.z,46,0xc080ff,11,8,1,.34);shake=Math.max(shake,1);sfx('boom');if(!NET.c)pwBlast(d.x,d.z,10,1,18);return}
+  if(d.k=='gb'){PW.ev=t;pwGOff();for(let k=0;k<4;k++)fxBurn('fireBoom',d.x+rnd(-2,2),1+k*.7,d.z+rnd(-2,2));lring(d.x,d.z,10,0xb060ff);lring(d.x,d.z,6,0xff8a3a);puff(d.x,1.5,d.z,46,0xc080ff,11,8,1,.34);shake=Math.max(shake,1);sfx('boom');if(!NET.c)pwBlast(d.x,d.z,10,1,18);return}
   if(d.k=='vb'){lring(d.x,d.z,7,0x9afff0);puff(d.x,1,d.z,34,0xc8fff4,11,6,.8,.26);shake=Math.max(shake,.6);sfx('boom');if(!NET.c)pwBlast(d.x,d.z,8,.4,20);return}
   if(d.k!='on')return;const D=PWD[d.i];if(!D)return;{const i=DR.findIndex(o=>o.k=='w'&&o.id==d.id);if(i>=0){pwOff(DR[i].m);DR.splice(i,1)}}
   PW.ev=t;kitLoad('poderes');if(D[2])PWT[d.i]=D[2];sfx('lvl');lring(d.x,d.z,4,D[3]);puff(d.x,1,d.z,30,D[3],7,6,.8,.2);pwCard(D);
@@ -6220,7 +6220,8 @@ function pwIce(e,dt){e.fl-=dt;const c=e.fl>0?0xffffff:0x4a9cff;e.m.color.setHex(
 function pwTick(dt){lgUpd(dt);PWA=0;if(NET.pvp)return;let ch=0;for(let i=0;i<PWT.length;i++)if(PWT[i]>0){PWA=1;const a=Math.ceil(PWT[i]);if(!PGT)PWT[i]=Math.max(0,PWT[i]-dt);if(Math.ceil(PWT[i])!=a)ch=1;if(PWT[i]<=0&&!NET.c){if(i==3&&PW.g)secFx({a:'pw',k:'gb',x:+PW.g.x.toFixed(1),z:+PW.g.z.toFixed(1)});if(i==6)secFx({a:'pw',k:'vb',x:PW.x,z:PW.z})}}
   if(ch||PWA!=PW.a){PW.a=PWA;pwUI()}
   if(PW.hv){const h=PW.hv,r0=h.r;h.r+=30*dt;h.n-=dt;if(h.n<=0){h.n=.09;lring(h.x,h.z,h.r,0xc8ff9a);for(let k=0;k<6;k++){const a=rnd(0,PI2);puff(h.x+Math.sin(a)*h.r,.6,h.z+Math.cos(a)*h.r,1,0xd8ffb0,2,4,.6,.24)}}if(!NET.c)for(const e of E)if(e.hp>0&&pwC(e)&&Math.hypot(e.x-h.x,e.z-h.z)<h.r)e.hp=0;if(h.r>75)PW.hv=null}
-  if(PW.g)pwGiant(dt);pwVortex(PWT[6]>0,dt);pwAuras(dt);if(!PWA)return;
+  // sem o poder ligado o colosso não fica (no online, um aviso atrasado do anfitrião criava ele de novo depois da explosão)
+  if(PW.g&&(PW.gx=PWT[3]>0?0:(PW.gx||0)+dt)>1)pwGOff();if(PW.g)pwGiant(dt);pwVortex(PWT[6]>0,dt);pwAuras(dt);if(!PWA)return;
   if(PWT[7]>0&&!dead&&!NET.gh){for(const k in CD)if(CD[k]>.35)CD[k]=.35;pst=100;an.en=100;if(p.dcd>.15)p.dcd=.15;for(let k=1;k<ARQ.length;k++)ARQ[k]=ARQM;if(wi==13)TRS.ch=Math.max(TRS.ch,trMax());if(wi==12)MQ.pc=Math.max(MQ.pc,12);if(Math.random()<dt*14)puff(p.x,.3,p.z,1,0xffe88a,1.4,4,.6,.15)}
   if(PWT[0]>0&&!dead&&!NET.gh&&Math.random()<dt*14)puff(p.x,.6,p.z,1,0xff4a3a,1.6,3,.5,.16);
   if(PWT[8]>0){if(!dead&&!NET.gh){p.hp=Math.min(PMX,p.hp+PMX*.05*dt);if(Math.random()<dt*10)puff(p.x,.3,p.z,1,0x5af08a,1.4,4,.7,.15)}for(const b of BOT.l)if(b.alive)b.hp=Math.min(b.mx,b.hp+b.mx*.05*dt)}
@@ -6230,7 +6231,7 @@ function pwTick(dt){lgUpd(dt);PWA=0;if(NET.pvp)return;let ch=0;for(let i=0;i<PWT
   if(PWT[4]>0&&(PW.zt=(PW.zt||0)-dt)<=0){PW.zt=.28;const L=E.filter(e=>e.hp>0&&pwC(e)&&Math.hypot(e.x-p.x,e.z-p.z)<45);if(L.length){const q=L[Math.random()*L.length|0];secFx({a:'pw',k:'z',x:+q.x.toFixed(1),z:+q.z.toFixed(1)});for(const e of L){const d=Math.hypot(e.x-q.x,e.z-q.z);if(d<2.2){const a=e.mx*(e===q?.9:.45);e.hp-=a;dmgNum(e,a,e===q?1:0);eHit(e,.45,.15);e.stun=Math.max(e.stun>0?e.stun:0,.6)}}}}}
 // rede: tempos e lugar do colosso e do redemoinho vão no snapshot do anfitrião (quem entrou no meio também recebe)
 function pwSnap(){if(!PWA)return 0;const G=PW.g;return[PWT.map(v=>+v.toFixed(1)),G?[+G.x.toFixed(1),+G.z.toFixed(1),+G.f.toFixed(2),G.w>0?1:0]:0,PWT[6]>0?[PW.x,PW.z]:0]}
-function pwNet(d){if(t-PW.ev<.6)return;if(!d||!Array.isArray(d[0])){if(PWA){PWT.fill(0);if(PW.g)pwGOff()}return}PWT.forEach((v,i)=>{const n=+d[0][i]||0;if(!n||Math.abs(n-v)>.7)PWT[i]=n});if(d[2]){PW.x=+d[2][0];PW.z=+d[2][1]}
+function pwNet(d){if(t-PW.ev<.6)return;if(!d||!Array.isArray(d[0])){if(PWA||PW.g){PWT.fill(0);if(PW.g)pwGOff()}return}PWT.forEach((v,i)=>{const n=+d[0][i]||0;if(!n||Math.abs(n-v)>.7)PWT[i]=n});if(d[2]){PW.x=+d[2][0];PW.z=+d[2][1]}
   const g=d[1];if(g){if(!PW.g){pwGNew(+g[0],+g[1])}const G=PW.g;G.tx=+g[0];G.tz=+g[1];G.f=+g[2];if(g[3])G.a=1;else if(!(G.w>0))G.a=0}else if(PW.g&&!(PWT[3]>0))pwGOff()}
 // painel: um selo por poder ligado, com a contagem; borda da tela na cor do último
 function pwUI(){let el=$('pwh');if(!el){el=document.createElement('div');el.id='pwh';el.className='notr';const v=document.createElement('div');v.id='pwv';document.body.append(v,el)}let c=null;const h=PWD.map((D,i)=>PWT[i]>0?(c=D[3],'<span style="--c:'+pwCss(D[3])+'"'+(PWT[i]<=3?' class="fim"':'')+'>'+D[0]+' <b>'+(PWT[i]>=60?Math.floor(Math.ceil(PWT[i])/60)+':'+String(Math.ceil(PWT[i])%60).padStart(2,'0'):Math.ceil(PWT[i]))+'</b></span>'):'').join('');el.innerHTML=h;const v=$('pwv');v.style.opacity=c?1:0;if(c)v.style.setProperty('--c',pwCss(c))}
@@ -9702,7 +9703,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1225g';
+const SWV='1225h';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
