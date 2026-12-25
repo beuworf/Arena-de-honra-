@@ -7731,8 +7731,10 @@ const MSITE={2:{x:0,z:-20,ry:0,r:5,sl:[[-1.95,1.65,.55],[-1.15,1.65,1.2],[0,1.65
   7:{x:0,z:-36,ry:0,r:0,sl:[[-1.55,1.95,1.7],[-1.75,1.95,.3],[-1.75,1.95,-1.1],[1.55,1.95,1.7],[1.75,1.95,.3],[1.75,1.95,-1.1]],ob:[[0,-1.2,2],[0,.9,1.7]],to:[0,-30]}};
 const MSLT=8;let MS={on:0};
 const msT=s=>window.I18N?I18N.t(s):s,msD=()=>MSD[MS.p]||MSD[0];
-// ponto livre no mapa para missão
-function msPt(r0,r1){for(let k=0;k<40;k++){const a=rnd(0,PI2),r=rnd(r0,r1),x=Math.cos(a)*r,z=Math.sin(a)*r;if(PK.d)pkCalc();if(pkAt(x,z)!==2&&!OB.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]+1.6))return[x,z]}return[rnd(-20,20),rnd(-20,20)]}
+// ponto livre no mapa para missão. O lugar do chefe (MSITE) só sobe do chão depois do sorteio: o espaço dele fica reservado (antes uma relíquia podia nascer dentro do sarcófago)
+function msPt(r0,r1){const s=MSITE[(LV-1)%NPH];for(let k=0;k<80;k++){const a=rnd(0,PI2),r=rnd(k<60?r0:8,k<60?r1:46),x=Math.cos(a)*r,z=Math.sin(a)*r;if(PK.d)pkCalc();if(pkAt(x,z)!==2&&!(s&&Math.hypot(x-s.x,z-s.z)<6)&&!OB.some(b=>Math.hypot(x-b[0],z-b[1])<b[2]+1.6))return[x,z]}return[rnd(-6,6),rnd(-6,6)]}
+// distância para pegar o item a: 1,8 m; se ele ficou dentro de um obstáculo (que apareceu depois, ou só existe neste aparelho), basta encostar no obstáculo
+function msRch(a){let R=1.8;for(const b of OB){const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d<b[2]+.5)R=Math.max(R,b[2]+1.5-d)}return R}
 // vários pontos livres espalhados
 function msSpread(n,r0,r1){const P=[];for(let k=0;k<300&&P.length<n;k++){const q=msPt(r0,r1);if(P.every(o=>Math.hypot(o[0]-q[0],o[1]-q[1])>(k<200?9:4)))P.push(q)}while(P.length<n)P.push(msPt(r0,r1));return P.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10])}
 // ---- Chama desenhada no sombreador: várias línguas de fogo numa malha só, sempre de frente para a câmera. FLT = relógio de todas; uK = força (0 apaga, as mais altas somem primeiro)
@@ -7777,7 +7779,7 @@ function msGoal(re,sx,sz){const ds=o=>Math.hypot(o.x-sx,o.z-sz);let L=(((THM.g[T
 function msNpcMk(x,z,mx){const D=msD(),n={peer:'msnpc',npc:1,nm:D.np||'Aldeão',w:D.w||0,x,z,tx:x,tz:z,y:0,f:0,mx,hp:mx,alive:true,dn:0,fl:0,el:undefined,sk:0};
   try{n.av=mkAv('msnpc',{w:n.w,rc:0,sx:1,lk:''});if(D.vl){n.vl=n.av.vl=1;n.w=8}}catch(er){n.av=null}return n}
 // lugar livre para o sinal de fogo, perto do posto (x,z)
-function msBeacon(x,z){for(const r of[3.4,4.4,5.6])for(let k=0;k<16;k++){const a=k/16*PI2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(Math.hypot(X,Z)<56&&!OB.some(b=>Math.hypot(X-b[0],Z-b[1])<b[2]+1.3))return[+X.toFixed(1),+Z.toFixed(1)]}return[x+3,z]}
+function msBeacon(x,z){for(const r of[3.4,4.4,5.6])for(let k=0;k<16;k++){const a=k/16*PI2,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(Math.hypot(X,Z)<56&&!(MS.bx&&Math.hypot(X-MS.bx[0],Z-MS.bx[1])<3)&&!E.some(e=>e.k=='i'&&e.dorm&&Math.hypot(X-e.x,Z-e.z)<3)&&!OB.some(b=>Math.hypot(X-b[0],Z-b[1])<b[2]+1.3))return[+X.toFixed(1),+Z.toFixed(1)]}return[x+3,z]}
 // começa a missão da fase
 function msStart(){const ph=(LV-1)%NPH,D=MSD[ph];msClear();MS={on:1,p:ph,lv:LV,st:0,c:0,n:D.n||1,bt:0,ut:0};
   bauStart();
@@ -7814,7 +7816,7 @@ function msItems(dt){const k=Math.min(1,dt*7);MS.im.forEach((g,i)=>{const a=MS.i
     if(a[2]==2){if(!s){g.visible=false;return}const w=msW(s.sl[i%s.sl.length]),u=g.userData;g.position.x+=(w[0]-g.position.x)*k;g.position.y+=(w[1]-g.position.y)*k;g.position.z+=(w[2]-g.position.z)*k;g.scale.setScalar(MS.p==4?.7:.95);
       if(!u.ok&&Math.hypot(w[0]-g.position.x,w[2]-g.position.z)<.25){u.ok=1;puff(w[0],w[1],w[2],12,MS.p==6?0x9fe8ff:0xffd34d,3,2.4,.6,.15);ring(w[0],w[2],1.4,0xffd34d);sfx('parry');const c=MS.sv&&MS.sv.cd&&MS.sv.cd[i];if(c)c.userData.v=.01;if(MS.p==4)g.visible=false}return}
     g.position.y=.9+Math.sin(t*2.4+i)*.18;if(MS.st)return;
-    let got=!dead&&!NET.gh&&Math.hypot(p.x-a[0],p.z-a[1])<1.8?oMe():0;if(!got&&!NET.on){const q=BOT.l.find(b=>b.alive&&Math.hypot(b.x-a[0],b.z-a[1])<1.8);if(q)got=q.peer}
+    const pd=Math.hypot(p.x-a[0],p.z-a[1]);let got=!dead&&!NET.gh&&(pd<1.8||pd<9&&pd<msRch(a))?oMe():0;if(!got&&!NET.on&&BOT.l.length){const R=msRch(a),q=BOT.l.find(b=>b.alive&&Math.hypot(b.x-a[0],b.z-a[1])<R);if(q)got=q.peer}
     if(got&&!(MS.pd[i]>performance.now())){MS.pd[i]=performance.now()+1500;sfx('pick');if(got===oMe()&&!(p.att>0))p.ga='uPickUp';puff(a[0],1,a[1],10,0xffd34d,3,3,.6,.15);if(NET.c){nemit('ev',{t:'mc',i});a[2]=1;a[3]=got}else msGot(i,got)}});
   // o anfitrião entrega: basta um do time chegar perto do lugar
   if(NET.c||MS.st)return;const s=MSITE[MS.p];MS.dv=(MS.dv||0)-dt;if(!s||MS.dv>0)return;const n=MS.it.findIndex(a=>a[2]==1);if(n>=0&&msTeam().some(o=>Math.hypot(o.x-s.x,o.z-s.z)<s.r)){MS.dv=.4;MS.it[n][2]=2;MS.c++;msChk()}}
@@ -9703,7 +9705,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1225i';
+const SWV='1225j';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
