@@ -1282,7 +1282,7 @@ function thBuild(i){if(THM.g[i])return THM.g[i];let sd=1234+i*977;const sr=(a,b)
   const RP={},rep=(k,x,z,s,f)=>{const a=[V.length,Wd.length,St.length];f();const r=RP[k]=RP[k]||{V:[],Wd:[],St:[],L:[]};r.V.push(...V.splice(a[0]));r.Wd.push(...Wd.splice(a[1]));r.St.push(...St.splice(a[2]));r.L.push([x,z,s])};
   // peças que os kits do Blender (KIT, modelos/kit_*.json) trocam por modelos: o código monta igual (mesmos sorteios e colisão), mas em listas do kit k (KF) que somem quando ele chega; KP = [kit,peça,x,y,z,giro,escala,tinta]; cf = leva o fogo junto
   const QBL=g.userData.bk=[],KF={},KP=[],kc=(k,n,x,z,ry,s,f,y,tn,cf)=>{const a=[V.length,Wd.length,Bk.length,St.length,Rf.length],c0=g.children.length,r=f?f():0,F=KF[k]=KF[k]||{V:[],Wd:[],Bk:[],St:[],Rf:[],m:[]};F.V.push(...V.splice(a[0]));F.Wd.push(...Wd.splice(a[1]));F.Bk.push(...Bk.splice(a[2]));F.St.push(...St.splice(a[3]));F.Rf.push(...Rf.splice(a[4]));
-    for(const m of g.children.slice(c0))if(cf||!fire.includes(m))F.m.push(m);if(QBT[n])QBL.push([n,x,z,ry||0,Array.isArray(s)?s[0]:s==null?1:s]);if(n)KP.push([k,n,x,y||0,z,ry||0,s==null?1:s,tn]);return r};
+    for(const m of g.children.slice(c0))if(cf||!fire.includes(m))F.m.push(m);if(QBT[n])QBL.push([n,x,z,ry||0,Array.isArray(s)?s[0]:s==null?1:s]);if(n){KP.push([k,n,x,y||0,z,ry||0,s==null?1:s,tn]);if(/^(carroca|tenda)/.test(n))(g.userData.esc=g.userData.esc||[]).push({t:n,x,z})}return r};
   const fireAt=(x,y,z,c,s=1)=>{for(const [cc,k,o] of [[c,1,.85],[0xffffff,.5,.55]]){const m=new THREE.Mesh(FIREG,new THREE.MeshBasicMaterial({color:cc,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(x,y+.38*s*k,z);m.scale.setScalar(s*k);m.userData.b=s*k;g.add(m);fire.push(m)}};
   const Dt=[],dts=[],deadTree=(x,z,s,c=0x4a3a2e)=>{dts.push([x,z,s,c]);P(Dt,C3(.16*s,.28*s,3*s,6),x,1.5*s,z,c);for(let k=0;k<3;k++){const a=k*2.1+x;P(Dt,C3(.05*s,.1*s,1.4*s,5),x+Math.cos(a)*.45*s,(2+k*.35)*s,z+Math.sin(a)*.45*s,c,Math.sin(a)*.9,0,-Math.cos(a)*.9)}ob.push([x,z,.5])};
   const cactus=(x,z,s)=>rep('cac',x,z,s,()=>{const c=0x4f8a3a;P(V,C3(.28*s,.32*s,3*s,7),x,1.5*s,z,c);P(V,S3(.28*s,7,5),x,3*s,z,c);for(const sx of[-1,1]){const h=sr(1.1,1.9)*s;P(V,C3(.18*s,.18*s,.7*s,6),x+sx*.45*s,h,z,c,0,0,sx*PI/2);P(V,C3(.18*s,.18*s,.9*s,6),x+sx*.8*s,h+.4*s,z,c);P(V,S3(.18*s,6,4),x+sx*.8*s,h+.85*s,z,c)}ob.push([x,z,.6*s])});
@@ -6335,7 +6335,7 @@ function avUpd(r,dt){const g=r.av,R=g.R;if(!R)return;const Vx=r.vx??r.x,Vy=r.vy?
   r.tw=(r.tw||0)+(tw-(r.tw||0))*.45;r.ln=(r.ln||0)+(ln-(r.ln||0))*.35;const hr3=!!(g.hv&&VRV&&g.hv.mx);g.rotation.y=Vf+(a&&k=='S'&&(!hr3||(g.hv.ok!='dualCross'&&g.hv.ok!='kickSpin'&&!/^c[SGDMPBCLTAQXNZKVEH]/.test(g.hv.ok)))?eio(pr)*PI2:0);g.rotation.x=hr3?0:r.ln;{const yr=dt>0?Math.atan2(Math.sin(Vf-(r.pf??Vf)),Math.cos(Vf-(r.pf??Vf)))/dt:0,bt=Vy<.1&&!a&&!r.dg?Math.max(-.15,Math.min(.15,-yr*.022*Math.min(1,m))):0;r.pf=Vf;r.bk=(r.bk||0)+(bt-(r.bk||0))*Math.min(1,dt*9);g.rotation.z=r.bk}R.body.rotation.y=r.tw*(g.w==7?2.6:1.4);r.sh7=(r.sh7||0)+((g.w==7&&!a?.06:0)-(r.sh7||0))*.15;R.body.rotation.z=g.w==7?-r.tw*.55+r.sh7:Math.sin(ph)*rp.shoulderRoll*m;R.hd.rotation.z=g.w==7?-r.sh7:0;R.hd.rotation.y=-r.tw*.8;
   R.body.position.y=BY+(m>.1&&!a?Math.abs(Math.sin(ph))*.08*rp.strideBob:Math.sin(t*2.4)*.015)+g.dy-(a&&(k=='H'||k=='G')&&sv>0?.14*sv:0);
   R.rc=g.rc;armPose(R,{wi:g.w,att:!!a,sv,k,d,pr,n:r.ak?r.ak.n:0,blk:r.blk,m,ph,y:Vy,dg:r.dg,armMul:rp.armSwing},dt||.016);R.pSh.visible=!!r.shd;
-  if(VRV&&!g.hv&&(g.hvN=(g.hvN||0)-(dt||.016))<=0){g.hvN=1;avHero(g,{sx:g.rc>=RN})}avWait(g,R,dt||.016);if(g.hv){const on=!!VRV;g.hv.scene.visible=on;R.body.visible=R.legL.visible=R.legR.visible=!on;if(on){g.rotation.x=0;avHeroAnim(r,g.hv,dt||.016,sp);avGrip(g,R,r)}}}
+  if(VRV&&!g.hv&&(g.hvN=(g.hvN||0)-(dt||.016))<=0){g.hvN=1;avHero(g,{sx:g.rc>=RN})}avWait(g,R,dt||.016);if(g.hv){const on=!!VRV;g.hv.scene.visible=on;R.body.visible=R.legL.visible=R.legR.visible=!on;if(on){g.rotation.x=0;avHeroAnim(r,g.hv,dt||.016,sp);if(!g.vl)avGrip(g,R,r)}}}
 // invocações e animal dos outros jogadores (só visual; o dano chega pela rede)
 function rpMinions(r,pr,dt){r.mns=r.mns||{};const seen={};const list=(pr.mn||'').split(';').filter(Boolean);list.forEach((s2,i)=>{const [k,x,z,hh,af]=s2.split(','),cl=k[0]=='c',cs=/^[TGAB]/.test(k),key=cl?k:cs?k[0]+k[1]+i:k+i;seen[key]=1;let o=r.mns[key];
     if(cs){if(!o){const g=mkCons(k);g.position.set(+x,0,+z);S.add(g);o=r.mns[key]={g,x:+x,z:+z,k:'',cs:k[0]=='T'||k[0]=='G'||k[0]=='B',mn:1,fl:0,i,peer:r.peer}}o.i=i;if(o.k!==k){const l0=o.k?+o.k[2]||1:0,m0=!!o.me,s0=o.g.scale.x;o.k=k;const c={t:k[0],ty:+k[1],lv:+k[2]||1,br:k.includes('x'),g:o.g,x:o.x,z:o.z};if(o.g.pips||o.g.rg||o.g.md)csLook(c);
@@ -7343,7 +7343,7 @@ function secNear(T,x,z){let q=null,b=1e9;for(const c of T){const d=Math.hypot(c.
 // ===== Missões curtas por fase: o anfitrião (ou o solo) decide; os convidados recebem o estado =====
 // f = apagar fogos (alvos 'fz' na lista de inimigos: qualquer golpe ou habilidade apaga), e = escoltar NPC,
 // c = coletar itens no mapa, k = derrotar um inimigo marcado. O chefe do trecho só aparece com a missão concluída.
-const MSD=[{t:'f',n:5,nm:'Apague os incêndios da vila'},{t:'e',nm:'Escolte o viajante até a carroça',np:'Viajante',w:0},{t:'c',n:5,nm:'Colete as relíquias do deserto',ik:0},{t:'k',nm:'Derrote o Capitão Marcado',en:'Capitão Marcado',ek:'b'},{t:'c',n:4,nm:'Colete as chaves do castelo',ik:1},{t:'e',nm:'Escolte o batedor ferido até o posto',np:'Batedor ferido',w:3},{t:'k',nm:'Derrote o Campeão do Gelo',en:'Campeão do Gelo',ek:'b'},{t:'f',n:6,nm:'Apague os fogos-fátuos do cemitério'}];
+const MSD=[{t:'f',n:5,nm:'Apague os incêndios da vila'},{t:'e',nm:'Escolte o viajante até a carroça',np:'Viajante',w:8,vl:1,al:/^carroca/},{t:'c',n:5,nm:'Colete as relíquias do deserto',ik:0},{t:'k',nm:'Derrote o Capitão Marcado',en:'Capitão Marcado',ek:'b'},{t:'c',n:4,nm:'Colete as chaves do castelo',ik:1},{t:'e',nm:'Escolte o batedor ferido até o posto',np:'Batedor ferido',w:3,al:/^tenda/},{t:'k',nm:'Derrote o Campeão do Gelo',en:'Campeão do Gelo',ek:'b'},{t:'f',n:6,nm:'Apague os fogos-fátuos do cemitério'}];
 const MSLT=8;let MS={on:0};
 const msT=s=>window.I18N?I18N.t(s):s,msD=()=>MSD[MS.p]||MSD[0],msOk=()=>NET.pvp||MS.st==1;
 // ponto livre no mapa para missão
@@ -7367,16 +7367,19 @@ function fzVis(e,dt){const g=e.g;if(!g||!g.fzF)return;const gr=(LV-1)%NPH==7;if(
 function fzTick(e,dt){e.fl-=dt;e.ht-=dt;e.kx=e.kz=0;e.stun=e.burn=e.psn=e.bleed=0;if(e.lh!==undefined&&e.hp<e.lh-.001)e.nh=0;else e.nh+=dt;if(e.nh>3&&e.hp>0)e.hp=Math.min(e.mx,e.hp+e.mx*.05*dt);e.lh=e.hp;fzVis(e,dt)}
 // efeito de fogo apagado
 function fzOut(e){puff(e.x,1,e.z,16,0xcfd8e0,3,4,1,.25);ring(e.x,e.z,1.4,0xbfe8ff)}
+// destino da escolta: ao lado de uma carroça ou tenda do cenário (re = tipo da estrutura), longe do começo (sx, sz) e do lado de quem chega
+function msGoal(re,sx,sz){const ds=o=>Math.hypot(o.x-sx,o.z-sz);let L=(((THM.g[THM.cur]||{}).userData||{}).esc||[]).filter(o=>re&&re.test(o.t)&&Math.hypot(o.x,o.z)<56);if(!L.length)return null;L.sort((a,b)=>ds(b)-ds(a));const F=L.filter(o=>ds(o)>=30);L=F.length?F.sort(()=>Math.random()-.5):L.slice(0,1);
+  for(const o of L){let b=null,bd=1e9;for(let r=2.7;r<4.6&&!b;r+=.6)for(let k=0;k<20;k++){const a=k/20*PI2,x=o.x+Math.cos(a)*r,z=o.z+Math.sin(a)*r,d=Math.hypot(x-sx,z-sz);if(d<bd&&!OB.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]+.75)){bd=d;b=[x,z,o]}}if(b)return b}return null}
 // cria o NPC da missão de escolta
 function msNpcMk(x,z,mx){const D=msD(),n={peer:'msnpc',npc:1,nm:D.np||'Aldeão',w:D.w||0,x,z,tx:x,tz:z,y:0,f:0,mx,hp:mx,alive:true,dn:0,fl:0,el:undefined,sk:0};
-  try{n.av=mkAv('msnpc',{w:n.w,rc:0,sx:1,lk:''})}catch(er){n.av=null}return n}
+  try{n.av=mkAv('msnpc',{w:n.w,rc:0,sx:1,lk:''});if(D.vl){n.vl=n.av.vl=1;n.w=8}}catch(er){n.av=null}return n}
 // começa a missão da fase
 function msStart(){const ph=(LV-1)%NPH,D=MSD[ph];msClear();MS={on:1,p:ph,lv:LV,st:0,c:0,n:D.n||1,bt:0,ut:0};
   bauStart();
   if(D.t=='f'){const n=D.n+Math.round(nPl()-1);MS.n=n;for(const q of msSpread(n,10,34))fzSpawn(q[0],q[1])}
   else if(D.t=='c'){MS.it=msSpread(D.n,12,42).map(q=>[q[0],q[1],0])}
   else if(D.t=='k'){const e=spawn(D.ek,1);e.ms=2;e.hp*=5;e.mx=e.hp;e.dm*=1.3;MS.e=e.id}
-  else if(D.t=='e'){const s=[Math.max(-50,Math.min(50,p.x+3)),Math.max(-50,Math.min(50,p.z+3))];let g=msPt(30,44);for(let k=0;k<30&&Math.hypot(g[0]-s[0],g[1]-s[1])<34;k++)g=msPt(30,44);
+  else if(D.t=='e'){const s=[Math.max(-50,Math.min(50,p.x+3)),Math.max(-50,Math.min(50,p.z+3))];let g=msGoal(D.al,s[0],s[1])||msPt(30,44);for(let k=0;k<30&&!g[2]&&Math.hypot(g[0]-s[0],g[1]-s[1])<34;k++)g=msPt(30,44);
     MS.gx=Math.round(g[0]*10)/10;MS.gz=Math.round(g[1]*10)/10;MS.npc=msNpcMk(s[0],s[1],Math.round(220*(1+difK()[1]*(LV-1))*(1+.3*(nPl()-1))))}
   msVis();msPush()}
 // empacota a missão para a rede
@@ -7411,7 +7414,7 @@ function msKill(ee){if(NET.c||!MS.on||MS.st)return;if(ee.ms==2&&ee.id==MS.e){MS.
 // missão concluída: recompensa
 function msDone(){const D=msD();toast('✅ Missão concluída! Vida e experiência de recompensa');sfx('lvl');
   if(!dead&&!NET.gh)p.hp=Math.min(PMX,p.hp+PMX*.35);for(const b of BOT.l)if(b.alive)b.hp=Math.min(b.mx,b.hp+b.mx*.35);xGain(Math.round(xNeed()*.6));
-  if(MS.gm){ring(MS.gx,MS.gz,3,0x8affc8);S.remove(MS.gm);MS.gm=null}if(MS.mk){S.remove(MS.mk);MS.mk=null}MS.dt=6;if(D.t=='e'&&MS.npc)MS.npc.bye=4;msUI(1);hud()}
+  if(MS.gm){ring(MS.gx,MS.gz,3,0x8affc8);S.remove(MS.gm);MS.gm=null}if(MS.mk){S.remove(MS.mk);MS.mk=null}MS.dt=6;if(D.t=='e'&&MS.npc){MS.npc.bye=4;if(MS.npc.alive)MS.npc.ga='kCheer'}msUI(1);hud()}
 // painel da missão
 function msUI(f){let el=$('msn');if(!el){el=document.createElement('div');el.id='msn';el.className='notr';document.body.appendChild(el);const st=document.createElement('style');st.textContent='#msn{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--sat,env(safe-area-inset-top,0px)) + 40px);z-index:6;pointer-events:none;font:600 12px var(--fb,sans-serif);color:var(--ink);background:rgba(10,18,28,.55);padding:4px 10px;border-radius:8px;border-left:3px solid var(--gold);text-shadow:0 1px 2px #000;display:none;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}#msn.ok{border-left-color:#6aff8a}';document.head.appendChild(st)}
   if(!MS.on||scr!='play'||(MS.st&&!(MS.dt>0))){el.style.display='none';return}const D=msD();let s='📜 '+msT(D.nm);
@@ -7442,7 +7445,8 @@ function msUpd(dt){if(NET.pvp)return;if(!NET.c&&!MS.on&&MS.lv!==LV&&LT>=MSLT&&!P
   if(MS.gm){MS.gm.children[0].material.opacity=.16+Math.sin(t*3)*.06}
   if(MS.mk){const e=E.find(o=>o.id==MS.e&&o.hp>0);MS.mk.visible=!!e;if(e){MS.mk.position.set(e.x,0,e.z);const c=MS.mk.getObjectByName('cone');c.position.y=3.3*(e.sz||1)+Math.sin(t*4)*.2;c.rotation.y+=dt*3}}
   const n=MS.npc;if(n){if(!NET.c&&!MS.st)msNpcHost(n,dt);else if(NET.c){const k=Math.min(1,8*dt),ox=n.x,oz=n.z;n.x+=(n.tx-n.x)*k;n.z+=(n.tz-n.z)*k;if(Math.hypot(n.x-ox,n.z-oz)>.002)n.f=Math.atan2(n.x-ox,n.z-oz)}
-    if(n.fl>0)n.fl-=dt;if(n.bye>0){n.bye-=dt;if(n.bye<=0&&n.av){puff(n.x,1,n.z,14,0xfff2b0,3,2,.6,.18);S.remove(n.av);n.av=null}}if(n.av)avUpd(n,dt)}}
+    if(n.fl>0)n.fl-=dt;n.med=n.vl&&!MS.st&&E.some(e=>e.k!='fz'&&e.hp>0&&Math.hypot(e.x-n.x,e.z-n.z)<6)?1:0;   // aldeão com medo: anda encolhido
+    if(n.bye>0){n.bye-=dt;if(n.bye<=0&&n.av){puff(n.x,1,n.z,14,0xfff2b0,3,2,.6,.18);S.remove(n.av);n.av=null}}if(n.av)avUpd(n,dt)}}
 // snapshot do NPC da missão
 function msSnap(){const n=MS.npc;return MS.on&&n&&n.av?[Math.round(n.x*10),Math.round(n.z*10),Math.round(100*Math.max(0,n.hp)/n.mx),n.alive?1:0]:0}
 // convidado: NPC da missão
@@ -9227,7 +9231,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1225a';
+const SWV='1225b';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -9661,8 +9665,8 @@ function heroDrive(v,s,dt,par){const xsnap=d=>{if(!v.sb)return;if(!v.xq){v.xq=HS
   if(s.chan&&!s.sg&&!v.ow&&bk!='uChan'){if(B.Chest)B.Chest.rotateX(-.1);if(B.Head)B.Head.rotateX(-.12);for(const sd of['Left','Right']){if(B[sd+'UpperArm'])B[sd+'UpperArm'].rotateX(-1.05);if(B[sd+'LowerArm'])B[sd+'LowerArm'].rotateX(-.35)}}
   hHammer(v,B,s,bk,dt);
   // braço da arma com peso dinâmico por classe ao andar e correr; Monge em guarda logo depois de lutar
-  const w=s.w,cp=clsAnimProf(w),loco=bk=='idle'||bk=='walk'||bk=='jog'||bk=='sprint'||bk=='crouchIdle'||bk=='crouchWalk'||bk=='walkBack'||bk=='strafeL'||bk=='strafeR',mvL=bk!='idle'&&bk!='crouchIdle',kh=Math.min(1,dt*9),hL=loco&&!s.chan&&!s.lz&&!s.build?(mvL?cp.rL:cp.iL):0,hR=loco&&!s.chan&&!s.lz&&!s.build?(mvL?cp.rR:cp.iR):0,
-    gd=loco&&w==8&&(s.blk||(v.cT<2.2&&s.spd<4))?1:0;
+  const w=s.w,cp=clsAnimProf(w),loco=bk=='idle'||bk=='walk'||bk=='jog'||bk=='sprint'||bk=='crouchIdle'||bk=='crouchWalk'||bk=='walkBack'||bk=='strafeL'||bk=='strafeR',mvL=bk!='idle'&&bk!='crouchIdle',kh=Math.min(1,dt*9),hL=loco&&!s.chan&&!s.lz&&!s.build&&!s.vl?(mvL?cp.rL:cp.iL):0,hR=loco&&!s.chan&&!s.lz&&!s.build&&!s.vl?(mvL?cp.rR:cp.iR):0,
+    gd=loco&&w==8&&!s.vl&&(s.blk||(v.cT<2.2&&s.spd<4))?1:0;
   v.hL=(v.hL||0)+(hL-(v.hL||0))*kh;v.hR=(v.hR||0)+(hR-(v.hR||0))*kh;v.gd=(v.gd||0)+(gd-(v.gd||0))*kh;const fo=1-v.ow;
   for(const n of HARM){if(v.hL*fo>.01){const b=B['Left'+n],q=v.ps.hold['Left'+n];if(b&&q)b.quaternion.slerp(q,v.hL*fo)}if(v.hR*fo>.01){const b=B['Right'+n],q=(w==0?v.ps.hold:v.ps.holdR)['Right'+n];if(b&&q)b.quaternion.slerp(q,v.hR*fo)}
     if(v.gd*fo>.01)for(const sd of['Left','Right']){const b=B[sd+n],q=v.ps.guard[sd+n];if(b&&q)b.quaternion.slerp(q,v.gd*fo)}}
@@ -10198,13 +10202,15 @@ function avWait(g,R,dt){if(!VRV)return;const want=g.rc>=RN?1:0;
   if(g.hv){if(g.hvSx!==want){if(HERO.g[want]&&THREE.SkeletonUtils){g.remove(g.hv.scene);g.hv=null;avHero(g,{sx:want})}else if(!HERO.p[want]&&typeof heroGet=='function')heroGet(want).catch(()=>{})}return}
   if(HERO.g[1-want]&&THREE.SkeletonUtils){avHero(g,{sx:1-want});return}
   g.hvW=(g.hvW||0)+dt;const hide=g.hvW<20;R.body.visible=R.legL.visible=R.legR.visible=!hide}
+// aldeão da escolta: roupa de camponês, sem arma, com a carga (sacos do kit da vila) nas costas
+function avAldeao(g,v){heroCloth(v,-1);const ch=v.B.UpperChest||v.B.Chest,m=ch&&kitObj('vila','sacos');if(m){m.scale.setScalar(.34);m.position.set(0,-.02,.2);m.rotation.set(-.15,0,0);m.castShadow=true;ch.add(m)}for(const k of['sw','sw2','sh2'])if(g.R[k])g.R[k].visible=false}
 // herói 3D de jogador remoto
 function avHero(g,pr){const sx=pr.sx?1:0,v0=HERO.g[sx];if(!v0){if(VRV&&!HERO.p[sx]&&typeof heroGet=='function')heroGet(sx).catch(()=>{});return}if(!THREE.SkeletonUtils)return;
-  const v=heroClone(v0),w=g.w,c=clsOf(w),sv={race,sex};race=g.rc%RN;sex=sx;try{heroRace(v);heroCloth(v,c,lkParse(g.lk));heroClsAcc(v,w)}finally{race=sv.race;sex=sv.sex}
+  const v=heroClone(v0),w=g.w,c=clsOf(w),sv={race,sex};race=g.rc%RN;sex=sx;try{heroRace(v);if(g.vl)avAldeao(g,v);else{heroCloth(v,c,lkParse(g.lk));heroClsAcc(v,w)}}finally{race=sv.race;sex=sv.sex}
   v.w=w;g.add(v.scene);v.scene.position.y=v.dy||0;g.hv=v;g.hvSx=sx;const R=g.R;R.body.visible=R.legL.visible=R.legR.visible=false}
 // animação do herói remoto
 function avHeroAnim(r,v,dt,spd){if(!v.A)return;const g=v.scene.parent,y=(r.vy??r.y)||0,ak=r.ak,s={w:v.w,att:ak&&r.alive?Math.max(0,r.atT||0):0,dur:ak?ak.dur||.4:1,ht:ak?ak.ht:.4,k:ak?ak.k:'L',cl:ak?ak.cl:'',spd,air:y>.2,dg:!!r.dg,blk:r.blk,dead:!r.alive,
-    hurt:r.hp<(v.php??r.hp)-1,hb:r.hp<(v.php??r.hp)-PMX*.15,dgDir:r.dgD||r.mDir||'fwd',shot:v.w==3&&r.shA,shK:r.shK,ga:r.ga,pl:0,build:!!(r.bd||r.bld),stn:!!r.zo,bld:r.bd||(r.bld?1:0),gy:-y/(g.scale.y||1),rc:g.rc%RN,sx:g.rc>=RN?1:0,mDir:r.mDir||'fwd'};v.php=r.hp;r.shA=0;r.shK=null;r.ga=null;heroDrive(v,s,dt,g)}
+    hurt:r.hp<(v.php??r.hp)-1,hb:r.hp<(v.php??r.hp)-PMX*.15,dgDir:r.dgD||r.mDir||'fwd',shot:v.w==3&&r.shA,shK:r.shK,ga:r.ga,pl:0,build:!!(r.bd||r.bld||r.med),vl:r.vl,stn:!!r.zo,bld:r.bd||(r.bld?1:0),gy:-y/(g.scale.y||1),rc:g.rc%RN,sx:g.rc>=RN?1:0,mDir:r.mDir||'fwd'};v.php=r.hp;r.shA=0;r.shK=null;r.ga=null;heroDrive(v,s,dt,g)}
 
 // ╔════════════════════════════════════════════════════════════════════════════════════════════════════
 // ║ §61 ANIMAIS 3D (lobo, husky, cavalo, Cérbero)
