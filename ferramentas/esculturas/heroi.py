@@ -168,3 +168,22 @@ def casca(c0, R, az, el):
     """ponto e normal num ovo: az = graus a partir da frente (positivo = esquerda dele), el = graus para cima"""
     a, e = math.radians(az), math.radians(el); n = V((math.sin(a)*math.cos(e), math.sin(e), math.cos(a)*math.cos(e))); return V(c0)+V((n.x*R[0], n.y*R[1], n.z*R[2])), V((n.x/R[0], n.y/R[1], n.z/R[2])).normalized()
 def tang(n, d, fora=.2): d = V(d); return (d-n*d.dot(n)).normalized()+n*fora   # direção d deitada na superfície, levantando 'fora'
+
+# ---- desenho original projetado no modelo
+def arte(n, luz=0): return (bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'arte', n+'.jpg'), check_existing=True), luz)
+def tabela(L, x):
+    """interpola numa tabela [(x, valor ou tupla)] em ordem crescente"""
+    if x <= L[0][0]: return L[0][1]
+    for (a, u), (b, w) in zip(L, L[1:]):
+        if x <= b: t = (x-a)/(b-a); return tuple(p+(q-p)*t for p, q in zip(u, w)) if isinstance(u, tuple) else u+(w-u)*t
+    return L[-1][1]
+def projeta(o, im, f):
+    """f(ponto, normal) -> (px, py, quanto) no desenho, ou None. O material precisa de proj=arte(...)"""
+    a = o.data.attributes.get('prj') or o.data.attributes.new('prj', 'FLOAT_VECTOR', 'POINT'); W, H_ = im[0].size
+    for i, v in enumerate(o.data.vertices): q = f(a_(v.co), a_(v.normal)); a.data[i].vector = (q[0]/W, 1-q[1]/H_, q[2]) if q else (0, 0, 0)
+    return o
+def braco_arte(E, eixo, hw, hh=((.212, .078), (.30, .070), (.463, .061), (.55, .055), (.706, .026)), yc=((.212, 1.46), (.30, 1.434), (.463, 1.441), (.55, 1.45), (.706, 1.45))):
+    """braço do herói (pose em T) -> braço do desenho (caído): eixo = [(x do herói, (px, py))], hw = meia largura no desenho; E = +1 quando o braço está do lado direito da imagem"""
+    def f(p):
+        x = abs(p.x); a, b = tabela(eixo, x-.03), tabela(eixo, x+.03); d = V((b[0]-a[0], b[1]-a[1], 0)).normalized(); c_ = tabela(eixo, x); k = (p.y-tabela(yc, x))/tabela(hh, x)*tabela(hw, x); n = (d.y, -d.x) if E > 0 else (-d.y, d.x); return c_[0]+n[0]*k, c_[1]+n[1]*k
+    return f

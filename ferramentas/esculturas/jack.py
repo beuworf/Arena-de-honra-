@@ -4,10 +4,11 @@ import sys, os; A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [
 from heroi import *
 U = globals().get('FERA')   # fera.py reaproveita este arquivo (roupa, cristais, runas) e troca cabeça, pelagem e proporções
 C = c = Hum('fera' if U else 'jack', 'homem'); H = Heroi(c); pel = H.img('Corpo', 1.55)
-mat('pele', 0, 0x74484c, None, img=pel, tom=0xd8ab98, var=.07, rug=.12, pinta=1); mat('pata', 0, 0x0c0e18, 0x8c9cc0, .5, .8, 9, 'pelo', img=pel, tom=0x4a4e60, var=.15, pinta=1); mat('pe', 0, 0x14203c, 0x8a9ac0, .4, .8, 9, img=pel, tom=0x5a6276, var=.15, mancha=(0x2a4c94, .45, 7), pinta=1)
-mat('pelo', 0xdfe6f6, 0x5c6ca0, 0xffffff, tipo='mecha', var=.22); mat('cab', 0xdce2f2, 0x5e6896, 0xffffff, tipo='mecha', var=.28); mat('pelb', 0xc4cce2, 0x5c6ca0, None, .6, .9, 10, 'pelo'); mat('cab0', 0xaab2cc, 0x485078, None, .6, 1, 12, 'pelo'); mat('escura', 0x3a4260, 0x0e101c, 0x8fa4d4, tipo='mecha', var=.3); mat('capuz', 0x5c5a34, 0x1a1a10, 0xa8a468, .5, .7, 8, 'pano', var=.3); mat('debrum', 0xb48a48, 0x3e2810, 0xffdc98, .8, .4, 9); mat('calca', 0x363c56, 0x0e1020, 0x7c88b0, .4, .8, 9, 'pano', var=.15)
-mat('tiras', 0x3c3444, 0x120e18, 0x9084a0, .6, .7, 9, 'pano'); mat('faixa', 0xa08444, 0x382810, 0xecd08c, .5, .8, 9, 'pano'); mat('pano1', 0x9c7a46, 0x3a2612, 0xe4c488, .4, .8, 8, 'pano'); mat('pano2', 0x525c80, 0x161a30, 0x9caad4, .4, .8, 8, 'pano'); mat('couro', 0x8a3e2a, 0x280e0a, 0xe09870, .7, .6, 9); mat('bronze', 0xd09a38, 0x40240a, 0xffe8a8, 1, .3, 9, 'martelado', met=.6)
-mat('cris', 0x1244c0, 0x08103c, 0x4cb8f4, .8, tipo='cristal'); mat('cris2', 0x2490f8, 0x0c2c98, 0xb4f4ff, .8, tipo='cristal'); mat('garra', 0x23242c, 0x08080c, 0x9aa4c4, 1, .3); mat('pedra', 0x23262f, 0x0a0b10, 0x5c6474, .9, .5); mat('runa', 0x58c0ff, brilho=1); mat('tatu', 0x1668c4, brilho=.32); mat('cica', 0xb0483e, 0x6a2428, None, rug=.1); mat('preto', 0x24201e, 0x0a0808, 0x5a5048, .6, .5); mat('branco', 0xe8eef4, 0x8a98b0, None, rug=.05, var=0)
+import esc; esc.CEL[0] = .42; ART = arte('jack')   # desenho original projetado no rosto, no peito e nos braços (heroi.projeta)
+mat('pele', 0, 0x6c565a, None, img=pel, tom=0xc4aca2, var=.05, rug=.10, pinta=1, proj=ART); mat('pata', 0, 0x1a1b22, 0x84889a, .5, .8, 9, 'pelo', img=pel, tom=0x4e505a, var=.12, pinta=1, proj=ART); mat('pe', 0, 0x20222c, 0x8a92a6, .4, .8, 9, img=pel, tom=0x5c606c, var=.12, mancha=(0x2f5c9c, .45, 7), pinta=1)
+mat('pelo', 0xe2e4ee, 0x767c9c, 0xffffff, tipo='mecha', var=.18); mat('cab', 0xe2e3ec, 0x747a98, 0xffffff, tipo='mecha', var=.22); mat('pelb', 0xc8cad8, 0x6c708c, None, .6, .9, 10, 'pelo'); mat('cab0', 0xb4b8ca, 0x5c6080, None, .6, 1, 12, 'pelo'); mat('escura', 0x4a4d5a, 0x1c1d26, 0x8890a6, tipo='mecha', var=.25); mat('capuz', 0x524b3a, 0x26221a, 0x7c745c, .5, .5, 8, 'pano', var=.2); mat('debrum', 0x3c362a, 0x1c1812, 0x6c6450, .8, .4, 9); mat('calca', 0x3e404c, 0x1c1d26, 0x646878, .4, .5, 9, 'pano', var=.12)
+mat('tiras', 0x54545e, 0x26262e, 0x80808e, .6, .5, 9, 'pano'); mat('faixa', 0x5a5342, 0x2a261e, 0x86806a, .5, .6, 9, 'pano'); mat('pano1', 0x6c644e, 0x322e24, 0x989076, .4, .6, 8, 'pano'); mat('pano2', 0x5c5c68, 0x2a2a34, 0x8a8a9a, .4, .6, 8, 'pano'); mat('couro', 0x64484a, 0x2a1c1e, 0x9a7876, .7, .4, 9); mat('bronze', 0x74624a, 0x30281c, 0xb8a47e, 1, .3, 9, 'martelado', met=.3)
+mat('cris', 0x1c50ae, 0x0c1c4c, 0x3c9ad8, .8, tipo='cristal'); mat('cris2', 0x2a86e0, 0x103484, 0x96dcff, .8, tipo='cristal'); mat('garra', 0x2c2c34, 0x101014, 0x8488a0, 1, .3); mat('pedra', 0x2c323c, 0x10131a, 0x64707e, .9, .4); mat('runa', 0x58c0ff, brilho=1); mat('tatu', 0x6c8088, 0x3c4a54, None); mat('preto', 0x35322e, 0x141210, 0x66605a, .6, .4); mat('branco', 0xe8eef4, 0x8a98b0, None, rug=.05, var=0, proj=ART)
 u, l, h, hd, yc = c.UA, c.LA, c.HA, c.HD, c.UC.y
 # corpo do herói: tronco, braços, rosto e mãos (os dedos meio fechados, em garra)
 gar = H.dedos((14, 34, 30), (6, 16, 18), 7)
@@ -18,17 +19,23 @@ def pm(p, d): x = abs(p.x)+den(p)*1.6; return ('pata' if x > (l.x-.02 if U else 
 corpo = H.malha('Corpo', pm, lambda p, d: 'Leg' not in d and 'Foot' not in d and 'Toe' not in d and p.y > c.HI.y+.02 and not (U and p.y > 1.565), True, torso, .55)
 def cor(p, n):
     x = abs(p.x)
-    if p.y > 1.2 and x > .2: return (0x2c58b4, .45*sm(h.x+.10, h.x+.18, x)) if x > (l.x if U else l.x+.115) else (0xeef2ff, .55*sm(l.x-.02, l.x+.10, x+den(p)))
-    if p.y > 1.6: k = max(math.exp(-((p-V((0, 1.675, .10))).length/.026)**2), .7*math.exp(-((V((x, p.y, p.z))-V((.052, 1.678, .066))).length/.028)**2)); return (0xc25848, .45*k)
-pinta(corpo, cor); H.alvo(corpo)
+    if p.y > 1.2 and x > .2: return (0x2f64b8, .40*sm(h.x+.10, h.x+.18, x)) if x > (l.x if U else l.x+.115) else (0xeef0fa, .55*sm(l.x-.02, l.x+.10, x+den(p)))
+RY = [(1.585, 250), (1.624, 225), (1.655, 205), (1.6995, 164), (1.712, 152), (1.765, 119), (1.80, 112)]; TY = [(1.0, 612), (1.10, 560), (1.22, 500), (1.31, 455), (1.40, 395), (1.47, 345)]; TX = [(1.0, 790), (1.15, 800), (1.30, 715), (1.40, 700)]
+AX, AH = [(.212, (222, 365)), (.32, (205, 430)), (.463, (160, 535)), (.58, (112, 605)), (.706, (68, 705)), (.86, (50, 830))], [(.212, 60), (.30, 54), (.463, 42), (.58, 37), (.706, 25)]; BD = braco_arte(-1, AX, AH); BE = braco_arte(1, [(x, (796-a, b)) for x, (a, b) in AX], AH)
+def pj(p, n):   # herói -> desenho
+    x = abs(p.x)
+    if p.y > 1.585 and x < .12: return 397+p.x*900, tabela(RY, p.y), sm(.15, .45, n.z)
+    if x > .20: a, b = (BE if p.x > 0 else BD)(p); return a, b, 0 if U else sm(.02, .25, abs(n.z))*(1-sm(.72, .78, x))
+    if p.y < 1.50: return 398+p.x*tabela(TX, p.y), tabela(TY, p.y), sm(.05, .35, n.z)
+pinta(corpo, cor); projeta(corpo, ART, pj); H.alvo(corpo)
 pes = H.malha('Corpo', 'pe', lambda p, d: ('Foot' in d or 'Toe' in d or 'ball' in d or 'LowerLeg' in d) and p.y < .19, True, lambda p, n, w: p+n*.004, .5)
 # calça: as próprias pernas do corpo, folgadas
 def folga(p, n, w): k = sm(.10, .55, p.y); return p+n*(.012+.012*k+.004*math.sin(p.y*60+p.x*40))
 H.malha('Corpo', 'calca', lambda p, d: .115 < p.y < 1.0 and abs(p.x) < .25 and 'Hand' not in d, True, folga, .5)
 def cabeca():
     global wr
-    H.malha('Eyes', 'branco', red=.4)
-    for sg, m_ in ((1, 'runa'),): c.poe(esfera('iris', (sg*.0325, 1.6995, .0792), .0105, m_, (1, 1, .45)), 'Head')
+    projeta(H.malha('Eyes', 'branco', red=.4), ART, lambda p, n: (397+p.x*900, tabela(RY, p.y), 1))
+    for sg, m_ in ((1, 'runa'),): c.poe(esfera('iris', (sg*.0325, 1.6990, .0800), .0080, m_, (1.25, .70, .45)), 'Head')
     # tapa-olho no olho direito, com a tira em volta da cabeça
     eixo = lambda p: V((0, 1.71, 0)); H.alvo(corpo)
     o = prisma('tapa', [(-.020, .013), (.019, .015), (.022, 0), (.008, -.020), (-.008, -.021), (-.021, -.004)], .008, 'preto', None, .003, curva=lambda x, y, z: (-.034+x, 1.699+y, .094+z-abs(x+.004)*.45-max(0, -x)*.4)); c.poe(o, 'Head')
@@ -36,7 +43,7 @@ def cabeca():
         P = []
         for i in range(n+1): a = math.radians(a0+(a1-a0)*i/n); y = y0+(y1-y0)*i/n; q, no = H.cola(V((math.sin(a)*.3, y, math.cos(a)*.3)), V((0, y, 0))); q and P.append((*(q+V((math.sin(a), 0, math.cos(a)))*.004), .0065))
         c.poe(tubo('tira', P, 'preto', 5, ach=.45), 'Head')
-    tira(-15, 110, 1.712, 1.765); tira(-26, -110, 1.700, 1.70)
+    tira(-15, 42, 1.712, 1.782, 12); tira(42, 110, 1.782, 1.800, 12); tira(-26, -110, 1.700, 1.70)
     # cabelo penteado para trás, rabo comprido amarrado, tranças do lado; barba cheia que termina em duas pontas amarradas
     f = c.fc = c.HD+V((0, .105, .012)); O, R_ = (0, 1.722, -.024), (.090, .102, .110); wr = lambda p: {'Head': sm(1.44, 1.64, p.y), 'UpperChest': 1-sm(1.44, 1.64, p.y)}
     c.poe(carne('cb0', [((0, 1.746, -.026), .080, (0, 1.715, -.044), .084, (1, .96, 1.1)), ((0, 1.65, -.062), .060, (0, 1.62, -.060), .050, (1.1, 1, .8))], 'cab0', .012, 3, 520), 'Head'); P = []
@@ -71,13 +78,7 @@ def cabeca():
 mat('cabt', 0xc8d0e6, 0x505a86, 0xffffff, .9, .7, 12, 'pelo', var=.15)
 if not U: cabeca()
 # cicatriz no peito e tatuagens em grega nos braços e nas costelas
-cen = lambda p: V((p.x*.25, p.y, -.02)); H.alvo(corpo); H.risco([(.15, 1.40, .3), (.06, 1.29, .3), (-.02, 1.22, .3), (-.13, 1.10, .3)], .009, 'cica', cen, afina=1); H.risco([(.02, 1.27, .3), (.045, 1.235, .3)], .006, 'cica', cen, afina=1)
-br = lambda x, a: V((x, u.y+math.sin(math.radians(a))*.2, u.z+math.cos(math.radians(a))*.2)); ebr = lambda p: V((p.x, u.y, u.z))
-def grega(L, larg=.016): U or H.risco([br(x, a) for x, a in L], larg, 'tatu', ebr, par=True, passo=.014)
-for a0 in (-10, 62, 134): grega([(.262, a0), (.262, a0+58), (.330, a0+58), (.330, a0+14), (.292, a0+14), (.292, a0+38)])
-grega([(.352, a) for a in range(-60, 200, 20)]); grega([(.372, a) for a in range(-60, 200, 20)], .006)
-for a0 in (0, 90): grega([(.395, a0), (.440, a0), (.440, a0+50), (.410, a0+50), (.410, a0+24)], .010)
-for i in range(3): H.risco([(.42, 1.235-.045*i, .10), (.36, 1.225-.045*i, .22), (.27, 1.245-.045*i, .30)], .011, 'tatu', cen, par=True, afina=.7)
+cen = lambda p: V((p.x*.25, p.y, -.02)); H.alvo(corpo)
 for sg in (1, -1): H.risco([(sg*.04, 1.44, -.4), (sg*.10, 1.40, -.4), (sg*.10, 1.33, -.4), (sg*.05, 1.33, -.4)], .012, 'tatu', cen)
 # antebraço: pelo branco que escurece, cristais e garras
 P = []; Q1 = []
@@ -95,7 +96,7 @@ P = []
 for lin, (r_, y0, n_, k) in enumerate(((1.16, -.055, 34, 1.15), (1.02, -.010, 32, 1.05), (.84, .035, 28, .95))):   # ombros e costas, em três fileiras (a de cima cobre a raiz da de baixo)
     for i in range(n_):
         az = 58+244*(i+.5)/n_+rd.uniform(-4, 4); a = math.radians(az); n = V((math.sin(a), .55, math.cos(a))).normalized(); P.append((V((math.sin(a)*.225*r_, u.y+.060+y0-.03*abs(math.sin(a)), math.cos(a)*.135*r_-.035)), (math.sin(a)*1.0, -.62, math.cos(a)*.75-.1), n, k))
-c.poe(mechas('manto', P, 'pelo', .150, .034, .42, .16, 5, seed=9, sobe=.10), lambda p: {'UpperChest': .62, ('Left' if p.x > 0 else 'Right')+'Shoulder': .38} if abs(p.x) > .07 else {'UpperChest': 1}); P = []
+c.poe(mechas('manto', P, 'pelo', .180, .036, .42, .16, 5, seed=9, sobe=.10), lambda p: {'UpperChest': .62, ('Left' if p.x > 0 else 'Right')+'Shoulder': .38} if abs(p.x) > .07 else {'UpperChest': 1}); P = []
 for lin in range(6):
     v = lin/5; n_ = 13-lin
     for i in range(n_): a = -1+2*(i+.5)/n_+rd.uniform(-.06, .06); L_ = .200*(1-.50*v); P.append((V((a*L_, 1.470-.33*v, -.128-.050*(1-a*a)-.012*v)), (a*.18-a*v*.30, -1.5, -.26+.16*v), (a*.7, .25, -1), 1+.12*v))
@@ -112,16 +113,16 @@ def chifre(P, m, w, n=6):
     if U: P = [(.13+(x-.13)*.80, 1.50+(y-1.50)*.80-abs(z+.09)*.1, z-max(0, y-1.50)*.75-.02, r*.95) for x, y, z, r in P]
     c.par(lamina(P, m, 9 if len(P) > 4 else 6, .40, (0, 0, 1), .32), w)
 ws = (lambda p: {'UpperChest': .9, 'LeftShoulder': .1}) if U else (lambda p: {'UpperChest': .55, 'LeftShoulder': .45})   # no urso (curvado) os cristais ficam presos nas costas e inclinados para trás
-chifre([(.13, 1.51, -.085, .050), (.25, 1.550, -.100, .062), (.352, 1.655, -.105, .052), (.418, 1.79, -.100, .036), (.445, 1.945, -.085, .002)], 'cris', ws); chifre([(.14, 1.535, -.07, .018), (.195, 1.60, -.075, .027), (.205, 1.69, -.08, .001)], 'cris2', ws); chifre([(.15, 1.42, -.12, .024), (.27, 1.385, -.145, .040), (.38, 1.395, -.150, .024), (.475, 1.43, -.140, .001)], 'cris', ws); chifre([(.12, 1.46, -.14, .016), (.19, 1.50, -.20, .027), (.23, 1.56, -.245, .001)], 'cris2', ws)
+chifre([(.12, 1.52, -.085, .055), (.25, 1.505, -.100, .078), (.355, 1.590, -.105, .070), (.425, 1.745, -.100, .050), (.450, 1.955, -.085, .002)], 'cris', ws); chifre([(.14, 1.535, -.07, .018), (.195, 1.60, -.075, .027), (.205, 1.69, -.08, .001)], 'cris2', ws); chifre([(.15, 1.42, -.12, .024), (.27, 1.385, -.145, .050), (.39, 1.395, -.150, .032), (.50, 1.45, -.140, .001)], 'cris', ws); chifre([(.12, 1.46, -.14, .016), (.19, 1.50, -.20, .027), (.23, 1.56, -.245, .001)], 'cris2', ws)
 # pingentes de pedra com runa nas pontas do capuz
 for sg, R_ in ((1, [[(-.012, .022), (-.012, -.026)], [(-.012, .022), (.012, .008)], [(.012, .008), (.012, -.026)], [(-.012, -.002), (.012, -.012)]]), (-1, [[(-.008, .024), (-.008, -.026)], [(-.008, .010), (.014, -.004)], [(.014, -.004), (.010, -.026)]])):
-    M = TM((sg*.088, 1.268, .166), x=8); wp = {'UpperChest': .5, 'Chest': .5}; W_ = lambda p: wp
+    M = TM((sg*.088, 1.255, .170), x=8)@Matrix.Scale(1.3, 4); wp = {'UpperChest': .5, 'Chest': .5}; W_ = lambda p: wp
     for k in range(3): c.poe(poe(torno('elo', [(.0095, -.0035), (.0125, 0), (.0095, .0035)], 'garra', 8, eixo=((1, 0, 0) if k % 2 else (0, 0, 1))), TM((sg*.082, 1.342-.014*k, .160))), W_)
     c.poe(prisma('pin', [(-.018, .044), (.018, .044), (.030, .012), (.020, -.050), (0, -.062), (-.020, -.050), (-.030, .012)], .020, 'pedra', M, .004), W_)
     for a, b in R_: c.poe(poe(tubo('ru', [(a[0], a[1]-.004, .0115, .0030), (b[0], b[1]-.004, .0115, .0030)], 'runa', 4), M), W_)
 # cintura: faixas, cinto torto com ponta solta, saiote cruzado e tiras com discos de bronze
 y = c.HI.y; k = .93
-for i, (yy, m_, r, hh, inc) in enumerate(((y+.140, 'pano1', .166, .060, .018), (y+.108, 'pano2', .170, .060, -.022), (y+.060, 'pano1', .176, .060, .014), (y+.020, 'pano2', .180, .060, -.012))):
+for i, (yy, m_, r, hh, inc) in enumerate(((y+.132, 'pano1', .164, .060, .008), (y+.108, 'pano2', .170, .060, -.022), (y+.060, 'pano1', .176, .060, .014), (y+.020, 'pano2', .180, .060, -.012))):
     o = c.loft([(yy-hh/2, r*k, r*.80*k, 0, -.012), (yy-hh*.2, (r+.010)*k, (r*.80+.010)*k, 0, -.012), (yy+hh*.25, (r+.008)*k, (r*.80+.008)*k, 0, -.012), (yy+hh/2, r*k*.97, r*.78*k, 0, -.012)], m_, 26, esp=.010, rel=lambda a, y_, i=i: .004*math.sin(a*7+i*2+y_*50), M=Matrix.Rotation(inc*3, 4, 'Z') if False else None)
     for v in o.data.vertices: q = a_(v.co); v.co = b_(V((q.x, q.y+q.x*inc*6, q.z)))
     c.v(o, lambda p: c.wb(p, .2))
@@ -135,6 +136,7 @@ def sai(u_, v_):   # saiote cruzado, mais comprido de um lado
     a = -2.75+5.5*u_; co = .14+.20*sm(.25, .95, u_)-.05*sm(.0, .25, .25-u_); r = .186+(.018 if U else .055)*v_+(.010*math.sin(a*7)*v_ if U else 0); co += .10 if U else 0; return (math.sin(a)*r*.98+0, y+.030-co*v_, math.cos(a)*r*(.86+(.16*v_ if U else 0))-.010+.010*math.sin(a*6)*v_)
 c.poe(pano('sai', sai, 34 if U else 22, 6, 'pano2', .010, .06, 3), (lambda p: c.wb(p, .10)) if U else ws_)
 def fita(x, comp, z=.178, larg=.030, disco=0, aro=0, m_='tiras'):
+    disco *= 1.45; aro *= 1.35
     e = .18+.9*x; ws_ = {'Hips': .64, 'LeftUpperLeg': e, 'RightUpperLeg': .36-e}; ws_ = (lambda d: lambda p: d)(ws_)   # cada tira balança inteira (não estica entre as pernas)
     z -= abs(x)*.42; c.poe(pano('ft', lambda a, b: (x+(a-.5)*larg, y+.02-comp*b, z+.028*b+.004*math.sin(b*9+x*30)), 2, 8, m_, .007), ws_); q = V((x, y+.02-comp, z+.030))
     if disco: c.poe(torno('dc', [(0, .006), (disco*.55, .007), (disco*.8, .004), (disco, .006), (disco, -.004), (0, -.005)], 'bronze', 14, q+V((0, -disco*.6, .006)), eixo=(0, .1, 1)), ws_)
@@ -156,4 +158,8 @@ for i in range(4): x = c.TO.x-.034+.026*i; c.par(tubo('gp', [(x, .022, c.TO.z+.0
 c.par(torno('tn', [(0, .010), (.018, .009), (.024, .002), (.022, -.006)], 'faixa', 10, (c.FO.x+.02, .105, c.FO.z+.055), eixo=(.2, .7, .7)), 'LeftFoot')
 # cauda curta (o modelo antigo já tinha)
 c.poe(tubo('cau', [(0, y+.02, -.120, .026), (0, y-.05, -.190, .028), (.01, y-.15, -.270, .026), (.02, y-.25, -.365, .022), (.03, y-.32, -.470, .024), (.03, y-.35, -.560, .004)], 'calca', 7, 16), lambda p: {'Hips': 1}); c.poe(lamina([(.026, y-.30, -.435, .036), (.03, y-.335, -.515, .036), (.03, y-.37, -.63, .036)], 'cris', 5, .7), 'Hips')
-if __name__ == '__main__' and not U: C.fecha()
+# medidas do desenho: ombros e peito largos, braços grossos, cabeça menor (o urso tem as dele no fera.py)
+U or molda(c, {'Hips': (0, .965, -.03), 'Spine': (0, 1.09, -.02), 'Chest': (0, 1.20, -.01), 'UpperChest': (0, 1.345, 0), 'Neck': (0, 1.565, -.02), 'Head': (0, 1.645, .005), 'LeftShoulder': (.04, 1.53, .02), 'LeftUpperArm': (.262, 1.49, -.055), 'LeftLowerArm': (.535, 1.49, -.06), 'LeftHand': (.80, 1.49, -.055), 'LeftUpperLeg': (.128, .985, -.036), 'LeftLowerLeg': (.128, .55, -.036), 'LeftFoot': (.128, .09, -.088), 'LeftToes': (.128, .016, .06)},
+    {'*': (1.1, 1.05, 1.1), 'Hips': (1.05, 1.02, 1.05), 'Spine': (1.05, 1.1, 1.08), 'Chest': (1.12, 1.1, 1.12), 'UpperChest': (1.24, 1.06, 1.2), 'Neck': (1.2, 1.05, 1.2), 'Head': (.97, .97, .97), 'LeftShoulder': (1.25, 1.1, 1.2), 'LeftUpperArm': (1.09, 1.38, 1.38), 'LeftLowerArm': (1.09, 1.32, 1.32), 'LeftHand': (1.2, 1.22, 1.2), 'LeftUpperLeg': (1.1, 1.02, 1.1), 'LeftLowerLeg': (1.08, 1.0, 1.08), 'LeftFoot': (1.2, 1.1, 1.2), 'LeftToes': (1.2, 1.1, 1.2)})
+ZR = lambda p, n, m: .45 if m in ('pelo', 'cab', 'cab0', 'cabt', 'escura', 'pelb', 'calca', 'garra', 'cris') else 2.3 if m in ('pele', 'branco') and abs(p.x) < .11 and p.y > 1.66 and p.z > .02 else .7 if n.z < -.1 and m != 'pele' else 1.25   # mais pintura no rosto e na pele
+if __name__ == '__main__' and not U: C.fecha(2048, extra=dict(alt=1.86), zoom=ZR)
