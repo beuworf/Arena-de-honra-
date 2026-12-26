@@ -13,8 +13,8 @@ class Heroi:
     def ler(s, i): a = s.g['accessors'][i]; v = s.g['bufferViews'][a['bufferView']]; n = N_[a['type']]; d = np.dtype(T_[a['componentType']]); st = v.get('byteStride') or d.itemsize*n; o = v.get('byteOffset', 0)+a.get('byteOffset', 0); return np.stack([np.frombuffer(s.B, d, n, o+k*st) for k in range(a['count'])]).astype(float if d.kind == 'f' else int)
     def img(s, mat_, forca=1):
         """pintura de um material do herói, com o brilho médio anotado (para trocar a cor)"""
-        m = next(m for m in s.g['materials'] if m['name'] == mat_); i = s.g['images'][s.g['textures'][m['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]; v = s.g['bufferViews'][i['bufferView']]; o = v.get('byteOffset', 0); f = os.path.join(tempfile.gettempdir(), 'hero_%s.jpg' % mat_); open(f, 'wb').write(s.B[o:o+v['byteLength']]); im = bpy.data.images.load(f, check_existing=False)
-        x = np.empty(im.size[0]*im.size[1]*4, dtype=np.float32); im.pixels.foreach_get(x); x = x.reshape(-1, 4)[:, :3]; l = np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4)@np.array([.2126, .7152, .0722]); im['media'] = float(np.median(l[l > .01])); im['forca'] = forca; return im
+        m = next(m for m in s.g['materials'] if m['name'] == mat_); i = s.g['images'][s.g['textures'][m['pbrMetallicRoughness']['baseColorTexture']['index']]['source']]; v = s.g['bufferViews'][i['bufferView']]; o = v.get('byteOffset', 0); f = os.path.join(tempfile.gettempdir(), 'hero_%s_%d.jpg' % (mat_, os.getpid())); open(f, 'wb').write(s.B[o:o+v['byteLength']]); im = bpy.data.images.load(f, check_existing=False)
+        x = np.empty(im.size[0]*im.size[1]*4, dtype=np.float32); im.pixels.foreach_get(x); x = x.reshape(-1, 4)[:, :3]; l = np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4)@np.array([.2126, .7152, .0722]); im['media'] = float(np.median(l[l > .01])); im['forca'] = forca; im.pack(); os.remove(f); return im
     def junta_(s, n): t = s.W(s.ix[n]).translation; return V((-t.x, t.y, -t.z))
     def malha(s, nome, m, fica=None, cheio=False, move=None, red=1):
         """traz uma malha do arquivo do herói; fica(p, osso) = quais pontos entram; move(p, n, pesos) = ponto novo; m = material ou função(centro da face, osso) -> material"""
@@ -117,3 +117,54 @@ def molda(c, J2, S):
             v.co = b_(q/t)
         o.data.update()
     c.J = {b: (q[0], tuple(Z[b])) for b, q in c.J.items()}
+
+# ---- mechas: pelo, cabelo e barba. Cada mecha é uma folha comprida (beirada, meio, beirada) que segue uma curva; a luz vem da superfície embaixo dela
+def mechas(nome, pts, m, comp=.12, larg=.03, cai=.35, jit=.22, seg=4, seed=1, vinco=.40, var=.35, sobe=.0):
+    """pts = [(ponto, direção, normal da superfície[, escala])]; cai = quanto a ponta desce; sobe = quanto o meio se levanta da superfície"""
+    rd = random.Random(seed); vs, fs, me_, no_ = [], [], [], []
+    for q in pts:
+        p, d, n = V(q[0]), V(q[1]).normalized(), V(q[2]).normalized(); k = q[3] if len(q) > 3 else 1; d = (d+V((rd.uniform(-1, 1), rd.uniform(-1, 1), rd.uniform(-1, 1)))*jit).normalized(); c = comp*k*rd.uniform(1-var, 1+var); w = larg*k*rd.uniform(.8, 1.2); s_ = d.cross(n); s_ = s_.normalized() if s_.length > .05 else d.cross(V((0, 1, .2))).normalized(); up = s_.cross(d).normalized(); up = up if up.dot(n) >= 0 else -up; s_ = d.cross(up); o = rd.random(); b = len(vs); lado = s_*rd.uniform(-.16, .16)
+        for i in range(seg+1):
+            t = i/seg; z = p+(d*(t-.10)+V((0, -cai, 0))*t*t+lado*math.sin(t*PI)+up*sobe*math.sin(t*PI*.8))*c
+            if i == seg: vs.append(z); me_.append((1, o, .8)); no_.append(n); continue
+            r = w*(.62+.38*math.sin(min(1, t/.35)*PI/2))*(1-max(0, (t-.35)/.65)**1.7*.98); vs += [z-s_*r, z+up*r*vinco*2, z+s_*r]; me_ += [(t, o, 0), (t, o, 1), (t, o, 0)]; no_ += [(n-s_*.55).normalized(), (n*.8+up*.4).normalized(), (n+s_*.55).normalized()]
+        for i in range(seg):
+            a = b+3*i
+            if i < seg-1: fs += [(a, a+1, a+4, a+3), (a+1, a+2, a+5, a+4)]
+            else: fs += [(a, a+1, a+3), (a+1, a+2, a+3)]
+        f = fs[-2*seg]; A_, B_, C_ = (vs[j] for j in f[:3])
+        if (B_-A_).cross(C_-B_).dot(up) < 0: fs[-2*seg:] = [g[::-1] for g in fs[-2*seg:]]
+    me = bpy.data.meshes.new(nome); me.from_pydata([b_(v) for v in vs], [], fs); me.update(); me.materials.append(MT[m]); a = me.attributes.new('mec', 'FLOAT_VECTOR', 'POINT'); n_ = me.attributes.new('nrm', 'FLOAT_VECTOR', 'POINT')
+    for i in range(len(vs)): a.data[i].vector = me_[i]; n_.data[i].vector = no_[i]
+    for f in me.polygons: f.use_smooth = True
+    o = bpy.data.objects.new(nome, me); bpy.context.scene.collection.objects.link(o); return o
+def lamina(P, m, seg=9, ach=.42, ref=(0, 0, 1), barriga=.30, n=4):
+    """cristal em lâmina curva: P = [(x, y, z, raio)]; engrossa até 'barriga' e afina reto até a ponta; faces lisas e facetadas"""
+    r = max(p[3] for p in P); Q_ = suave([p[:3] for p in P], seg+1); bm = bmesh.new(); R = []; T = []
+    for i, q in enumerate(Q_):
+        t = i/seg; e = r*(.70+.30*t/barriga if t < barriga else 1-(t-barriga)/(1-barriga)); t_, u, w = quadro(Q_, i, ref)
+        if i == seg: v = bm.verts.new(b_(V(q))); T.append(1); R.append([v]); continue
+        R.append([bm.verts.new(b_(V(q)+(u*math.cos(a)*ach+w*math.sin(a))*e)) for a in (2*PI*k/n for k in range(n))]); T += [t]*n
+    for a, b in zip(R, R[1:]):
+        for k in range(n): bm.faces.new((a[k], a[(k+1) % n], b[(k+1) % n], b[k]) if len(b) > 1 else (a[k], a[(k+1) % n], b[0]))
+    bm.faces.new(R[0]); bm.verts.index_update(); o = obj('lam', bm, m, False); a = o.data.attributes.new('mec', 'FLOAT_VECTOR', 'POINT')
+    for i, t in enumerate(T): a.data[i].vector = (t, .5, 1)
+    return o
+def ponta_(p, d, comp, r, m, n=5, ach=.8, curva=(0, 0, 0)):   # cristal reto que nasce de um ponto
+    p, d, k = V(p), V(d).normalized(), V(curva); return lamina([(*(p-d*r*.8), r), (*(p+d*comp*.5+k*.3), r), (*(p+d*comp+k), r)], m, 4, ach, None, .25, n)
+def trancas(P, r, m, n=6, voltas=.9):
+    """trança: gomos cruzados que afinam; P = pontos da linha"""
+    N_ = max(5, int(sum((V(a)-V(b)).length for a, b in zip(P, P[1:]))/(r*voltas))); Q_ = suave([tuple(p) for p in P], N_); L = []
+    for i, q in enumerate(Q_):
+        t, u, w = quadro(Q_, i, (0, 0, 1)); e = r*(1-.45*i/N_); sg = 1 if i % 2 else -1; L.append(tubo('g', [(*(V(q)-t*e*.9+w*sg*e*.75), e*.45), (*(V(q)+w*sg*e*.35), e*.95), (*(V(q)+t*e*1.0-w*sg*e*.55), e*.40)], m, n, 4))
+    return junta(L, 'tranca')
+def alisa(o, f, vezes=4):
+    """alisa a malha onde f(ponto) -> 0..1 (cotovelo e pulso depois do molda)"""
+    me = o.data; nb = [set() for _ in me.vertices]; [(nb[e.vertices[0]].add(e.vertices[1]), nb[e.vertices[1]].add(e.vertices[0])) for e in me.edges]; K = [f(a_(v.co)) for v in me.vertices]; P = [v.co.copy() for v in me.vertices]
+    for _ in range(vezes): P = [p.lerp(sum((P[j] for j in nb[i]), V((0, 0, 0)))/len(nb[i]), .6*K[i]) if K[i] and nb[i] else p for i, p in enumerate(P)]
+    for v, p in zip(me.vertices, P): v.co = p
+    me.update()
+def casca(c0, R, az, el):
+    """ponto e normal num ovo: az = graus a partir da frente (positivo = esquerda dele), el = graus para cima"""
+    a, e = math.radians(az), math.radians(el); n = V((math.sin(a)*math.cos(e), math.sin(e), math.cos(a)*math.cos(e))); return V(c0)+V((n.x*R[0], n.y*R[1], n.z*R[2])), V((n.x/R[0], n.y/R[1], n.z/R[2])).normalized()
+def tang(n, d, fora=.2): d = V(d); return (d-n*d.dot(n)).normalized()+n*fora   # direção d deitada na superfície, levantando 'fora'

@@ -2,92 +2,145 @@
 # Tudo é esculpido no tamanho do herói e a função molda() leva para as medidas dele. python3 nicolau.py -> modelos/chefe_nicolau.json
 import sys, os; A = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [A, os.path.join(A, '..', 'combate')]
 from heroi import *
-C = c = Hum('nicolau', 'homem'); H = Heroi(c); pel = H.img('Corpo', .85); rd = random.Random(7)
-mat('pele', 0, 0x6a5a62, None, img=pel, tom=0xdcc6ba, var=.06, rug=.15); mat('gelo', 0x4fb4f0, 0x1a4c9c, 0xe8fbff, 1, .7, 8, 'martelado', met=.35, var=.35, glow=(0x8fe4ff, 7, .07)); mat('gelo2', 0x86d4ff, 0x2a6ac0, 0xffffff, 1, .4, 7, 'martelado', met=.4); mat('neve', 0xcfe6f4, 0x6a90b8, 0xffffff, .4, .5, 9, img=pel, tom=0xb8dcf2, var=.1)
-mat('juba', 0x7d7c80, 0x2a2830, 0xdcdce2, .6, 1, 12, 'pelo', var=.2); mat('barba', 0x908e90, 0x34323a, 0xeceaee, .6, 1, 12, 'pelo', var=.2); mat('ferro', 0x7f96b4, 0x1e2838, 0xe8f2ff, 1, .5, 8, 'martelado', met=.6, mancha=(0x4e5e76, .5, 5)); mat('aco', 0x9aa6b8, 0x2a303c, 0xffffff, 1, .4, 8, 'martelado', met=.7); mat('tinta', 0xdfeaf6, 0x8298b4, None, rug=.3)
-mat('couro', 0x6a4530, 0x1e100a, 0xb88a60, .8, .6, 9); mat('couro2', 0x4a3830, 0x181010, 0x9a7c6c, .8, .6, 9); mat('avental', 0x6a4c3c, 0x261812, 0xa07c64, .5, .8, 8, 'pano'); mat('calca', 0x4a5670, 0x161a28, 0x8494b4, .4, .8, 9, 'pano', var=.2); mat('azul', 0x2f62b4, 0x0e1c48, 0x8cb4f0, .8, .5, 9)
-mat('osso', 0xe2dac4, 0x564a3c, 0xffffff, .9, .35, 9, mancha=(0x8a7a5c, .5, 5)); mat('corr', 0x5c6478, 0x14161e, 0xb8c4dc, 1, .4); mat('bota', 0x4a3a30, 0x14100c, 0x94785c, .8, .6, 9); mat('branco', 0xe8eef4, 0x8a98b0, None, rug=.05, var=0); mat('olho', 0x8fe4ff, brilho=1); mat('preto', 0x14161c, 0x060608, None)
-u, l, h, hd, yc, y = c.UA, c.LA, c.HA, c.HD, c.UC.y, c.HI.y; k = 1
+C = c = Hum('nicolau', 'homem'); H = Heroi(c); pel = H.img('Corpo', 1.5); rd = random.Random(7)
+mat('pele', 0, 0x7a4a48, None, img=pel, tom=0xdcb09c, var=.08, rug=.12, pinta=1); mat('gelo', 0x2f9be8, 0x0c3a90, 0xd8f8ff, 1, .8, 7, 'martelado', met=.3, var=.3, glow=(0x7fe6ff, 7, .085), pinta=1); mat('gelo2', 0x2c8fe6, 0x0b2f86, 0xc4f4ff, .8, tipo='cristal')
+mat('juba0', 0x24262f, 0x0c0d13, None, .6, 1, 12, 'pelo'); mat('juba', 0x434652, 0x101218, 0xa9bccf, tipo='mecha', var=.40); mat('barba', 0x4c505c, 0x12141b, 0xc4d4e2, tipo='mecha', var=.40); mat('pelo0', 0x8fa0ba, 0x3c4866, None, .5, .8, 9, 'pelo'); mat('pelo', 0xdce6f2, 0x5a6a90, 0xffffff, tipo='mecha', var=.25)
+mat('ferro', 0x3f5270, 0x10182a, 0xa8c4e6, 1, .45, 8, 'martelado', met=.55, var=.3, mancha=(0x24324a, .5, 5)); mat('aco', 0xa9b8cc, 0x323c50, 0xffffff, 1, .3, 8, 'martelado', met=.75); mat('tinta', 0xeaf4ff, 0x9ab4d4, None, rug=.1, var=.08); mat('runa', 0x3cbcff, brilho=.8)
+mat('couro', 0x8a4a26, 0x2a100a, 0xe0a068, .9, .5, 9, var=.3); mat('couro2', 0x4a2a1e, 0x160a08, 0xa06a48, .8, .55, 9, var=.3); mat('avental', 0x96542c, 0x32140c, 0xe0a474, .6, .6, 8, 'pano', var=.3, pinta=1); mat('calca', 0x2c3c62, 0x0c1024, 0x6a84b8, .4, .7, 9, 'pano', var=.3, pinta=1); mat('azul', 0x2560c8, 0x0a1a50, 0x90c0ff, .9, .4, 9)
+mat('osso', 0xeee0bc, 0x5a4026, 0xffffff, .9, .3, 9, mancha=(0xb08c54, .45, 5)); mat('corr', 0x5a6684, 0x12141e, 0xd0e0ff, 1, .3, met=.4); mat('bota', 0x5a3420, 0x180c08, 0xb88058, .9, .55, 9, var=.3); mat('branco', 0xf0f6fc, 0x90a0b8, None, rug=.05, var=0); mat('olho', 0x38b8ff, brilho=1); mat('preto', 0x10121a, 0x040408, None)
+u, l, h, hd, yc, y = c.UA, c.LA, c.HA, c.HD, c.UC.y, c.HI.y; WC = lambda p: {'Chest': .6, 'UpperChest': .4}
 # corpo do herói: rosto, pescoço, braços e mãos fechadas em garra de agarrar; o braço esquerdo vira gelo do cotovelo para baixo
-gar = H.dedos((26, 38, 26), (8, 16, 14), 3)
-serra = lambda p: .030*math.sin(math.atan2(p.y-u.y, p.z-u.z)*4)+.016*math.sin(math.atan2(p.y-u.y, p.z-u.z)*9+1)
-def pm(p, d): return 'gelo' if p.x > l.x+.005+serra(p) and p.y > 1.2 else 'neve' if p.x > l.x-.055+serra(p)*1.3 and p.y > 1.2 else 'couro2' if abs(p.x) < .205 and p.y < 1.545 else 'pele'   # camisa de couro por baixo do colete
-corpo = H.malha('Corpo', pm, lambda p, d: 'Leg' not in d and 'Foot' not in d and 'Toe' not in d and (p.y > 1.42 or abs(p.x) > .17), True, lambda p, n, w: gar(p, n, w)-n*(.016*sm(.15, .19, abs(p.x))*(1-sm(.25, .31, abs(p.x)))), .6); H.alvo(corpo)
-H.malha('Eyes', 'branco', red=.3)
-for sg in (1, -1): c.poe(esfera('iris', (sg*.0325, 1.6995, .0795), .0085, 'olho', (1, 1, .45)), 'Head')
+gar = H.dedos((26, 38, 26), (8, 16, 14), 3); ang = lambda p: math.atan2(p.y-u.y, p.z-u.z)
+serra = lambda p: .030*math.sin(ang(p)*4)+.016*math.sin(ang(p)*9+1)
+def pm(p, d): return 'gelo' if p.x > l.x-.035+serra(p) and p.y > 1.2 else 'couro2' if abs(p.x) < .205 and p.y < 1.545 else 'pele'   # camisa de couro por baixo do colete
+corpo = H.malha('Corpo', pm, lambda p, d: 'Leg' not in d and 'Foot' not in d and 'Toe' not in d and (p.y > 1.42 or abs(p.x) > .17), True, lambda p, n, w: gar(p, n, w)-n*(.016*sm(.15, .19, abs(p.x))*(1-sm(.25, .31, abs(p.x)))), .75); H.alvo(corpo); f = c.fc = c.HD+V((0, .105, .012))
+def cor(p, n):   # frio no nariz e nas bochechas; gelo subindo pelo braço; juntas dos dedos avermelhadas
+    if p.y > 1.60 and abs(p.x) < .12: k = max(math.exp(-((p-V((0, f.y-.030, f.z+.105))).length/.028)**2), .75*math.exp(-((V((abs(p.x), p.y, p.z))-V((.052, f.y-.028, f.z+.070))).length/.030)**2)); return (0xc2503e, .62*k)
+    if p.x > .2: k = sm(l.x-.15, l.x-.02, p.x+serra(p)*.6); return (0x8fd4f4, .85*k) if p.x < l.x-.02 else (0xbdf2ff, .55*sm(h.x+.03, h.x+.16, p.x))
+    if p.x < -.2: return (0xb4604e, .45*sm(h.x+.05, h.x+.11, -p.x))
+pinta(corpo, cor)
+H.malha('Eyes', 'branco', red=.4)
+for sg in (1, -1): c.poe(esfera('iris', (sg*.0325, 1.6995, .0790), .0108, 'olho', (1, 1, .45)), 'Head')
 # lascas de gelo que crescem no antebraço, no cotovelo e nos nós dos dedos
-def cristal(p, d, comp, r, m, w, n=5):
-    p, d = V(p), V(d).normalized(); o = tubo('cr', [(*(p-d*r*.6), r*.85), (*(p+d*comp*.2), r), (*(p+d*comp*.6), r*.72), (*(p+d*comp), .001)], m, n, None, .7)
-    for g in o.data.polygons: g.use_smooth = False
-    c.poe(o, w)
-for x, a, q, r in ((.03, 150, .15, .030), (.07, 120, .13, .026), (.10, 165, .11, .024), (.05, 200, .10, .022), (.14, 140, .09, .019), (.17, 110, .07, .015), (.02, 95, .09, .020)): a = math.radians(a); cristal((l.x+x, l.y+math.sin(a)*.035, l.z+math.cos(a)*.035), (-.45, math.sin(a)+.15, math.cos(a)), q, r, 'gelo2' if x*100 % 2 < 1 else 'gelo', 'LeftLowerArm')
-for z in (.036, .012, -.012, -.034): cristal((h.x+.098, h.y+.012, h.z+z), (.35, 1, 0), .045, .013, 'gelo2', 'LeftHand', 4)
-for i in range(9): a = rd.uniform(0, 2*PI); cristal((l.x-.045+rd.uniform(-.02, .02), l.y+math.sin(a)*.048, l.z+math.cos(a)*.046), (-1, math.sin(a)*.5, math.cos(a)*.5), .05, .012, 'gelo2', ['LeftUpperArm', 'LeftLowerArm'], 4)
+for x, a, q, r in ((.02, 150, .19, .034), (.06, 118, .16, .029), (.10, 168, .15, .027), (.045, 205, .13, .025), (.14, 138, .12, .021), (.17, 108, .09, .017), (-.01, 92, .12, .023), (.12, 80, .09, .017), (.085, 142, .20, .026)): a = math.radians(a); c.poe(ponta_((l.x+x, l.y+math.sin(a)*.034, l.z+math.cos(a)*.034), (-.55, math.sin(a)+.15, math.cos(a)), q, r, 'gelo2'), 'LeftLowerArm')
+for z in (.036, .012, -.012, -.034): c.poe(ponta_((h.x+.096, h.y+.008, h.z+z), (.45, 1, 0), .055, .015, 'gelo2', 4), 'LeftHand')
+for i in range(13): a = 2*PI*i/13+rd.uniform(-.2, .2); c.poe(ponta_((l.x-.055+rd.uniform(-.02, .03), l.y+math.sin(a)*.046, l.z+math.cos(a)*.044), (-1, math.sin(a)*.38, math.cos(a)*.38), rd.uniform(.05, .10), .015, 'gelo2', 4, .5), ['LeftUpperArm', 'LeftLowerArm'])
+# punho direito: braçadeira de couro com aros de aço e pele de bicho
+so = lambda o, w: (c.poe(esp(o), w), bpy.data.objects.remove(o))   # só do lado direito
+SB = [(l.x+.080, .049, .050), (l.x+.095, .053, .054), (l.x+.14, .049, .051), (l.x+.19, .041, .044), (h.x-.012, .037, .041)]; so(c.loft([(a, b, e, 0, l.z-u.z) for a, b, e in SB], 'couro', 16, esp=.010, M=c.MB), 'RightLowerArm')
+for x, r in ((l.x+.092, .056), (h.x-.018, .042)): so(c.loft([(x-.012, r-.004, r-.003, 0, l.z-u.z), (x-.007, r+.004, r+.005, 0, l.z-u.z), (x+.007, r+.004, r+.005, 0, l.z-u.z), (x+.012, r-.004, r-.003, 0, l.z-u.z)], 'aco', 16, esp=.008, M=c.MB), 'RightLowerArm')
+P = [(V((l.x+.086, l.y+math.sin(a)*.047, l.z+math.cos(a)*.048)), (-.75, math.sin(a)*.8, math.cos(a)*.8), (-.1, math.sin(a), math.cos(a))) for a in [2*PI*i/26 for i in range(26)]]; so(mechas('pb', P, 'pelo', .062, .012, .1, seed=5, sobe=.12), 'RightLowerArm')
 # colete de couro (barriga de barril), costuras e tiras nas costas
 S = [(y+.075, .150, .128, 0, -.006), (y+.13, .160, .142, 0, .004), (c.CH.y-.01, .166, .148, 0, .006), (c.CH.y+.07, .172, .142, 0, .0), (yc+.01, .182, .134, 0, -.012), (yc+.08, .176, .122, 0, -.022), (yc+.14, .150, .112, 0, -.03), (yc+.185, .118, .098, 0, -.036), (yc+.225, .092, .086, 0, -.030)]
 c.v(c.loft([tuple(q) for q in suave(S, 14)], 'couro2', 28, esp=.012, rel=lambda a, y_: -.007*math.exp(-(math.sin(a)/.05)**2)+.004*math.cos(a*2))); c.v(c.friso(0, 'couro', .010)); c.v(c.friso(-1, 'couro', .012))
 for sg in (1, -1):
-    c.v(tubo('cost', [(sg*.085, y+.09, .118, .008), (sg*.095, c.CH.y+.0, .134, .008), (sg*.092, yc-.02, .122, .008), (sg*.085, yc+.05, .098, .008)], 'couro', 5, 9))
-    c.v(prisma('sus', [(-.016, .16), (.016, .16), (.020, -.20), (-.020, -.20)], .012, 'couro', None, .003, curva=lambda x, y_, z, sg=sg: (sg*(.05+.18*max(0, y_)*1.0)+x, yc-.02+y_, -.150+z+.18*max(0, y_)**1.4*2-.05*max(0, -y_-.1))))
+    c.v(prisma('sus', [(-.016, .16), (.016, .16), (.020, -.20), (-.020, -.20)], .012, 'couro', None, .003, curva=lambda x, y_, z, sg=sg: (sg*(.05+.18*max(0, y_)*1.0)+x, yc-.02+y_, -.164+z+.18*max(0, y_)**1.4*2-.05*max(0, -y_-.1))))
+    # suspensório da frente com fivela de aço
+    T = [(.112, y+.085, .118), (.114, c.CH.y-.02, .130), (.108, c.CH.y+.06, .128), (.098, yc-.03, .126)]; c.v(tubo('sf', [(sg*a, b, e, .017) for a, b, e in T], 'couro', 6, 9, .40, (0, 0, 1))); c.v(prisma('ff', [(-.024, .020), (.024, .020), (.024, -.020), (-.024, -.020)], .014, 'aco', TM((sg*.114, c.CH.y+.0, .143), y=sg*32), .005)); c.v(prisma('ff2', [(-.012, .010), (.012, .010), (.012, -.010), (-.012, -.010)], .020, 'couro2', TM((sg*.114, c.CH.y+.0, .144), y=sg*32), .003))
 c.v(carne('bol', [((-.045, y+.085, -.150), .042, (.045, y+.085, -.150), .042, (1, 1.05, .7)), ((0, y+.115, -.160), .034)], 'couro', .012, 3, 320)); c.v(tubo('bolt', [(-.075, y+.12, -.150, .008), (0, y+.085, -.196, .009), (.075, y+.12, -.150, .008)], 'couro2', 5, 8))
-# faixa larga de couro sobre o peito, gola de aço em bico e a caveira de carneiro
-c.v(c.loft([(yc-.030, .182, .138, 0, -.006), (yc-.025, .191, .147, 0, -.006), (yc+.040, .196, .146, 0, -.012), (yc+.046, .186, .136, 0, -.012)], 'couro', 28, esp=.012)); c.v(c.friso(0, 'couro2', .008)); c.v(c.friso(-1, 'couro2', .008))
+# faixa larga sobre o peito, peitoral de aço em bico com pedra de gelo e a caveira de carneiro
+c.v(c.loft([(yc-.030, .182, .138, 0, -.006), (yc-.025, .191, .147, 0, -.006), (yc+.040, .196, .146, 0, -.012), (yc+.046, .186, .136, 0, -.012)], 'couro', 28, esp=.012)); c.v(c.friso(0, 'aco', .008)); c.v(c.friso(-1, 'aco', .008))
 for sg in (1, -1):
-    c.v(prisma('gb', [(0, .050), (sg*.040, .072), (sg*.120, .030), (sg*.128, -.004), (sg*.050, -.028), (0, -.062)][::sg], .030, 'aco', TM((0, yc+.018, .164), x=-6), .006, curva=lambda x, y_, z: (x, y_, z-abs(x)**1.5*1.0)))
-    for i in range(2): c.v(esfera('pin', (sg*(.150+.028*i), yc+.006-.020*i, .118-.030*i), .015-.002*i, 'aco', (1, 1.2, 1)))
-c.v(prisma('gc', [(-.030, .064), (.030, .064), (.052, .020), (.026, -.050), (0, -.078), (-.026, -.050), (-.052, .020)], .036, 'ferro', TM((0, yc+.024, .176), x=-6), .008)); c.v(prisma('gd', [(-.014, .034), (.014, .034), (.022, .010), (0, -.040), (-.022, .010)], .046, 'aco', TM((0, yc+.024, .178), x=-6), .006))
-M = TM((0, yc-.185, .160), x=6, e=.185); cr = carne('cav', [((0, .72, 0), .30, (0, .52, .02), .26, (1, 1, .55)), ((0, .50, .03), .22, (0, -.02, .06), .13, (1, 1, .62)), ((.20, .66, .02), .12, (.24, .52, .02), .08, 's'), ((.05, -.05, .06), .08, (.05, -.16, .05), .05, 's')], 'osso', .035, 3, 520); c.poe(poe(cr, M), lambda p: {'Chest': .6, 'UpperChest': .4})
-for sg in (1, -1): c.poe(poe(esfera('orb', (sg*.155, .56, .17), .072, 'preto', (.9, 1.2, .5)), M), lambda p: {'Chest': .6, 'UpperChest': .4}); c.poe(poe(tubo('nar', [(sg*.045, .12, .155, .028), (sg*.03, -.02, .15, .012)], 'preto', 5), M), lambda p: {'Chest': .6, 'UpperChest': .4}); c.poe(poe(tubo('ccv', [(sg*.22, .84, 0, .11), (sg*.46, .98, .0, .105), (sg*.70, .90, .04, .085), (sg*.80, .66, .10, .06), (sg*.72, .48, .16, .004)], 'osso', 7, 13, aneis=.06), M), lambda p: {'Chest': .6, 'UpperChest': .4})
-c.v(tubo('ct', [(-.10, yc-.01, .148, .007), (-.05, yc-.055, .160, .007), (0, yc-.070, .166, .007), (.05, yc-.055, .160, .007), (.10, yc-.01, .148, .007)], 'corr', 5, 12, aneis=.25))
-# ombreiras de ferro: placas grandes que sobem em volta do pescoço, com espirais brancas; pelo claro embaixo
-def placa(a, b, kx=1):
-    """a 0..1 = da frente para trás; b 0..1 = da gola para o ombro"""
-    t = -1.15+2.3*a; x = .072+.200*math.sin(b*PI/2)+.030*math.cos(t)*b; yy = u.y+.135+.075*(1-b)**3*(1-.5*t*t)-.150*b**2.6-.050*abs(t)**2.6*(.5+.5*b); z = -.018+math.sin(-t)*(.140+.045*b); return (x, yy, z)
-WO = lambda p: {'LeftShoulder': .8, 'UpperChest': .2}
-o = pano('omb', placa, 14, 8, 'ferro', .024); 
-for g in o.data.polygons: g.use_smooth = False
-c.par(o, WO)
-for q in ([placa(i/14, 0) for i in range(15)], [placa(i/14, 1) for i in range(15)], [placa(0, i/8) for i in range(9)], [placa(1, i/8) for i in range(9)]): c.par(tubo('omf', [(*p, .0125) for p in q], 'aco', 5), WO)
-def esp_(a0, b0, r, volta, sg, larg=.0085):   # espiral pintada na placa
+    c.v(prisma('gb', [(0, .058), (sg*.050, .078), (sg*.128, .042), (sg*.140, .004), (sg*.060, -.026), (0, -.062)][::sg], .034, 'ferro', TM((0, yc+.018, .164), x=-6), .008, curva=lambda x, y_, z: (x, y_, z-abs(x)**1.5*1.0)))
+    BR = [(0, .058), (.050, .078), (.128, .042), (.140, .004), (.060, -.026), (0, -.062)]; c.v(tubo('gr', [(*(TM((0, yc+.018, .164), x=-6)@V((sg*a, b, .020-a**1.5))), .0065) for a, b in BR], 'aco', 5))
+    c.v(esfera('pin', (sg*.158, yc+.008, .112), .017, 'aco', (1, 1, 1)))
+c.v(prisma('gc', [(-.034, .070), (.034, .070), (.058, .022), (.028, -.054), (0, -.086), (-.028, -.054), (-.058, .022)], .040, 'aco', TM((0, yc+.024, .176), x=-6), .009)); c.v(esfera('gd', (0, yc+.026, .198), .030, 'runa', (.85, 1.25, .5), 1))
+M = TM((0, yc-.152, .176), x=8, e=.176); cr = carne('cav', [((0, .72, 0), .30, (0, .52, .02), .26, (1, 1, .55)), ((0, .50, .03), .22, (0, -.02, .06), .13, (1, 1, .62)), ((.20, .66, .02), .12, (.24, .52, .02), .08, 's'), ((.05, -.05, .06), .08, (.05, -.16, .05), .05, 's'), ((.06, .76, .10), .07, (.20, .64, .13), .055, 's')], 'osso', .026, 3, 900); c.poe(poe(cr, M), WC)
+for sg in (1, -1):
+    c.poe(poe(esfera('orb', (sg*.150, .53, .155), .088, 'preto', (.95, 1.15, .55)), M), WC); c.poe(poe(esfera('orl', (sg*.150, .53, .190), .040, 'runa', (1, 1, .5), 1), M), WC); c.poe(poe(tubo('nar', [(sg*.045, .14, .165, .030), (sg*.03, -.02, .155, .012)], 'preto', 5), M), WC)
+    c.poe(poe(tubo('ccv', [(sg*.20, .82, 0, .125), (sg*.46, .99, .0, .115), (sg*.72, .92, .05, .092), (sg*.83, .66, .12, .062), (sg*.74, .46, .19, .004)], 'osso', 9, 21, aneis=.055), M), WC)
+    for k in range(3): c.poe(poe(tubo('dte', [(sg*(.022+.032*k), -.16+.03*k, .10-.01*k, .020), (sg*(.022+.032*k), -.225+.03*k, .10-.01*k, .012)], 'osso', 5), M), WC)
+c.v(tubo('ct', [(-.12, yc-.005, .145, .0085), (-.06, yc-.050, .166, .0085), (0, yc-.065, .176, .0085), (.06, yc-.050, .166, .0085), (.12, yc-.005, .145, .0085)], 'corr', 5, 15, aneis=.30))
+# gola de ferro que sobe dos dois lados do pescoço, com espiral branca, e ombreiras redondas em camadas sobre pele de bicho
+WO = lambda p: {'LeftShoulder': .72, 'UpperChest': .28}
+def gola(a, b):   # a 0..1 = da frente para trás; b 0..1 = da base até a borda de cima (aberta para fora)
+    t = math.radians(24+138*a); e = math.sin(PI*min(1, a*1.05)); r = 1+.30*b; return (math.sin(t)*(.150+.030*b)*r**.4+.012*b, u.y+.052+.012*e+(.075+.075*e)*b, math.cos(t)*(.118+.036*b)-.040)
+c.par(pano('gol', gola, 16, 5, 'ferro', .020), WO)
+for q in ([gola(i/16, 1) for i in range(17)], [gola(i/16, 0) for i in range(17)], [gola(0, i/5) for i in range(6)], [gola(1, i/5) for i in range(6)]): c.par(tubo('gof', [(*p, .0125) for p in q], 'aco', 6), WO)
+def espiral(fn, a0, b0, ra, rb, volta, larg, w, folga=.012, m='tinta'):
     P = []
-    for i in range(20): t = i/19; an = sg*volta*2*PI*t; R = r*(1-.86*t); a_1, b_1 = a0+math.cos(an)*R*.62, b0+math.sin(an)*R; p = V(placa(a_1, b_1)); e = .002; du = V(placa(a_1+e, b_1))-p; dv = V(placa(a_1, b_1+e))-p; n_ = du.cross(dv).normalized(); n_ = n_ if n_.y > 0 else -n_; P.append((*(p+n_*.0135), larg*(1-.5*t)))
-    c.par(tubo('esp', P, 'tinta', 4, None, .5), WO)
-esp_(.27, .42, .27, 1.35, 1); esp_(.74, .45, .25, 1.3, -1)
+    for i in range(24): t = i/23; an = volta*2*PI*t; R = 1-.88*t; a_1, b_1 = a0+math.cos(an)*ra*R, b0+math.sin(an)*rb*R; p = V(fn(a_1, b_1)); e = .002; n_ = (V(fn(a_1+e, b_1))-p).cross(V(fn(a_1, b_1+e))-p).normalized(); n_ = n_ if n_.dot(p-V((p.x*.3, u.y-.2, p.z*.3))) > 0 else -n_; P.append((*(p+n_*folga), larg*(1-.45*t)))
+    c.par(tubo('esp', P, m, 4, None, .5), w)
+espiral(gola, .33, .52, .13, .34, 1.4, .0085, WO); espiral(gola, .72, .52, .12, .34, -1.4, .0085, WO)
+WD = lambda p: {'LeftUpperArm': .34, 'LeftShoulder': .66}; c0 = V((u.x+.030, u.y+.022, u.z+.004)); RO = .128
+def cupula(cam):   # calota com o polo para fora e para cima; a = volta, b = do polo à borda
+    k = 1-.085*cam; q = Matrix.Rotation(math.radians(-36-19*cam), 3, 'Z'); o_ = c0+V((.034*cam, -.034*cam, 0)); lim = 1.50 if cam == 0 else 1.62
+    return lambda a, b: o_+q@V((math.sin(b*lim)*math.cos(a*2*PI)*RO*k*1.04, math.cos(b*lim)*RO*k*1.0, math.sin(b*lim)*math.sin(a*2*PI)*RO*k*1.20))
+for cam, m_ in ((2, 'couro'), (1, 'ferro'), (0, 'ferro')):
+    g = cupula(cam); b0 = 0 if cam == 0 else .62; c.par(pano('omb', lambda a, b: g(a, b0+(1-b0)*b), 22, 7 if cam == 0 else 3, m_, .014), WD); c.par(tubo('omf', [(*g(i/22, 1), .0105) for i in range(23)], 'aco', 6), WD)
+g = cupula(0); espiral(lambda a, b: g(a, b), .50, .62, .10, .27, 1.5, .0085, WD, .010); espiral(lambda a, b: g(a, b), .22, .66, .075, .24, -1.4, .0075, WD, .010); espiral(lambda a, b: g(a, b), .78, .66, .075, .24, 1.4, .0075, WD, .010)
+for i in range(8): p = V(g(i/8+.06, .90)); c.par(esfera('reb', p+(p-c0).normalized()*.008, .0085, 'aco', sub=1), WD)
 P = []
-for i in range(54): a = rd.uniform(.02, .98); p = V(placa(a, 1)); P.append((p+V((-.016, -.006, 0)), (.75, -1.1, (p.z+.018)*3)))
-c.par(pelos('pel', P, mat('pele_a', 0xb4c0d4, 0x4c5a78, 0xf4f8ff, .5, .9, 9, 'pelo') and 'pele_a', .085, .021, seed=3, n=3), lambda p: {'LeftShoulder': .8, 'UpperChest': .2})
-# cabeça: juba e barba de carvão enormes, duas pontas com anéis de aço
-H.malha('Eyebrows', 'juba', move=lambda p, n, w: p+V((0, .001, .004))+n*.005, red=.35); H.malha('Hair_Beard', 'barba', move=lambda p, n, w: p+n*.007, red=.6); c.fc = c.HD+V((0, .105, .012)); f = c.fc
-c.poe(carne('jub', [((0, 1.765, -.035), .092, (0, 1.72, -.055), .100, (1, .92, 1.06)), ((.070, 1.69, -.040), .046, (.078, 1.60, -.030), .048, 's'), ((0, 1.62, -.085), .095, (0, 1.53, -.100), .085, (1.25, 1, .8))], 'juba', .014, 3, 900, .010), lambda p: {'Head': sm(1.47, 1.62, p.y), 'UpperChest': 1-sm(1.47, 1.62, p.y)}); P = []
-for i in range(118):
-    a = rd.uniform(-2.35, 2.35)+PI; v = rd.random(); yy = 1.835-.33*v; r = .060+.062*math.sin(min(1, v*2.2+.15)*PI/2)+.018*v; p = V((math.sin(a)*r, yy, math.cos(a)*r*1.08-.030-.035*v)); P.append((p, (math.sin(a)*.62, .50-1.75*v, math.cos(a)*.7-.75)))
-for i in range(26): a = rd.uniform(-1.0, 1.0); P.append((V((math.sin(a)*.082, 1.800-.030*abs(a), .052*math.cos(a)+.006)), (math.sin(a)*.5, 1.0, -.9)))
-c.poe(pelos('juba', P, 'juba', .088, .025, seed=11, jit=.3, n=3), lambda p: {'Head': sm(1.47, 1.62, p.y), 'UpperChest': 1-sm(1.47, 1.62, p.y)})
-wr = lambda p: {'Head': .35+.65*sm(1.44, 1.62, p.y), 'UpperChest': .65*(1-sm(1.44, 1.62, p.y))}
-c.barba('barba', .27, .115, 1.12, seed=4, n=62, big=False)
+for i in range(58): a = rd.uniform(-.2, PI+.2); n = V((.25, math.sin(a), math.cos(a))).normalized(); P.append((V((u.x+rd.uniform(.055, .095), u.y+math.sin(a)*.064, u.z+math.cos(a)*.070)), V((1.2, math.sin(a)*.5, math.cos(a)*.5)), n))
+c.par(mechas('pel', P, 'pelo', .098, .018, .30, .25, seed=3, sobe=.08), lambda p: {'LeftUpperArm': .7, 'LeftShoulder': .3}); P = []
+for i in range(84): a = math.radians(rd.uniform(26, 334)); b_1 = rd.random(); n = V((math.sin(a), .45, math.cos(a))).normalized(); P.append((V((math.sin(a)*(.150-.02*b_1), u.y+.062+.016*b_1, math.cos(a)*(.125-.02*b_1)-.040)), V((math.sin(a), -.55, math.cos(a))), n))
+c.poe(mechas('peg', P, 'pelo', .092, .020, .40, .25, seed=6, sobe=.10), lambda p: {'UpperChest': .7, ('Left' if p.x > 0 else 'Right')+'Shoulder': .3} if abs(p.x) > .05 else {'UpperChest': 1})
+# cabeça: juba penteada para trás e barba cheia de carvão com pontas de geada, duas tranças com anéis de aço
+wh = lambda p: {'Head': sm(1.47, 1.62, p.y), 'UpperChest': 1-sm(1.47, 1.62, p.y)}; wr = lambda p: {'Head': .35+.65*sm(1.44, 1.62, p.y), 'UpperChest': .65*(1-sm(1.44, 1.62, p.y))}
+c.poe(carne('jub', [((0, 1.752, -.034), .092, (0, 1.72, -.052), .098, (1, .92, 1.06)), ((.070, 1.69, -.040), .040, (.074, 1.60, -.030), .040, 's'), ((0, 1.62, -.085), .092, (0, 1.53, -.095), .080, (1.25, 1, .8))], 'juba0', .014, 3, 700), wh); P = []; O, R_ = (0, 1.728, -.030), (.104, .112, .116)
+for el in (78, 60, 42, 24, 6, -12, -30):
+    k = max(6, int(24*math.cos(math.radians(el))))
+    for i in range(k):
+        az = -180+360*(i+.5*(el % 36 == 6))/k+rd.uniform(-5, 5)
+        if abs(az) < (62 if el < 50 else 34 if el < 70 else 0): continue
+        p, n = casca(O, R_, az, el); P.append((p, tang(n, (math.sin(math.radians(az))*.25, -.30-.5*(el < 20), -1), .32), n, 1+.35*(el < 15)))
+for i in range(21): az = -64+6.4*i; p, n = casca(O, R_, az, 51-.0045*az*az+rd.uniform(-2, 4)); P.append((p-n*.002, tang(n, (math.sin(math.radians(az))*.45, .55, -1), .38), n, 1.0))   # topete que nasce na testa
+c.poe(mechas('juba', P, 'juba', .128, .024, .30, .16, 5, seed=11, sobe=.13), wh); P = []
+for i in range(40): az = 180+rd.uniform(-95, 95); p, n = casca((0, 1.60, -.070), (.112, .10, .070), az, rd.uniform(-45, 25)); P.append((p, tang(n, (math.sin(math.radians(az))*.3, -1, -.25), .22), n))
+c.poe(mechas('jubb', P, 'juba', .165, .027, .12, .15, 5, seed=13, sobe=.08), wh)
+c.poe(carne('bb0', [((0, f.y-.085, f.z+.052), .052, (0, f.y-.19, f.z+.066), .046, (1.35, 1, .8)), ((0, f.y-.18, f.z+.066), .042, (0, f.y-.32, f.z+.070), .014, (1.3, 1, .8)), ((.062, f.y-.030, f.z+.018), .026, (.052, f.y-.095, f.z+.046), .036, 's')], 'juba0', .012, 2, 420), wr); P = []
+for lin, (el, comp, k) in enumerate(((-70, 1.30, 10), (-54, 1.35, 13), (-39, 1.15, 16), (-25, .95, 17), (-12, .75, 16))):   # de baixo para cima: cada fileira cobre a raiz da outra
+    for i in range(k):
+        az = (-78+156*(i+.5)/k)+rd.uniform(-4, 4)
+        if el > -30 and abs(az) < 26: continue
+        p, n = casca((0, f.y-.030, f.z+.012), (.082, .092, .086), az, el); P.append((p, (math.sin(math.radians(az))*.30, -1, .20+.10*math.cos(math.radians(az))), (n+V((0, .2, .5))).normalized(), comp*(1.25-.5*abs(az)/80)))
+for i in range(13): x = -.042+.007*i; P.append((V((x, f.y-.17-.02*(i % 2), f.z+.104-abs(x)*.4)), (x*2.5, -1, .06), (x*4, .1, 1), 1.15))
+c.poe(mechas('barba', P, 'barba', .150, .024, .10, .10, 5, seed=4, sobe=.07), wr); P = []
+for sg in (1, -1):   # bigode e sobrancelhas
+    for k in range(6): k *= .62; P.append((V((sg*(.006+.013*k), f.y-.036-.004*k, f.z+.103-.006*k)), (sg*(1-.10*k), -.45-.24*k, .10-.05*k), (sg*.3, .4, 1), 1-.10*k))
+c.poe(mechas('big', P, 'barba', .115, .019, .22, .04, 5, seed=2, sobe=.10), 'Head'); P = []
 for sg in (1, -1):
-    c.poe(tubo('bg', [(sg*.004, f.y-.034, f.z+.096, .012), (sg*.034, f.y-.043, f.z+.090, .018), (sg*.066, f.y-.080, f.z+.074, .017), (sg*.088, f.y-.140, f.z+.074, .013), (sg*.094, f.y-.185, f.z+.082, .002)], 'barba', 6, 11), 'Head')
-    c.poe(tubo('tr', [(sg*.050, f.y-.10, f.z+.066, .026), (sg*.078, f.y-.17, f.z+.092, .030), (sg*.088, f.y-.235, f.z+.110, .026), (sg*.094, f.y-.29, f.z+.112, .030), (sg*.096, f.y-.37, f.z+.100, .002)], 'barba', 8, 16, aneis=.08), wr)
-    for d in (0, 1): c.poe(torno('an', [(.027, -.010), (.036, -.008), (.036, .008), (.027, .010)], 'aco', 12, (sg*(.0865+.004*d), f.y-.222-.026*d, f.z+.109), eixo=(-sg*.12, 1, -.18)), wr)
-# cinto largo com ferragens, ganchos, argola e a bolsa listrada
-c.cinto('couro', None, y+.070, 1.0, .172, .070); c.v(c.loft([(y+.108, .172, .146, 0, -.006), (y+.112, .182, .154, 0, -.006), (y+.130, .182, .154, 0, -.006), (y+.134, .172, .146, 0, -.006)], 'corr', 26, esp=.010)); c.v(c.loft([(y+.030, .176, .150, 0, -.006), (y+.034, .186, .158, 0, -.006), (y+.050, .186, .158, 0, -.006), (y+.054, .176, .150, 0, -.006)], 'corr', 26, esp=.010))
-ws = {'Hips': 1}; W1 = lambda p: ws
+    for k in range(4):
+        x = .010+.013*k; q, n = H.cola(V((sg*x, f.y+.020+.0030*k, .4)), V((sg*x*.6, f.y+.018, 0))); q = q if q else V((sg*x, f.y+.02, f.z+.09)); P.append((q+V((0, 0, .008-.001*k)), (sg, .42-.16*k, -.12-.13*k), (0, .35, 1), 1-.06*k))
+c.poe(mechas('sob', P, 'juba', .044, .0145, .1, .03, 4, seed=8, sobe=.10, var=.1), 'Head')
 for sg in (1, -1):
-    for x in (.070, .112): c.poe(prisma('fv', [(-.011, .062), (.011, .062), (.013, -.058), (-.013, -.058)], .018, 'aco', TM((sg*x, y+.082, .160-x*x*2.6), y=sg*x*300), .004), W1)
-c.poe(tubo('arg', [(.135+math.cos(a)*.036, y+.030+math.sin(a)*.036, .150-math.cos(a)*.022, .0085) for a in [2*PI*i/16 for i in range(17)]], 'aco', 6), W1); c.poe(tubo('gan', [(.150, y+.075, .125, .010), (.165, y+.030, .140, .010), (.172, y-.030, .140, .010), (.150, y-.055, .150, .009), (.128, y-.035, .155, .003)], 'corr', 6, 12), W1)
-c.poe(carne('bls', [((-.160, y+.030, .080), .044, (-.172, y-.020, .070), .052, (1, 1, .9))], 'pele_a', .012, 3, 260), W1); [c.poe(tubo('lst', [(-.166+math.cos(a)*.052, y+.012-.030*i+.012*math.sin(a), .076+math.sin(a)*.050, .0055) for a in [2*PI*j/14 for j in range(15)]], 'couro', 4), W1) for i in range(2)]
-# avental de couro rasgado na frente, abas de couro e azul nas coxas
-wa = {'Hips': .60, 'LeftUpperLeg': .20, 'RightUpperLeg': .20}; c.poe(pano('ave', lambda a, b: ((a-.5)*(.170+.035*b), y+.060-.44*b, .168+.030*b+.010*math.cos((a-.5)*11)*b), 8, 9, 'avental', .012, .20, 9), lambda p: wa); c.poe(tubo('avb', [((a-.5)*.170, y+.045, .172, .008) for a in [i/8 for i in range(9)]], 'couro2', 5), lambda p: wa)
-wl = lambda p: {'LeftUpperLeg': .75, 'Hips': .25} if p.y > .75 else {'LeftUpperLeg': .8, 'LeftLowerLeg': .2}
-def aba(m, dx, y0, comp, r, esp, larg):   # placa pendurada na coxa, por fora
-    return prisma('aba', [(-larg, 0), (larg, .01), (larg*1.08, -comp*.66), (larg*.2, -comp), (-larg*.85, -comp*.80)], esp, m, None, .005, curva=lambda x, yy, z: (c.UL.x+.014+math.sin(x/r+dx)*(r+z), y0+yy, c.UL.z+.004+math.cos(x/r+dx)*(r+z)))
-c.par(aba('couro', .72, .735, .215, .100, .014, .068), wl); c.par(aba('azul', .72, .725, .165, .116, .010, .046), wl); c.par(aba('couro', .72, .700, .090, .126, .010, .024), wl); c.par(aba('azul', 1.25, .90, .17, .098, .010, .052), lambda p: {'LeftUpperLeg': .55, 'Hips': .45})
-# calça (as pernas do corpo do herói), caneleiras de ferro, correntes e botas
-H.malha('Corpo', 'calca', lambda p, d: .20 < p.y < 1.07 and abs(p.x) < .25 and 'Hand' not in d, True, lambda p, n, w: p+n*(.014+.005*math.sin(p.y*70+p.x*50)), .5)
-c.greva('ferro', 'aco', 1.12, 'bota'); c.P = [q for q in c.P if not q[0].name.startswith('tx')]; c.joelheira('ferro', None, 1.10, .0)
-for i in range(3): t = .22+.022*i; c.par(tubo('cor', [(c.FO.x+.008+math.sin(a)*(.078+.004*(i % 2)), t+.012*math.sin(a*2+i*2), c.FO.z+.002+math.cos(a)*(.080+.004*(i % 2)), .0105) for a in [2*PI*j/26 for j in range(27)]], 'corr', 5, None, aneis=.32), 'LeftLowerLeg')
-c.par(c.loft([(.128, .070, .076, c.FO.x+.007, c.FO.z+.004), (.134, .078, .084, c.FO.x+.007, c.FO.z+.004), (.160, .076, .080, c.FO.x+.007, c.FO.z), (.166, .066, .070, c.FO.x+.007, c.FO.z)], 'couro', 14, esp=.010), 'LeftLowerLeg')
+    c.poe(trancas([(sg*.066, f.y-.085, f.z+.066), (sg*.088, f.y-.17, f.z+.100), (sg*.096, f.y-.26, f.z+.118), (sg*.098, f.y-.335, f.z+.112)], .027, 'tranca' if mat('tranca', 0x5a5e6c, 0x16181f, 0xb0c0d0, .8, .7, 12, 'pelo') else '', 7), wr)
+    for d in (0, 1): c.poe(torno('an', [(.024, -.012), (.035, -.009), (.035, .009), (.024, .012)], 'aco', 14, (sg*(.0895+.006*d), f.y-.185-.115*d, f.z+.104+.012*d), eixo=(-sg*.12, 1, -.18)), wr)
+    c.poe(mechas('pt', [(V((sg*.098, f.y-.325, f.z+.112)), (sg*.12*k, -1, .05*k), (sg*.3, 0, 1), 1) for k in (-1, 0, 1)], 'barba', .075, .020, .0, .1, 4, seed=3), wr)
+# cinto largo com fivela redonda de aço, ganchos, argola e a bolsa listrada
+c.cinto('couro', None, y+.070, 1.0, .174, .078); c.v(c.loft([(y+.106, .174, .148, 0, -.006), (y+.110, .184, .156, 0, -.006), (y+.120, .184, .156, 0, -.006), (y+.124, .174, .148, 0, -.006)], 'aco', 26, esp=.010)); c.v(c.loft([(y+.018, .176, .150, 0, -.006), (y+.022, .186, .158, 0, -.006), (y+.032, .186, .158, 0, -.006), (y+.036, .176, .150, 0, -.006)], 'aco', 26, esp=.010))
+W1 = lambda p: {'Hips': 1}; M = TM((0, y+.070, .166), x=90); c.poe(poe(torno('fiv', [(0, .012), (.030, .012), (.036, .020), (.052, .020), (.062, .008), (.062, -.008)], 'aco', 20), M), W1); c.poe(poe(torno('fv0', [(0, .018), (.030, .016), (.031, .010)], 'ferro', 16), M), W1); P = []
+for i in range(16): t = i/15; an = 2*PI*1.6*t; P.append((math.cos(an)*.023*(1-.8*t), y+.070+math.sin(an)*.023*(1-.8*t), .186, .0040))
+c.poe(tubo('fve', P, 'runa', 4), W1)
+for sg in (1, -1):
+    for x in (.098, .150): M = TM((sg*x, y+.070, .156-x*x*3.3), y=sg*x*330); c.poe(poe(torno('tac', [(0, .016), (.012, .014), (.017, .004), (.017, -.004)], 'aco', 10), M@TM(x=90)), W1)
+c.poe(tubo('arg', [(.135+math.cos(a)*.030, y-.012+math.sin(a)*.040, .156-math.cos(a)*.016, .0090) for a in [2*PI*i/18 for i in range(19)]], 'corr', 6), W1); c.poe(tubo('gan', [(.166, y+.020, .125, .010), (.180, y-.025, .135, .011), (.186, y-.085, .135, .011), (.162, y-.110, .145, .010), (.140, y-.085, .150, .003)], 'aco', 6, 14), W1)
+c.poe(carne('bls', [((-.165, y+.015, .085), .046, (-.178, y-.045, .075), .058, (1, 1, .9))], 'pelo0', .012, 3, 320), W1); [c.poe(tubo('lst', [(-.172+math.cos(a)*(.039+.005*i), y+.000-.034*i+.012*math.sin(a), .080+math.sin(a)*(.036+.005*i), .0085) for a in [2*PI*j/16 for j in range(17)]], 'couro', 5), W1) for i in range(3)]
+# avental de couro com barra costurada e espiral; placas de couro e azul nas coxas
+wa = lambda p: {'Hips': .60, 'LeftUpperLeg': .20, 'RightUpperLeg': .20}; av = lambda a, b: ((a-.5)*(.185+.045*b), y+.020-.42*b, .170+.030*b+.012*math.cos((a-.5)*11)*b)
+o = pano('ave', av, 12, 11, 'avental', .014, .14, 9); pinta(o, lambda p, n: (0x2c120c, .55*sm(y-.18, y-.42, p.y))); c.poe(o, wa)
+for a in (.035, .965): c.poe(tubo('avb', [(*(V(av(a, i/10*.86))+V((0, 0, .009))), .0075) for i in range(11)], 'couro2', 5), wa)
+P = []
+for i in range(26): t = i/25; an = 1.6*2*PI*t; p = V(av(.5+math.cos(an)*.27*(1-.86*t), .40+math.sin(an)*.125*(1-.86*t))); P.append((p.x, p.y, p.z+.0095, .0070*(1-.4*t)))
+c.poe(tubo('ave_', P, 'tinta', 4, None, .5), wa)
+for k in range(3): p = V(av(.5, .60+.075*k)); c.poe(prisma('los', [(0, .016-.002*k), (.014-.002*k, 0), (0, -.016+.002*k), (-.014+.002*k, 0)], .006, 'tinta', TM((p.x, p.y, p.z+.009)), 0), wa)
+wl = lambda p: {'LeftUpperLeg': .82, 'Hips': .18}
+def aba(m, dx, y0, comp, r, esp_, larg, fr=None):   # placa que acompanha a coxa por fora
+    g = lambda x, yy, z: (c.UL.x+.016+math.sin(x/r+dx)*(r+yy*.13+z), y0+yy, c.UL.z+.006+math.cos(x/r+dx)*(r+yy*.13+z)); pol = [(-larg, 0), (larg, .012), (larg*1.10, -comp*.62), (larg*.25, -comp), (-larg*.95, -comp*.70)]; c.par(prisma('aba', pol, esp_, m, None, .005, curva=g), wl)
+    if fr: q = pol+[pol[0]]; c.par(tubo('abf', [(*g(*a, esp_*.55), .0068) for i in range(5) for a in [tuple(q[i][j]+(q[i+1][j]-q[i][j])*t/3 for j in (0, 1)) for t in range(3)]]+[(*g(*pol[0], esp_*.55), .0068)], fr, 5), wl)
+aba('couro', .95, .965, .290, .108, .016, .080, 'aco'); aba('azul', .95, .935, .185, .119, .012, .050, 'tinta')
+# calça (as pernas do corpo do herói), caneleiras de ferro, correntes e botas largas com biqueira de aço
+o = H.malha('Corpo', 'calca', lambda p, d: .20 < p.y < 1.07 and abs(p.x) < .25 and 'Hand' not in d, True, lambda p, n, w: p+n*(.014+.006*math.sin(p.y*70+p.x*50)), .55); pinta(o, lambda p, n: (0x0c1228, .6*sm(.62, .5, p.y)))
+def bota(m, tr, b): pass
+c.sapato = bota; c.greva('ferro', 'aco', 1.14); del c.sapato; c.joelheira('ferro', None, 1.16, .01); x, fo, to = c.FO.x+.007, c.FO, c.TO
+c.par(carne('bot', [((x, .075, fo.z-.004), .062, (x, .160, fo.z+.004), .060), ((x, .046, fo.z-.012), .054, (x+.004, .046, fo.z+.10), .056, (1.06, .85, 1)), ((x+.004, .048, fo.z+.10), .056, (x+.006, .040, to.z+.040), .050, (1.18, .84, 1))], 'bota', .0115, 3, 620), c.wb); c.par(carne('biq', [((x+.005, .044, to.z+.030), .055, (x+.006, .036, to.z+.052), .049, (1.22, .84, 1))], 'ferro', .0115, 2, 260), 'LeftToes')
+c.par(prisma('sol', [(-.052, -.075), (.052, -.075), (.056, .02), (.070, .13), (.052, .205), (0, .222), (-.046, .205), (-.062, .13), (-.052, .02)], .022, 'couro2', TM((x+.003, .010, fo.z))@Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))), .005), c.wb)
+for z in (.045, .085): c.par(tubo('tb', [(x+math.sin(a)*.060, .046+math.cos(a)*.056, fo.z+z, .0085) for a in [math.radians(-95+190*i/10) for i in range(11)]], 'couro', 5), 'LeftFoot')
+P = [(V((x+math.sin(a)*.056, .195, fo.z+.004+math.cos(a)*.058)), (math.sin(a)*.65, -.8, math.cos(a)*.65), (math.sin(a), .2, math.cos(a))) for a in [2*PI*i/18 for i in range(18)]]; c.par(mechas('pbt', P, 'pelo', .085, .023, .2, .15, 4, seed=9, sobe=.10), 'LeftLowerLeg')
+for i in range(2): t = .235+.030*i; c.par(tubo('cor', [(x+.001+math.sin(a)*(.080+.004*(i % 2)), t+.014*math.sin(a*2+i*2), fo.z+.002+math.cos(a)*(.082+.004*(i % 2)), .0115) for a in [2*PI*j/30 for j in range(31)]], 'corr', 5, None, aneis=.34), 'LeftLowerLeg')
 # medidas do Nicolau
-molda(c, {'Hips': (0, .975, -.03), 'Spine': (0, 1.115, -.01), 'Chest': (0, 1.255, 0), 'UpperChest': (0, 1.43, .02), 'Neck': (0, 1.665, .055), 'Head': (0, 1.735, .12), 'LeftShoulder': (.075, 1.64, .02), 'LeftUpperArm': (.475, 1.60, -.05), 'LeftLowerArm': (.895, 1.60, -.055), 'LeftHand': (1.255, 1.60, -.05), 'LeftUpperLeg': (.235, .965, -.035), 'LeftLowerLeg': (.235, .505, -.035), 'LeftFoot': (.235, .118, -.10), 'LeftToes': (.235, .022, .115)},
+LA2, HA2 = V((.895, 1.60, -.055)), V((1.255, 1.60, -.05))
+molda(c, {'Hips': (0, .975, -.03), 'Spine': (0, 1.115, -.01), 'Chest': (0, 1.255, 0), 'UpperChest': (0, 1.43, .02), 'Neck': (0, 1.665, .055), 'Head': (0, 1.735, .12), 'LeftShoulder': (.075, 1.64, .02), 'LeftUpperArm': (.475, 1.60, -.05), 'LeftLowerArm': tuple(LA2), 'LeftHand': tuple(HA2), 'LeftUpperLeg': (.235, .965, -.035), 'LeftLowerLeg': (.235, .505, -.035), 'LeftFoot': (.235, .118, -.10), 'LeftToes': (.235, .022, .115)},
     {'*': (2.05, 1.25, 2.2), 'Hips': (2.02, 1.16, 2.15), 'Spine': (2.05, 1.35, 2.3), 'Chest': (2.05, 1.33, 2.3), 'UpperChest': (2.05, 1.22, 2.15), 'Neck': (1.6, 1.15, 1.6), 'Head': (1.42, 1.33, 1.42), 'LeftShoulder': (2.0, 1.45, 2.05), 'LeftUpperArm': (1.68, 2.15, 2.2), 'LeftLowerArm': (1.48, 2.55, 2.5), 'LeftHand': (1.72, 2.1, 2.0), 'LeftUpperLeg': (1.95, 1.07, 1.95), 'LeftLowerLeg': (1.72, .85, 1.7), 'LeftFoot': (1.95, 1.36, 1.75), 'LeftToes': (1.95, 1.4, 1.75)})
+alisa(corpo, lambda p: max(math.exp(-((abs(p.x)-LA2.x)/.10)**2), .8*math.exp(-((abs(p.x)-HA2.x)/.05)**2)) if p.y > 1.2 else 0, 5)
 if __name__ == '__main__': C.fecha(extra=dict(alt=2.2))
