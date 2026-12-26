@@ -44,7 +44,9 @@ def mat(nome, c, esc=None, quina=None, q=.6, rug=.5, esca=9, tipo='ruido', brilh
     ao = N('ShaderNodeAmbientOcclusion'); ao.samples = 6; ao.inputs['Distance'].default_value = .16; L(nr, ao.inputs['Normal']); aof = mm('POWER', ao.outputs['AO'], 1.25)
     bv = N('ShaderNodeBevel'); bv.samples = 6; bv.inputs['Radius'].default_value = .011; x = N('ShaderNodeVectorMath'); x.operation = 'DOT_PRODUCT'; L(bv.outputs[0], x.inputs[0]); L(ge.outputs['Normal'], x.inputs[1]); ed = mm('MULTIPLY', mm('SUBTRACT', 1, x.outputs['Value']), 7*q, True)
     ed = mm('MULTIPLY', ed, mm('MULTIPLY', aof, mm('ADD', ns(14), .35)), True)
-    if img: t = N('ShaderNodeTexImage'); t.image = img; base = t.outputs['Color']; base = mix(1.0, base, rgb(tom) if tom else (1, 1, 1, 1), 'MULTIPLY') if tom else base
+    if img:   # pintura de origem (UV 'orig'); com tom, só o claro/escuro dela é usado, na cor pedida
+        t = N('ShaderNodeTexImage'); t.image = img; uvm = N('ShaderNodeUVMap'); uvm.uv_map = 'orig'; L(uvm.outputs[0], t.inputs[0]); base = t.outputs['Color']
+        if tom: pb = N('ShaderNodeRGBToBW'); L(base, pb.inputs[0]); cb = N('ShaderNodeCombineColor'); k = mm('POWER', mm('DIVIDE', pb.outputs[0], img.get('media', .2)), img.get('forca', 1)); [L(k, cb.inputs[i]) for i in range(3)]; base = mix(1.0, cb.outputs[0], rgb(tom), 'MULTIPLY')
     else: base = rgb(c)
     if img and not isinstance(base, tuple): pass
     v1 = mm('MULTIPLY', mm('SUBTRACT', ns(2.6, 3), .5), var*4); bs = N('ShaderNodeHueSaturation'); L(mm('ADD', 1, v1), bs.inputs['Value'])
@@ -220,10 +222,9 @@ class Chefe:
         t0 = time.time(); base = 0; WT = []
         for o, w in s.P: WT += w
         for o, _ in s.P:
-            if o.data.uv_layers: 
-                while o.data.uv_layers: o.data.uv_layers.remove(o.data.uv_layers[0])
+            for u in [u.name for u in o.data.uv_layers if u.name != 'orig']: o.data.uv_layers.remove(o.data.uv_layers[u])   # 'orig' = UV da pintura do herói (heroi.py)
         o = junta([p[0] for p in s.P], s.nome); assert len(o.data.vertices) == len(WT), (len(o.data.vertices), len(WT))
-        mods(o, ('TRIANGULATE', {})); ativo(o); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.004, area_weight=.0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+        mods(o, ('TRIANGULATE', {})); ativo(o); o.data.uv_layers.active = o.data.uv_layers.new(name='forno'); o.data.uv_layers['forno'].active_render = True; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(62), island_margin=.004, area_weight=.0, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
         print(s.nome, 'tris', len(o.data.polygons), 'verts', len(o.data.vertices)); A = {}
         for k, t in (('COR', tam), ('LUZ', luz)):
             im = bpy.data.images.new(k, t, t); im.colorspace_settings.name = 'sRGB'
