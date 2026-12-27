@@ -68,6 +68,18 @@ A fila do TikTok está com 10 posts. Os vídeos em português já estão enviado
 | 21-armadilheiro | 6b31287a974f2de7a8f9edab |
 | 22-corrompido | 6b31287ad30e6972f3125506 |
 
+YouTube, em inglês com a voz copiada (marca de IA ligada, 18h, mesmas datas; texto igual ao da semana 2). Também entram pela tarefa de 08/01:
+
+| Vídeo en | Arquivo no Buffer |
+| --- | --- |
+| 16-navegador-2 | 6b312e985f8e78542d8ecb08 |
+| 17-maquinista | 6b312e998ecc7cccc5618be9 |
+| 18-necromante | 6b312e992e3fff490bfb5f5f |
+| 19-assassino | 6b312e99a4282a85cc79ea87 |
+| 20-mago | 6b312e9af18b2803f4dbd606 |
+| 21-armadilheiro | 6b312e9a2e3fff490bfb5f60 |
+| 22-corrompido | 6b312e9a5f8e78542d8ecb0c |
+
 ## Antes de gravar
 
 - Os despertares só aparecem com o nível certo (10, 17, 24 e 30): gravar com o nível do golpe e escrever o nível na tela.

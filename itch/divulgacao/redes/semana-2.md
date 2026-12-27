@@ -36,11 +36,11 @@ YouTube, em inglês com a voz copiada (marca de IA ligada). Agendados: 8-quatro-
 
 | Vídeo en | Arquivo no Buffer |
 | --- | --- |
-| 10-selvagem | 6b3121b25f8e78542d8eb4de |
+| 10-selvagem | 6b312e988ecc7cccc5618be8 |
 | 11-arqueiro | 6b3121b2d30e6972f31249ce |
 | 12-guardiao | 6b3121b35f8e78542d8eb4df |
 | 13-disciplinado | 6b3121b3f18b2803f4dbbfa7 |
-| 14-berserk | 6b3121b33f34ab12282f6d85 |
+| 14-berserk | 6b312e98c92a1dcc33208728 |
 
 Texto do YouTube: título na primeira linha, depois "Fall With Honor is a free action RPG I'm making. It runs in your browser, on PC or
 phone, nothing to install." e "Play: https://beuworf.itch.io/fall-with-honor", e por fim #indiegame #actionrpg #browsergame.
