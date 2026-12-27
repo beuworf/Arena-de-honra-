@@ -18,6 +18,19 @@ entram quando os primeiros saírem.
 | dom 10/01 | 13-disciplinado | One sword, no shield (65) | Uma espada, nenhum escudo, nenhum medo. Encara? #jogoindie #rpg #espada | One right move and they are done |
 | seg 11/01 | 14-berserk | Berserk (33) | Não irrite o Berserk #jogoindie #rpg #berserker | Do not make him angry |
 
+## Situação no Buffer (27/12)
+
+O dono gravou as 7 narrações e aprovou os vídeos e as datas do TikTok em 27/12. Agendados: 8-quatro-modos (post 6b311833d03096894387b5c5) e
+9-lendarios (post 6b3118353e18cd5004b34e29). Já enviados ao Buffer, esperando vaga na fila (tarefa agendada para 01/01 às 19h20):
+
+| Vídeo pt | Arquivo no Buffer |
+| --- | --- |
+| 10-selvagem | 6b31183c2e3fff490bfb38ab |
+| 11-arqueiro | 6b31183d8ecc7cccc561653d |
+| 12-guardiao | 6b31183da4282a85cc79c408 |
+| 13-disciplinado | 6b31183dd30e6972f31239ab |
+| 14-berserk | 6b31183df18b2803f4dbaf5e |
+
 ## Narração em português (para o dono gravar, uma pausa entre as frases)
 
 **8-quatro-modos:** Quatro jeitos de jogar. / Sozinho, contra a horda. / Com os amigos, na mesma sala. / Dois contra dois. / Ou todos contra todos, até a morte. / Qual é o seu?
