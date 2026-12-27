@@ -1,12 +1,16 @@
-# narração dos vídeos: python narrar.py <pt|en> <voz> [vídeo...]   (Kokoro, voz de código aberto; KOKORO=pasta com model.onnx e voices.bin)
-import sys,os,numpy as np,soundfile as sf
-from kokoro_onnx import Kokoro
+# narração dos vídeos: python narrar.py <pt|en> <voz> [vídeo...]   (voz 'dono' = falas do clonar.py na pasta FALAS; outra = Kokoro, voz de código aberto, KOKORO=pasta com model.onnx e voices.bin)
+import sys,os,hashlib,subprocess as sp,numpy as np,soundfile as sf
 from roteiro import V,FIM,FALA
-D=os.path.dirname(os.path.abspath(__file__));K=os.environ['KOKORO'];lg,vz=sys.argv[1:3];li=0 if lg=='pt' else 1;alvo=sys.argv[3:] or list(V)
-k=Kokoro(K+'/model.onnx',K+'/voices.bin');os.makedirs(f'{D}/txt/{lg}',exist_ok=True)
+D=os.path.dirname(os.path.abspath(__file__));lg,vz=sys.argv[1:3];li=0 if lg=='pt' else 1;alvo=sys.argv[3:] or list(V)
+dono=vz=='dono'
+if not dono:from kokoro_onnx import Kokoro;K=os.environ['KOKORO'];k=Kokoro(K+'/model.onnx',K+'/voices.bin')
+os.makedirs(f'{D}/txt/{lg}',exist_ok=True)
+def clone(t,vel):   # tira o silêncio das pontas e acelera sem mudar o tom
+    r=sp.run(['ffmpeg','-v','error','-i',f"{os.environ['FALAS']}/{lg}_{hashlib.md5(t.encode()).hexdigest()[:10]}.wav",'-af',f'highpass=f=80,atempo={vel:.3f}','-ar','24000','-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout
+    return np.frombuffer(r,np.float32).copy(),24000
 def diz(t,vel):
-    a,sr=k.create(t,voice=vz,speed=vel,lang='pt-br' if li==0 else 'en-us');i=np.flatnonzero(np.abs(a)>.012)
-    return (a[max(0,i[0]-480):i[-1]+1900],sr) if len(i) else (a,sr)
+    a,sr=clone(t,vel) if dono else k.create(t,voice=vz,speed=vel,lang='pt-br' if li==0 else 'en-us')
+    e=np.sqrt(np.convolve(a**2,np.ones(480)/480,'same'));i=np.flatnonzero(e>max(.008,e.max()*.05));return a[max(0,i[0]-300):i[-1]+1200],sr
 for v in alvo:
     c=V[v];ini=np.cumsum([0]+[x[2] for x in c['cor']]);tot=ini[-1]+FIM;L=FALA[v];out=np.zeros(int(tot*24000)+1,np.float32);fim=0
     for j,f in enumerate(L):

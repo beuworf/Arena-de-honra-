@@ -20,6 +20,15 @@ KOKORO=<pasta> ve/bin/python narrar.py pt pm_alex            # ou pf_dora, pm_sa
 KOKORO=<pasta> ve/bin/python narrar.py en am_michael 3-classes
 ```
 
+Com a voz do dono (ele autorizou em 27/12, para os vídeos do jogo; a gravação e as falas geradas nunca vão para o repositório):
+
+```
+# outro venv: pip install chatterbox-tts sherpa-onnx "setuptools<81"; modelos do Hugging Face (ResembleAI) em $CHATTER e o
+# sherpa-onnx-whisper-small (GitHub do sherpa-onnx) em $OUVIDO; referência = 20 s de fala, sem chiado
+CHATTER=<pasta> OUVIDO=<pasta> vc/bin/python clonar.py pt ref.wav <falas>   # ~50 s por fala; pula as já feitas
+FALAS=<falas> ve/bin/python narrar.py pt dono                               # depois, montar.py
+```
+
 - Falas em `FALA`, no `roteiro.py`. "Bersérk" está escrito assim para a voz falar certo. A voz (Kokoro, Apache 2.0) é de computador:
   marque `isAiGenerated` no post. ElevenLabs no plano grátis não serve: não permite uso comercial.
 - `cenas.js`: as cenas. `k0` a `k13` classes, `v*` inimigos voando, `b1` a `b8` chefes, `x*` heróis do passado,
