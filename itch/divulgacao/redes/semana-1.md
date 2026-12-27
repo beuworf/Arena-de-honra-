@@ -70,6 +70,11 @@ Troca feita pelo dono no YouTube Studio (o Buffer não edita o que já saiu). De
 
 ## Vídeos antigos do TikTok
 
+Conferido em 27/12: YouTube com os 13 títulos certos; TikTok com os 9 vídeos fora do tema privados. Falta no TikTok (até 01/01):
+7723392849005268230 está com a legenda de outro vídeo ("Qual herói você vai ser?"); 7723391318143028532 saiu com `#jogoindiedie #rpgg`;
+7723392917116685586 (Berserk) aparece como indisponível fora do Brasil, ver no aplicativo. As legendas de 7723392490329345286 e
+7723392934573296902 foram trocadas entre si, sem problema: as duas servem.
+
 Troca feita pelo dono no aplicativo. Guias não oficiais dizem que a legenda só muda até 7 dias depois do post, uma vez por dia:
 para estes, até 01/01/2027.
 
