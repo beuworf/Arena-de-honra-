@@ -1,6 +1,7 @@
-# Semanas 3 e 4: rascunho (12/01/2027 em diante)
+# Semanas 3 e 4 (12/01/2027 em diante)
 
-RASCUNHO: o dono ainda não aprovou temas, textos nem datas. Nada foi gravado ou agendado.
+Semana 3: temas, ordem e textos aprovados pelo dono em 27/12/2026; as cenas são todas gravadas de novo no jogo atual (dos vídeos antigos só vem o roteiro). Os vídeos prontos ainda precisam do "sim" dele antes de ir para o TikTok.
+Semana 4: RASCUNHO, sem aprovação.
 
 Base: os 23 vídeos antigos que o dono pôs no Google Drive em 27/12 (14 classes, 3 promos, shorts e trailers). Cada vídeo de classe tem
 frase de abertura, 4 a 5 golpes com os botões na tela, um despertar com o nível e o logo. As frases de abertura abaixo são as dele,

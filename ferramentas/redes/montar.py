@@ -7,8 +7,14 @@ os.makedirs(f'{D}/txt/{lg}',exist_ok=True);os.makedirs(f'{D}/pronto/{lg}',exist_
 CSS='''@font-face{font-family:Cz;src:url(file://%s/fontes/Cinzel-Black.ttf)}@font-face{font-family:Al;src:url(file://%s/fontes/AlegreyaSans-ExtraBold.ttf)}*{margin:0}body{width:1080px;height:1920px;position:relative;font-family:Cz;text-align:center;color:#fff3dc;background:transparent}
 .t{position:absolute;left:70px;right:70px;top:300px;line-height:1.12;white-space:pre-line;-webkit-text-stroke:14px #15100c;paint-order:stroke fill;text-shadow:0 8px 22px rgba(0,0,0,.55)}
 .p{position:absolute;left:60px;right:60px;top:205px;font-size:66px;color:#ffcf6b;-webkit-text-stroke:12px #15100c;paint-order:stroke fill}
+/* botões do golpe (bt) e despertar (nv) do corte */
+.c{position:absolute;left:0;right:0;top:1270px;display:flex;justify-content:center;align-items:center;gap:20px}.c s{text-decoration:none;box-sizing:border-box;width:112px;height:112px;border-radius:50%%;background:#1d1714;border:7px solid #15100c;box-shadow:inset 0 0 0 5px currentColor,0 8px 20px rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center}.c svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}.c em{font:900 60px Al;color:#ffe3ae;-webkit-text-stroke:10px #15100c;paint-order:stroke fill}
+.g{position:absolute;left:60px;right:60px;top:1400px;font-size:58px;color:#ffcf6b;-webkit-text-stroke:12px #15100c;paint-order:stroke fill}
 .f{position:absolute;inset:0;background:rgba(14,9,8,.62)}.f img{position:absolute;left:140px;top:560px;width:800px}.f b{white-space:pre-line;position:absolute;left:60px;right:60px;top:985px;font-size:74px;line-height:1.1;font-weight:400}.f i{position:absolute;left:0;right:0;top:1190px;font:400 52px Al;color:#ffe3ae}.f u{position:absolute;left:0;right:0;top:1262px;font:400 50px Al;color:#fff;text-decoration:none}'''%(D,D)
 jobs=[]
+# símbolos dos botões: o ○, t △, s □, x ✕; '-' = pausa; H = segurar; '+' = mais
+BS={'o':('#ff8a7a','<circle cx=27 cy=27 r=20 />'),'t':('#7fe0a8','<path d="M27 8 47 43H7z"/>'),'s':('#f0a0d8','<path d="M10 10H44V44H10z"/>'),'x':('#8fc0ff','<path d="M11 11 43 43M43 11 11 43"/>')}
+def botoes(q):return '<div class="c">'+''.join('<s style="color:%s"><svg viewBox="0 0 54 54">%s</svg></s>'%BS[k] if k in BS else '<em>%s</em>'%{'-':'…','H':['segura','hold'][li],'+':'+'}[k] for k in q)+'</div>'
 def fs(t,mx=104):return min(mx,int(1380/max(len(x) for x in t.split('\n'))))
 for v in alvo:
     c=V[v];ult=None
@@ -18,6 +24,8 @@ for v in alvo:
         if t=='':t=ult
         ult=t;top=''
         if c.get('topo'):top='<div class="p">%s</div>'%html.escape(c['topo'][li])
+        if i in c.get('nv',{}):top='<div class="p">%s</div>'%html.escape(c['nv'][i][li])   # despertar: ('Nível 30 · Sobrecarga','Level 30 · Overload')
+        if i in c.get('bt',{}):q=c['bt'][i];top+=botoes(q[0])+'<div class="g">%s</div>'%html.escape(q[1+li])   # golpe: ('oot','Estocada Letal','Lethal Thrust')
         jobs.append((f'{D}/txt/{lg}/{v}_{i}.png',top+'<div class="t" style="font-size:%dpx">%s</div>'%(fs(t,112 if c.get('topo') else 104),html.escape(t))))
     f=c['fim'][li];jobs.append((f'{D}/txt/{lg}/{v}_fim.png','<div class="f"><img src="file://'+RP+'/itch/promo/logo.png"><b style="font-size:%dpx">%s</b><i>%s</i><u>beuworf.itch.io</u></div>'%(fs(f,84),html.escape(f),['Jogue de graça no navegador','Play free in your browser'][li])))
 json.dump([[a,'<style>'+CSS+'</style>'+b] for a,b in jobs],open(f'{D}/txt/{lg}_{alvo[0]}.json','w'))

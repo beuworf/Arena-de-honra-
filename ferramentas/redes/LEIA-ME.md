@@ -42,3 +42,6 @@ leva a marca de IA; com fala copiada, leva. Com `dono`, o `narrar.py` passa o tr
 - Brunilda (`b1`), Jack (`b6`) e Nicolau (`b7`) usam `espera` (e `carga`) para o modelo 3D baixar antes; sem isso aparecem como boneco de blocos.
 - `bruto/`, `pronto/` e `txt/` não vão para o repositório (são grandes e podem ser refeitos).
 - Letras: Cinzel e Alegreya Sans, licença SIL Open Font License 1.1 (Google Fonts).
+  Opções por corte: `bt` = botões do golpe com o nome (`{1:('oot','Estocada Letal','Lethal Thrust')}`), `nv` = linha do despertar no alto.
+- Vídeo do navegador: `node nav.js pc ctl cel` grava o jogo com HUD e comandos de verdade (teclado, controle, toque) e
+  `node moldura.js abre pc ctl cel nada` põe essas gravações na janela do navegador ou no celular, com as teclas acendendo (`nv_*.mp4`).

@@ -129,3 +129,43 @@ M.z2=gp(2,4,'ooo',{});
 M.z3=gp(2,1,'ot.',{gira:-.22,d:6.6});
 M.z4=gp(2,4,'oo-o',{d:6.4,gira:-.2});
 M.z5=gp(2,1,'oot',{gira:-.22});
+
+// ==== semana 3 ====
+// vez(f, código): roda uma vez no quadro f (dentro do act)
+const vez=(...L)=>'if(s_==0){'+L.map(([f,c])=>`if(f==${f}){${c}}`).join('')+'}';
+const PT=(a,d)=>`p.x+Math.sin(${F}+(${a}))*${d},p.z+Math.cos(${F}+(${a}))*${d}`;      // ponto à frente do herói: ângulo e distância
+// Maquinista
+M.u1=POSE(12,3,'cKT',14,{d:5.2,h:1.3,f:85,pre:24,ini:`mqClear();MQ.pc=99;p.f=${A};mqPlace(1,${PT(-.95,2.3)});mqPlace(0,${PT(.55,2.6)});`+arco(14,9,['n','r','n','b'],12,1.5)});
+M.u2=gp(12,3,'.',{d:7.6,h:3,f:100,ini:'mqClear();MQ.pc=99;'+arco(16,8,['n','r','n','b'],30,1.8),act:vez([4,`p.ga='cKT';mqPlace(1,${PT(-.7,2.4)})`],[24,`p.ga='cKT';mqPlace(0,${PT(.1,2.6)})`],[44,`p.ga='cKT';mqPlace(2,${PT(.85,2.4)})`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+M.u3=gp(12,3,'.',{d:7,h:2.4,f:100,gira:-.2,ini:'mqClear();MQ.pc=99;'+arco(12,5,['n','r','n','b'],40,1.6),act:vez([5,`p.ga='cKT';mqPlace(8,${PT(0,2.2)})`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`const g=MCS.find(c=>c.t=='G');return g?[(g.x*1.5+p.x)/2.5,1.3,(g.z*1.5+p.z)/2.5]:[p.x,1.2,p.z]`});
+M.u4=gp(12,3,'.',{d:8,h:3.2,f:110,ini:`mqClear();MQ.pc=99;mqPlace(1,${PT(-.8,2.5)});mqPlace(0,${PT(0,2.7)});mqPlace(2,${PT(.8,2.5)});`+arco(20,5.4,['n','n','r','n','b'],60,2.2),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+// Necromante
+M.c1=POSE(9,8,'kSummon',10,{d:4.6});
+M.c2=gp(9,8,'.',{gira:-.12,an:.2,d:7,h:2.6,f:100,ini:arco(12,7,['n','r','n','b'],30,1.7),act:vez([4,"nPress('z')"],[26,"p.f-=.7;nPress('m')"],[48,"p.f+=1.2;nPress('s')"])+`if(s_==0){J.x=J.z=0;if(f<3||f>60)p.f=${F}}`});
+M.c3=gp(9,8,'.',{d:6.6,h:1.7,f:95,an:.15,gira:-.15,pre:6,ini:arco(9,5.5,['n','r','n'],30,1.6),act:vez([2,`p.ga='kSummon';dogSummon();TM.forEach(m=>{m.x=p.x+Math.sin(${F}+.5)*2;m.z=p.z+Math.cos(${F}+.5)*2;m.t=4.9})`],[12,`dogSummon();const m=TM[TM.length-1];m.x=p.x+Math.sin(${F}-.6)*2;m.z=p.z+Math.cos(${F}-.6)*2;m.t=4.9`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+M.c4=gp(9,8,'.',{d:9,h:2.6,f:110,an:.2,gira:-.12,ini:`for(const k of['z','m','s'])nPress(k);`+arco(14,6,['n','r','n','b'],20,1.8),pre:50,act:vez([6,"p.ga='kSummon';vultSummon()"])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:'return[p.x,1.7,p.z]'});
+// Assassino
+M.o1=gp(5,8,'.',{d:6.4,h:2,f:80,an:.25,ini:CORRE(6,7,['n','r','n','b'],8,.9),act:`if(s_==0&&f==10){p.f=p.dir=${F};J.x=Math.sin(${F});J.z=Math.cos(${F});dodge()}`+COMBO('ot').replace('if(f==0)','if(f==22)').replace('G_.nx=6','G_.nx=22').replace('if(f>=','if(f>21&&f>=')});
+M.o2=gp(5,8,'tt.',{d:5.8,f:85,an:.2,gira:-.15,ini:arco(9,4,['n','r','n','b'],22,2)});
+M.o3=gp(5,8,'oot.to.',{d:5.8,gira:-.22,f:95});
+M.o4=gp(5,8,'oo.oot',{d:6.6,f:110,esp2:3500,ini:arco(12,4.2,['n','r','n','n'],40,2.6)+';for(const e of E){e.mx=40;e.hp=8.5}'});
+// Mago: elemento + qual magia (0 □, 1 △, 2 ○)
+const mag=(...L)=>vez(...L.map(([f,e,k])=>[f,`if(el!=${e})setEl(${e});for(const c of['m0','m1','m2','cl'])CD[c]=0;pst=100;p.${['bs','bh','bl'][k]}=.2`]))+`if(s_==0){J.x=J.z=0;const [q]=G_.perto();if(q)p.f=Math.atan2(q.x-p.x,q.z-p.z)}`;
+const mg=(act,o)=>gp(6,6,'.',Object.assign({d:7,h:2.5,ini:arco(10,5,['n','r','n','b'],16,1.7),act},o));
+M.y1=mg(mag([3,0,0],[16,0,1],[42,0,2]),{f:75});
+M.y2=mg(mag([3,1,1],[26,1,2],[46,1,0]),{f:75,fase:7,gira:-.2,ini:arco(10,4,['n','r','n','b'],16,1.9)});
+M.y3=mg(mag([3,2,0],[12,2,2],[36,2,1],[50,2,2]),{f:75,fase:8,an:.2,gira:-.12,ini:arco(10,2.9,['n','r','n','b'],16,2.2)});
+M.y4=mg(mag([3,3,0],[30,3,1]),{f:80,fase:5,d:7.6,gira:-.2});
+M.y5=mg(mag([4,0,0],[24,1,0],[50,0,1],[74,1,0]),{f:110,d:7.6,h:2.8,ini:arco(14,5.4,['n','r','n','b'],45,1.8)});
+// Armadilheiro
+M.r1=gp(13,7,'.',{d:7,h:2.5,f:90,pre:12,ini:`TRS.ch=3;for(const [s,a,d] of [[0,-.3,3.2],[7,.25,3],[1,.02,4.6]]){const x=p.x,z=p.z;TRS.ch=3;TRS.sel=s;p.x+=Math.sin(${F}+a)*d;p.z+=Math.cos(${F}+a)*d;trPlant();p.x=x;p.z=z}`+arco(10,8.5,['n','r','n','b'],8,.9),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`return[p.x+Math.sin(${F})*1.3,1,p.z+Math.cos(${F})*1.3]`});
+M.r2=gp(13,7,'ot.',{d:5.8,f:70,ini:arco(10,4,['n','r','n','b'],30,2)});
+M.r3=gp(13,2,'oot.',{d:6.2,f:80,gira:-.2});
+M.r4=gp(13,2,'.',{d:7.4,h:2.5,f:85,gira:-.12,ini:arco(14,6.2,['n','r','n','b'],14,1.6),act:vez([4,`TRS.pk=0;TRS.sel=5;p.f=${F};const x=p.x,z=p.z;p.x+=Math.sin(${F})*2.6;p.z+=Math.cos(${F})*2.6;trPlant();p.x=x;p.z=z`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`return[p.x+Math.sin(${F})*1.4,1.1,p.z+Math.cos(${F})*1.4]`});
+M.r5=gp(13,7,'.',{d:9,h:2.8,f:90,gira:-.1,an:.75,ini:'G_.px=p.x;G_.pz=p.z;'+arco(10,3.6,['n','r','n'],10,1.6),act:vez([6,`p.f=p.dir=${F}+Math.PI*.72;J.x=Math.sin(p.f);J.z=Math.cos(p.f);dodge();p.dv=9`],[14,`J.x=J.z=0`])+`if(s_==0&&f>20){const [q]=G_.perto();if(q)p.f=Math.atan2(q.x-p.x,q.z-p.z)}`,alvo:`return[(G_.px+p.x)/2,1,(G_.pz+p.z)/2]`});
+// Corrompido
+M.w1=POSE(10,8,'mAngry',12,{d:3.6,h:1.35,alvo:'return[p.x,1.45,p.z]'});
+M.w2=gp(10,8,'.',{d:6.8,h:2.2,an:.5,gira:-.18,f:90,ini:arco(10,7.5,['n','r','n','r'],20,1),act:`if(s_==0){J.x=J.z=0;pst=100;if(f==0)p.f=${F}-.45;K.KeyL=f>5&&f<80?1:0}`,alvo:`return[p.x+Math.sin(${F}),1.3,p.z+Math.cos(${F})]`});
+M.w3=gp(10,8,'t..oo.',{an:.2,gira:-.12,d:7,f:90,ini:arco(9,5.4,['n','r','n','b'],14,1.6)});
+M.w4=gp(10,8,'.',{an:.2,gira:-.12,d:8.6,h:2.2,f:115,ini:arco(12,4.6,['n','r','n','b'],26,2),act:vez([8,'giantOn()'])+COMBO('ooo.',4,34),alvo:'return[p.x,.6+1.05*(p.gs||1),p.z]'});
+M.w5=gp(10,8,'.',{d:10,h:2.6,f:90,an:.5,gira:-.15,pre:70,ini:arco(12,7.5,['n','r','n','b'],30,1.2)+';giantOn()',act:`if(s_==0){J.x=J.z=0;pst=100;if(f==0)p.f=${F}-.4;K.KeyL=f>5&&f<80?1:0}`,alvo:`return[p.x+Math.sin(${F})*1.8,2.2,p.z+Math.cos(${F})*1.8]`});
