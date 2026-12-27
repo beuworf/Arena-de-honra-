@@ -42,9 +42,18 @@ V={
  ('a3',.4,2.8,'Cria a sala\ne passa o código\nde 4 números','Make a room,\nshare the\n4-digit code'),
  ('a1',2.2,1.1,'Sem ninguém agora?\nO jogo manda aliados','No friends online?\nBring AI allies'),('a2',2.0,1.3,'','')],
  fim=('Chama a galera','Bring your friends')),
+'15-chegada':dict(mus='mus_chefe',t0=0,cor=[
+ ('h1',.4,2.6,None,None),
+ ('h2',.5,2.5,'Sozinho...\nde novo.','Alone...\nagain.'),
+ ('h3',.2,3.0,'Ei. Olha pra\nesquerda.','Hey. Look to\nyour left.')]+[('p%d'%w,.12,1.0 if w!=1 else 1.2,*NC[w].split('|')) for w in(1,2,3,4,5,6,8,9,10,11,12,13)]+[
+ ('h5',.2,3.6,'Agora sim.\nCom honra...','Now we fall\nwith honor...'),
+ ('h6',.2,2.1,'ATACAR!','CHARGE!')],
+ sons=[(0,.3,'boss',.9),(1,.35,'parry',.5),(2,.3,'spell',.9),(2,1.6,'heavy',.5)]+[(i,.02,'spell',.65) for i in range(3,15)]+[(i,.5,['heavy','swing','parry'][i%3],.4) for i in range(3,15)]+[(15,.9,'boss',.6),(16,.1,'boss',1.),(16,1.1,'parry',.7),(16,1.3,'heavy',.8),(16,1.5,'hit',.8),(16,1.65,'crit',.8),(16,1.8,'parry',.7),(16,1.95,'heavy',1.)],
+ fim=('Qual dessas\né você?','Which one\nare you?')),
 }
 # Narração: (corte em que a fala começa, pt, en); corte = quantidade de cortes -> cartão do final. Quem gera é o narrar.py
 FALA={
+'15-chegada':[(1,'Sozinho... de novo.','Alone... again.'),(2,'Ei. Olha pra esquerda.','Hey. Look to your left.'),(15,'Agora sim. Com honra...','Now we fall with honor...'),(16,'Atacar!','Charge!'),(17,'Qual dessas é você?','Which one are you?')],
 '1-navegador':[(0,'Fiz um RPG que roda no navegador.','I made this RPG, and it runs in your browser.'),(1,'São catorze classes,','Fourteen classes.'),(3,'oito chefes finais,','Eight final bosses.'),(4,'dá pra jogar com os amigos,','Play it with friends,'),(5,'e até derrubar a vila inteira.','or knock down the whole village.'),(6,'Sem instalar nada.','Nothing to install.'),(7,'E aí, você consegue passar da primeira fase?','Can you beat the first stage?')],
 '2-derruba-a-vila':[(0,'A missão é salvar a vila.','Your job: save the village.'),(1,'Mas dá pra derrubar tudo.','But you can tear it all down.'),(2,'Casa por casa.','House by house.'),(3,'Os templos também.','Temples too.'),(4,'E ainda tem conquista por isso.',"There's even an achievement for it."),(5,'E aí, salvar ou derrubar?','So, save it, or wreck it?')],
 '3-classes':[(i,*n.replace('Berserk|','Bersérk|').split('|')) for i,n in enumerate(NC)]+[(14,'Qual é a sua? Comenta aí!','Which one are you?')],

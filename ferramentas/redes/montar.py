@@ -39,6 +39,8 @@ def run(v):
         for f,s,vg in json.load(open(f'{D}/bruto/{cena}.json')):
             q=f/30-t0
             if 0<=q<du-.05 and s in SX and q-last.get(s,-1)>.1:last[s]=q;ev.append((T+q,random.choice(SX[s]),VO.get(s,.6)))
+        for j,q,k_,g in c.get('sons',[]):   # sons postos à mão no roteiro: (corte, segundo, som, volume)
+            if j==i:ev.append((T+q,random.choice(SX[k_]),g))
         T+=du
     m=len(c['cor']);cena,t0,du=c['cor'][-1][:3];ini=max(.1,t0+du-.1)
     inp+=['-ss',str(max(0,t0)),'-t','1.2','-i',f'{D}/bruto/{cena}.mp4','-loop','1','-t',str(FIM),'-i',f'{D}/txt/{lg}/{v}_fim.png']

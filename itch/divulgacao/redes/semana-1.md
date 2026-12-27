@@ -3,7 +3,8 @@
 Sete vídeos verticais gravados na versão 1226l, cada um em duas versões: **pt** para o TikTok e **en** para
 o YouTube. Um por dia. TikTok às 19h e YouTube às 18h (horário de Brasília).
 
-**Situação em 26/12, 21h48:** os 14 posts estão agendados no Buffer, para sair sozinhos.
+**Situação em 27/12, 8h50:** os 16 posts estão agendados no Buffer, para sair sozinhos. TikTok com a voz gravada do dono; YouTube com a
+voz clonada, marcado como conteúdo de IA.
 
 **Versão no itch:** em 26/12 o dono confirmou a 1226k, que já cobre o vídeo 4 (31/12). O vídeo 7 (03/01) mostra a
 1226l: o zip precisa subir até domingo, 03/01, às 18h; senão, mudar a data dos dois posts no Buffer.
@@ -22,6 +23,13 @@ com `ferramentas/redes/`.
 | sex 01/01 | 5-com-amigos | Marca o amigo que ia morrer primeiro #jogoindie #jogarcomamigos #coop #jogosdenavegador |
 | sáb 02/01 | 6-oito-chefes | 8 chefes finais. Até qual você chega? Link na bio #jogoindie #bossfight #rpg #indiegame |
 | dom 03/01 | 7-voando | Refiz o jeito que os inimigos apanham. Qual classe bate mais forte? #gamedev #jogoindie #indiedev #rpg |
+
+## TikTok pessoal do dono (@brunos.santos3)
+
+| Dia | Vídeo | Legenda |
+| --- | --- | --- |
+| ter 29/12, 20h30 | 1-navegador | Fui eu que fiz esse jogo 😅 Roda no navegador, até no celular, de graça. Joga e me conta até onde você chegou. (...) |
+| sáb 02/01, 14h | 5-com-amigos | Quem aí joga comigo? Marca o amigo que ia morrer primeiro. (...) |
 
 ## YouTube Shorts (@Beuworf), versão en
 
