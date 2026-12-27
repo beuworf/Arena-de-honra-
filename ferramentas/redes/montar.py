@@ -46,7 +46,8 @@ def run(v):
     inp+=['-ss',str(max(0,t0)),'-t','1.2','-i',f'{D}/bruto/{cena}.mp4','-loop','1','-t',str(FIM),'-i',f'{D}/txt/{lg}/{v}_fim.png']
     fl.append(f"[{n}:v]setpts=PTS-STARTPTS,fps=30,gblur=sigma=16,scale=1080:1920,setsar=1,tpad=stop_mode=clone:stop_duration=4,trim=0:{FIM}[fb];[{n+1}:v]fps=30,format=rgba,fade=t=in:st=0:d=0.2:alpha=1[ft];[fb][ft]overlay=0:0:shortest=1,trim=0:{FIM},setpts=PTS-STARTPTS[s{m}]");n+=2
     TT=T+FIM;fl.append(''.join(f'[s{i}]' for i in range(m+1))+f'concat=n={m+1}:v=1:a=0,format=yuv420p[v]')
-    inp+=['-ss',str(c['t0']),'-t',str(TT),'-i',SN+c['mus']+'.mp3'];fl.append(f"[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume=.62,afade=t=in:d=0.08,afade=t=out:st={TT-1.0:.2f}:d=1.0[mu]");n+=1
+    mv=c.get('vol','.62')   # volume da música: número ou conta do ffmpeg em t (segundos)
+    inp+=['-ss',str(c['t0']),'-t',str(TT),'-i',SN+c['mus']+'.mp3'];fl.append(f"[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume='{mv}':eval=frame,afade=t=in:d=0.08,afade=t=out:st={TT-1.0:.2f}:d=1.0[mu]");n+=1
     ev=ev[:110];arqs=sorted({e[1] for e in ev});ix={}
     for a in arqs:inp+=['-i',SN+a+'.mp3'];ix[a]=n;n+=1
     cn={a:sum(e[1]==a for e in ev) for a in arqs}
