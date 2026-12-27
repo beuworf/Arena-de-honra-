@@ -51,7 +51,10 @@ def run(v):
     for a in arqs:fl.append(f"[{ix[a]}:a]aresample=44100,aformat=channel_layouts=stereo,asplit={cn[a]}"+''.join(f'[{a}_{j}]' for j in range(cn[a])))
     us={a:0 for a in arqs};L=[]
     for j,(q,a,vo) in enumerate(ev):fl.append(f'[{a}_{us[a]}]volume={vo},adelay={int(q*1000)}:all=1[e{j}]');us[a]+=1;L.append(f'[e{j}]')
-    fl.append('[mu]'+''.join(L)+f'amix=inputs={len(L)+1}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.2:LRA=9,aresample=44100[a]')
+    vz=f'{D}/txt/{lg}/{v}_voz.wav';mix='[mu]'+''.join(L)+f'amix=inputs={len(L)+1}:normalize=0:duration=first'
+    if os.path.exists(vz):   # com narração (narrar.py): música e sons abaixam sozinhos embaixo da voz
+        inp+=['-i',vz];fl.append(mix+f",volume=.6[fu];[{n}:a]aresample=44100,aformat=channel_layouts=stereo,highpass=f=80,acompressor=threshold=.12:ratio=3:attack=5:release=80,volume=2.6,apad,asplit[va][vb];[fu][va]sidechaincompress=threshold=.03:ratio=5:attack=15:release=260[fd];[fd][vb]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.2:LRA=9,aresample=44100[a]");n+=1
+    else:fl.append(mix+',loudnorm=I=-14:TP=-1.2:LRA=9,aresample=44100[a]')
     out=f'{D}/pronto/{lg}/{v}.mp4';open(f'{D}/txt/{lg}_{v}.fc','w').write(';\n'.join(fl))
     sp.run(['ffmpeg','-loglevel','error','-y',*inp,'-filter_complex_script',f'{D}/txt/{lg}_{v}.fc','-map','[v]','-map','[a]','-map_chapters','-1','-map_metadata','-1','-t',f'{TT:.2f}','-c:v','libx264','-preset','fast','-crf','22','-maxrate','8M','-bufsize','12M','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','160k','-movflags','+faststart',out],stderr=open(f'{D}/txt/erro.txt','w')).returncode and sys.exit(open(f'{D}/txt/erro.txt').read()[:900])
     print(lg,v,f'{TT:.1f}s',f'{os.path.getsize(out)/1e6:.1f} MB',len(ev),'sons',flush=True)

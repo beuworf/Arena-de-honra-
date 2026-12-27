@@ -43,3 +43,13 @@ V={
  ('a1',2.2,1.1,'Sem ninguém agora?\nO jogo manda aliados','No friends online?\nBring AI allies'),('a2',2.0,1.3,'','')],
  fim=('Chama a galera','Bring your friends')),
 }
+# Narração: (corte em que a fala começa, pt, en); corte = quantidade de cortes -> cartão do final. Quem gera é o narrar.py
+FALA={
+'1-navegador':[(0,'Fiz um RPG que roda no navegador.','I made this RPG, and it runs in your browser.'),(1,'São catorze classes,','Fourteen classes.'),(3,'oito chefes finais,','Eight final bosses.'),(4,'dá pra jogar com os amigos,','Play it with friends,'),(5,'e até derrubar a vila inteira.','or knock down the whole village.'),(6,'E não precisa instalar nada.','Nothing to install.'),(7,'Você passa da primeira fase?','Can you beat the first stage?')],
+'2-derruba-a-vila':[(0,'A missão é salvar a vila.','Your job: save the village.'),(1,'Mas dá pra derrubar tudo.','But you can tear it all down.'),(2,'Casa por casa.','House by house.'),(3,'Os templos também.','Temples too.'),(4,'E ainda tem conquista por isso.',"There's even an achievement for it."),(5,'E aí, salvar ou derrubar?','So, save it, or wreck it?')],
+'3-classes':[(i,*n.replace('Berserk|','Bersérk|').split('|')) for i,n in enumerate(NC)]+[(14,'Qual é a sua? Comenta aí!','Which one are you?')],
+'4-herois-mortos':[(0,'Eles já foram heróis.','They used to be heroes.'),(1,'E lutam com as mesmas classes que você.','Now they fight with your own classes.'),(3,'Quanto mais pontos você faz, mais deles aparecem.','The more you score, the more of them show up.'),(4,'Você encara?','Would you face them?')],
+'5-com-amigos':[(0,'Marca o amigo que ia morrer primeiro!','Tag the friend who would die first!'),(1,'Ninguém precisa instalar nada.','Nobody has to install anything.'),(2,'Cria a sala, e passa o código.','Make a room, and share the code.'),(3,'Sem ninguém agora? O jogo manda aliados.','No friends online? Bring AI allies.'),(5,'Chama a galera!','Bring your friends!')],
+'6-oito-chefes':[(0,'Brunilda.','Brunhilda.'),(1,'O Cavaleiro Sombrio.','The Dark Knight.'),(2,'O Faraó.','The Pharaoh.'),(3,'As Sentinelas do Portão.','The Gate Sentinels.'),(4,'O Demônio do Castelo.','The Castle Demon.'),(5,'Nicolau, o Andarilho.','Nicholas, the Wanderer.'),(6,'Jack Geisel.','Jack Geisel.'),(7,'E Sepúlvia.','And Sepulvia.'),(8,'Até qual você chega?','How far can you get?')],
+'7-voando':[(0,'Mexi na reação dos inimigos.','I reworked how enemies get hit.'),(1,'Agora eles voam,','Now they fly,'),(2,'caem de costas, ou girando.','and land on their back, or spinning.'),(3,'E cada classe derruba de um jeito.','And every class hits differently.'),(6,'A atualização é de graça!','The update is free!')],
+}

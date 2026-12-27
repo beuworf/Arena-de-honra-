@@ -11,6 +11,17 @@ python3 montar.py pt                         # monta todos em pronto/pt
 python3 montar.py en 2-derruba-a-vila        # só um, em inglês
 ```
 
+Narração (opcional; rode antes do `montar.py`, que usa a voz se o arquivo existir e abaixa a música embaixo dela):
+
+```
+python3 -m venv ve && ve/bin/pip install kokoro-onnx soundfile
+# em $KOKORO: model.onnx e voices.bin, da página de versões do kokoro-onnx no GitHub (model-files-v1.0)
+KOKORO=<pasta> ve/bin/python narrar.py pt pm_alex            # ou pf_dora, pm_santa
+KOKORO=<pasta> ve/bin/python narrar.py en am_michael 3-classes
+```
+
+- Falas em `FALA`, no `roteiro.py`. "Bersérk" está escrito assim para a voz falar certo. A voz (Kokoro, Apache 2.0) é de computador:
+  marque `isAiGenerated` no post. ElevenLabs no plano grátis não serve: não permite uso comercial.
 - `cenas.js`: as cenas. `k0` a `k13` classes, `v*` inimigos voando, `b1` a `b8` chefes, `x*` heróis do passado,
   `d*` casas e templo caindo, `a*` aliados do computador, `l_*` itens lendários (escritas, ainda não gravadas).
   Campos: `w` classe, `fase`, `f` quadros (30 por segundo), `d`/`h` distância e altura da câmera, `gira` giro.
