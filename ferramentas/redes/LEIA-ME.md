@@ -25,7 +25,7 @@ Com a voz do dono (ele autorizou em 27/12, para os vídeos do jogo; a gravação
 ```
 # outro venv: pip install chatterbox-tts sherpa-onnx "setuptools<81"; modelos do Hugging Face (ResembleAI) em $CHATTER e o
 # sherpa-onnx-whisper-small (GitHub do sherpa-onnx) em $OUVIDO; referência = 20 s de fala, sem chiado
-CHATTER=<pasta> OUVIDO=<pasta> vc/bin/python clonar.py pt ref.wav <falas>   # ~50 s por fala; pula as já feitas
+CHATTER=<pasta> OUVIDO=<pasta> vc/bin/python clonar.py pt ref.wav <falas>   # ~50 s por fala; pula as já feitas; o limpa.py corta sobras de som no fim
 FALAS=<falas> ve/bin/python narrar.py pt dono                               # depois, montar.py
 ```
 

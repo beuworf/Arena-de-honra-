@@ -6,6 +6,7 @@ from safetensors.torch import load_file
 import soundfile as sf
 from chatterbox.mtl_tts import T3,T3Config,S3Gen,VoiceEncoder,MTLTokenizer,ChatterboxMultilingualTTS
 from roteiro import V,FALA
+from limpa import limpa
 torch.set_num_threads(int(os.environ.get('TH','4')));d=Path(os.environ['CHATTER']);lg,ref,out=sys.argv[1:4];nt=int((sys.argv[4:5] or ['4'])[0]);li=0 if lg=='pt' else 1
 nome=lambda t:hashlib.md5(t.encode()).hexdigest()[:10]
 tx=sys.argv[5:] or list(dict.fromkeys(f[1+li] for v in V for f in FALA[v]));tx=[t for t in tx if len(sys.argv)>5 or not os.path.exists(f'{out}/{lg}_{nome(t)}.wav')]
@@ -24,7 +25,7 @@ def nota(a,t):
 for t in tx:
     q=time.time();me=(-9,)
     for se in range(nt):
-        torch.manual_seed(11+se);a=m.generate(t.rstrip(',')+('.' if t[-1]==',' else ''),lg,exaggeration=.5,cfg_weight=.5 if li==0 else .3,temperature=.7).squeeze().numpy().astype(np.float32);n,o,du=nota(a,t)
+        torch.manual_seed(11+se);a=m.generate(t.rstrip(',')+('.' if t[-1]==',' else ''),lg,exaggeration=.5,cfg_weight=.5 if li==0 else .3,temperature=.7).squeeze().numpy().astype(np.float32);a=limpa(a,m.sr);n,o,du=nota(a,t)
         if n>me[0]:me=(n,o,du,a)
         if n>.97:break
     sf.write(f'{out}/{lg}_{nome(t)}.wav',me[3],m.sr);print(lg,nome(t),f'{me[0]:.2f} {me[2]:.1f}s x{se+1} {time.time()-q:.0f}s |',t,'|',me[1],flush=True)
