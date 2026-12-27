@@ -22,7 +22,7 @@ entram quando os primeiros saírem.
 
 **8-quatro-modos:** Quatro jeitos de jogar. / Sozinho, contra a horda. / Com os amigos, na mesma sala. / Dois contra dois. / Ou todos contra todos, até a morte. / Qual é o seu?
 
-**9-lendarios:** São vinte e oito itens lendários. / Dois foram pensados para cada classe. / Mas você só pode ter um. / Cada um muda o jeito de lutar. / Escolhe bem. / Qual você pegaria?
+**9-lendarios:** São vinte e oito itens lendários. / Dois foram pensados para cada classe. / Mas você só pode ter um. / Cada um muda o jeito de lutar. / Escolha bem. / Qual você pegaria?
 
 **10-selvagem:** O Selvagem nunca luta sozinho. / Ele e a fera caçam juntos. / Um derruba com a lança, / o outro não solta mais. / E ainda cai do céu em cima deles. / Você ia de Selvagem?
 
