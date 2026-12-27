@@ -52,17 +52,17 @@ V={
  fim=('Qual é o seu?','Which one is yours?')),
 '9-lendarios':dict(mus='mus_chefe',t0=6,cor=[
  ('l_ten',.4,2.1,'28 itens\nlendários','28 legendary\nitems'),
- ('l_sin',.4,2.0,'2 pensados para\ncada classe','2 made for\neach class'),
- ('l_cra',.4,1.8,'Mas você só\npode ter 1','But you can\nonly carry 1'),
+ ('l_sin',.05,1.35,'2 pensados para\ncada classe','2 made for\neach class'),('l_nuv',.3,.8,'',''),
+ ('l_cra',.1,1.0,'Mas você só\npode ter 1','But you can\nonly carry 1'),('l_bes',.25,.9,'',''),
  ('l_sol',.1,.9,'Cada um muda\no seu jeito\nde lutar','Each one changes\nhow you fight'),('l_mac',.35,.8,'',''),('l_mat',.4,.8,'',''),('l_est',.85,.9,'',''),
  ('l_chf',1.1,1.4,'Escolhe bem','Choose wisely')],
  fim=('Qual você\npegaria?','Which one would\nyou pick?')),
 '10-selvagem':dict(mus='mus_combate',t0=22,cor=[
  ('s1',.35,2.1,'O Selvagem nunca\nluta sozinho','The Wild never\nfights alone'),
- ('s4',.3,1.8,'Os dois caçam\njuntos','They hunt\ntogether'),
+ ('s2',.25,1.3,'Os dois caçam\njuntos','They hunt\ntogether'),
  ('s3',.35,1.5,'Um usa a lança','One uses\nthe spear'),
- ('s4',2.0,1.5,'O outro não\nsolta mais','The other never\nlets go'),
- ('s5',.35,2.3,'E ainda cai\ndo céu','Then he drops\nfrom the sky')],
+ ('s4',.3,1.5,'O outro não\nsolta mais','The other never\nlets go'),
+ ('s5',1.15,2.2,'E ainda cai\ndo céu','Then he drops\nfrom the sky')],
  fim=('Você ia de\nSelvagem?','Would you play\nthe Wild?')),
 '11-arqueiro':dict(mus='mus_combate',t0=40,cor=[
  ('q1',.4,2.0,'Eles nem chegam\nperto','They never\nget close'),
@@ -73,8 +73,8 @@ V={
  ('q5',.5,2.2,'Chegou perto\ndemais? Chute','Too close?\nKick')],
  fim=('Quantos você\nderruba?','How many can\nyou drop?')),
 '12-guardiao':dict(mus='mus_chefe',t0=20,cor=[
- ('g1',.2,1.4,'Eles bateram\nno escudo','They hit\nthe shield'),
- ('g1',1.6,1.1,'Péssima ideia','Bad idea'),
+ ('g1',.05,1.2,'Eles bateram\nno escudo','They hit\nthe shield'),
+ ('g1',1.25,1.1,'Péssima ideia','Bad idea'),
  ('g2',.2,1.6,'Defende na\nhora certa','Block at the\nright moment'),
  ('g3',.4,1.6,'E devolve tudo','And give it\nall back'),
  ('g5',.4,1.9,'O Guardião\nnão recua','The Guardian\nnever backs down'),('g4',.5,1.2,'','')],
@@ -106,7 +106,7 @@ V={
 FALA={
 '15-chegada':[(1,'Sozinho... de novo.','Alone... again.'),(2,'Ei. Olha pra esquerda.','Hey. Look to your left.'),(15,'Agora sim. Com honra...','Now we fall with honor...'),(16,'Atacar!','Everyone, charge!'),(17,'Qual desses é você?','Which one are you?')],
 '8-quatro-modos':[(0,'Quatro jeitos de jogar.','Four ways to play.'),(4,'Sozinho, contra a horda.','Solo, against the horde.'),(5,'Com os amigos, na mesma sala.','With friends, in the same room.'),(6,'Dois contra dois.','Two versus two.'),(7,'Ou todos contra todos, até a morte.','Or everyone for themselves, to the death.'),(8,'Qual é o seu?','Which one is yours?')],
-'9-lendarios':[(0,'São vinte e oito itens lendários.','Twenty-eight legendary items.'),(1,'Dois foram pensados para cada classe.','Two were made for each class.'),(2,'Mas você só pode ter um.','But you can only carry one.'),(3,'Cada um muda o jeito de lutar.','Each one changes how you fight.'),(7,'Escolhe bem.','Choose wisely.'),(8,'Qual você pegaria?','Which one would you pick?')],
+'9-lendarios':[(0,'São vinte e oito itens lendários.','Twenty-eight legendary items.'),(1,'Dois foram pensados para cada classe.','Two were made for each class.'),(3,'Mas você só pode ter um.','But you can only carry one.'),(5,'Cada um muda o jeito de lutar.','Each one changes how you fight.'),(9,'Escolhe bem.','Choose wisely.'),(10,'Qual você pegaria?','Which one would you pick?')],
 '10-selvagem':[(0,'O Selvagem nunca luta sozinho.','The Wild never fights alone.'),(1,'Ele e a fera caçam juntos.','He and his beast hunt together.'),(2,'Um derruba com a lança,','One strikes with the spear,'),(3,'o outro não solta mais.','the other never lets go.'),(4,'E ainda cai do céu em cima deles.','Then he drops on them from the sky.'),(5,'Você ia de Selvagem?','Would you play the Wild?')],
 '11-arqueiro':[(0,'Com o Arqueiro, eles nem chegam perto.','With the Archer, they never get close.'),(1,'Troca a flecha no meio do combo.','Swap arrows in the middle of a combo.'),(2,'Uma explode, outra envenena, outra atravessa todo mundo.','One explodes, one poisons, one goes through everyone.'),(5,'Chegou perto demais? Chute.','Too close? Kick.'),(6,'Quantos você derruba sem levar um golpe?','How many can you drop without getting hit?')],
 '12-guardiao':[(0,'Eles bateram no escudo.','They hit the shield.'),(1,'Péssima ideia.','Bad idea.'),(2,'Defende na hora certa,','Block at the right moment,'),(3,'e devolve tudo.','and give it all back.'),(4,'O Guardião não recua.','The Guardian never backs down.'),(6,'Você aguenta a linha de frente?','Can you hold the front line?')],

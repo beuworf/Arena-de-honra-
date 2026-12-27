@@ -7,9 +7,9 @@ os.makedirs(f'{D}/txt/{lg}',exist_ok=True);os.makedirs(f'{D}/pronto/{lg}',exist_
 CSS='''@font-face{font-family:Cz;src:url(file://%s/fontes/Cinzel-Black.ttf)}@font-face{font-family:Al;src:url(file://%s/fontes/AlegreyaSans-ExtraBold.ttf)}*{margin:0}body{width:1080px;height:1920px;position:relative;font-family:Cz;text-align:center;color:#fff3dc;background:transparent}
 .t{position:absolute;left:70px;right:70px;top:300px;line-height:1.12;white-space:pre-line;-webkit-text-stroke:14px #15100c;paint-order:stroke fill;text-shadow:0 8px 22px rgba(0,0,0,.55)}
 .p{position:absolute;left:60px;right:60px;top:205px;font-size:66px;color:#ffcf6b;-webkit-text-stroke:12px #15100c;paint-order:stroke fill}
-.f{position:absolute;inset:0;background:rgba(14,9,8,.62)}.f img{position:absolute;left:140px;top:560px;width:800px}.f b{position:absolute;left:60px;right:60px;top:985px;font-size:74px;line-height:1.1;font-weight:400}.f i{position:absolute;left:0;right:0;top:1190px;font:400 52px Al;color:#ffe3ae}.f u{position:absolute;left:0;right:0;top:1262px;font:400 50px Al;color:#fff;text-decoration:none}'''%(D,D)
+.f{position:absolute;inset:0;background:rgba(14,9,8,.62)}.f img{position:absolute;left:140px;top:560px;width:800px}.f b{white-space:pre-line;position:absolute;left:60px;right:60px;top:985px;font-size:74px;line-height:1.1;font-weight:400}.f i{position:absolute;left:0;right:0;top:1190px;font:400 52px Al;color:#ffe3ae}.f u{position:absolute;left:0;right:0;top:1262px;font:400 50px Al;color:#fff;text-decoration:none}'''%(D,D)
 jobs=[]
-def fs(t,mx=104):return min(mx,int(1560/max(len(x) for x in t.split('\n'))))
+def fs(t,mx=104):return min(mx,int(1380/max(len(x) for x in t.split('\n'))))
 for v in alvo:
     c=V[v];ult=None
     for i,k in enumerate(c['cor']):

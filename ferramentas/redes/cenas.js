@@ -101,13 +101,13 @@ M.s1=POSE(4,2,'mZYell',10,{d:5.2,ini:arco(14,10,['n','r','n','b'],14,1.5)+`;p.f=
 M.s2=gp(4,2,'oooot',{ini:arco(8,2.7,['n','r','n','b'],14,2.4)+FERA,d:6.8});
 M.s3=gp(4,6,'ooo.',{ini:arco(7,3,['n','n','b'],10,1.8)+FERA,d:5.8,gira:-.22});
 M.s4=gp(4,6,'oo',{ini:arco(6,2.8,['n','r'],16,2.2)+FERA,f:100,d:4.6,h:1.3,act:COMBO('oo.')+`if(s_==0&&f%34==8){const [q]=G_.perto();if(q)anAtk(f%68==8?'pounce':'bite',q,{big:1})}`,alvo:'return[an.x,.95,an.z]',corta:1});
-M.s5=gp(4,2,'oo-o.',{ini:arco(8,2.7,['n','r','n','b'],12,2.4)+FERA,d:6.6,h:2.3});
+M.s5=gp(4,2,'oooototo',{f:130,ini:arco(10,2.7,['n','r','n','b'],22,2.4)+FERA,d:8,h:2.4,alvo:'return[p.x,p.y*.6+1.05,p.z]'});
 // Arqueiro
 const alvos=(ks,n=9,r=7,hp=14,ab=1.4)=>CORRE(n,r,ks,hp,ab);
 M.q1=gp(3,2,'0oo',{ini:alvos(['n','r','n'],12,9,7,1.7),d:5.6,h:2,an:.1,gira:.12,act:COMBO('0ooo',99)});
 M.q2=gp(3,2,'1oo',{ini:alvos(['n','r','b'],10,6.5,12,1.2),d:7,h:2.6,an:.1,act:COMBO('1ooo',99)});
 M.q3=gp(3,6,'4oo',{ini:alvos(['n','r','n'],10,5.5,30,1.4),d:6.6,h:2.5,gira:-.2,act:COMBO('4ooo',99)});
-M.q4=gp(3,5,'3oo',{ini:`for(let i=0;i<7;i++)G_.mk(i%3?'n':'r',p.x+Math.sin(${F})*(3.5+i*1.5),p.z+Math.cos(${F})*(3.5+i*1.5),9);`,d:7,h:2.5,an:.75,act:COMBO('3ooo',99),alvo:`return[p.x+Math.sin(${F})*1.9,1.05,p.z+Math.cos(${F})*1.9]`});
+M.q4=gp(3,5,'3oo',{ini:`for(let i=0;i<7;i++)G_.mk(i%3?'n':'r',p.x+Math.sin(${F})*(3.5+i*1.5),p.z+Math.cos(${F})*(3.5+i*1.5),9);`,d:7,h:2.7,an:.35,gira:.08,act:COMBO('3ooo',99),alvo:`return[p.x+Math.sin(${F})*1.2,1.05,p.z+Math.cos(${F})*1.2]`});
 M.q5=gp(3,2,'oo-o.',{ini:arco(6,2.2,['n','r','n'],9,2),d:5.4,h:1.9});
 // Guardião: vivo = toma golpe de verdade; a vida volta a cada passo
 const ESC=`K.KeyL=1;p.hp=PMX;`;
