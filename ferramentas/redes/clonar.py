@@ -22,10 +22,16 @@ def nota(a,t):
     b=librosa.resample(a,orig_sr=m.sr,target_sr=16000);z=ou.create_stream();z.accept_waveform(16000,np.concatenate([np.zeros(4000,np.float32),b,np.zeros(8000,np.float32)]).astype(np.float32));ou.decode_stream(z)
     e=np.sqrt(np.convolve(b**2,np.ones(320)/320,'same'));i=np.flatnonzero(e>e.max()*.06);du=(i[-1]-i[0])/16000;ideal=.35+len(t)*.062
     return difflib.SequenceMatcher(None,lim(t),lim(z.result.text)).ratio()-.25*max(0,du/ideal-1.25)-.25*max(0,.6-du/ideal),z.result.text,du
+def semsobra(a,t):   # a voz copiada às vezes solta um "um" depois da frase: se o trecho antes de uma pausa já diz a frase inteira, o resto sai
+    h=m.sr//50;e=np.array([np.sqrt(np.mean(a[i:i+h]**2)) for i in range(0,len(a)-h+1,h)]);v=np.flatnonzero(e>e.max()*.032)
+    for i in np.flatnonzero(np.diff(v)>12):
+        c=a[:(v[i]+4)*h].copy()
+        if difflib.SequenceMatcher(None,lim(t),lim(nota(c,t)[1])).ratio()>.97:k=int(.04*m.sr);c[-k:]*=np.linspace(1,0,k);return c
+    return a
 for t in tx:
     q=time.time();me=(-9,)
     for se in range(nt):
-        torch.manual_seed(11+se);a=m.generate(t.rstrip(',')+('.' if t[-1]==',' else ''),lg,exaggeration=.5,cfg_weight=.5 if li==0 else .3,temperature=.7).squeeze().numpy().astype(np.float32);a=limpa(a,m.sr);n,o,du=nota(a,t)
+        torch.manual_seed(11+se);a=m.generate(t.rstrip(',')+('.' if t[-1]==',' else ''),lg,exaggeration=.5,cfg_weight=.5 if li==0 else .3,temperature=.7).squeeze().numpy().astype(np.float32);a=semsobra(limpa(a,m.sr),t);n,o,du=nota(a,t)
         if n>me[0]:me=(n,o,du,a)
         if n>.97:break
     sf.write(f'{out}/{lg}_{nome(t)}.wav',me[3],m.sr);print(lg,nome(t),f'{me[0]:.2f} {me[2]:.1f}s x{se+1} {time.time()-q:.0f}s |',t,'|',me[1],flush=True)
