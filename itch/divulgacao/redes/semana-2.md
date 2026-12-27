@@ -40,3 +40,25 @@ Ordem: primeiro os temas que mais renderam em `numeros.md`. TikTok às 19h em pt
 - Temas que sobraram para a semana 3: Assassino, "It's a browser game?", despertares (era "Beat the boss. Wake up the power"),
   medidor de combo ("Every hit raises your rank") e "Bring your friends".
 - "87 armas" não foi reaproveitado: esse número é de uma versão antiga e não foi conferido na atual.
+
+## Especial: a chegada das classes (ideia do dono, 27/12)
+
+Paródia da cena em que o herói está sozinho e os aliados chegam por portais. Aproveita o filme em cartaz: sai antes dos vídeos refeitos,
+assim que ficar bom. Vídeo de 25 a 30 s, em pt e en.
+
+| Tempo | Cena | Fala |
+| --- | --- | --- |
+| 0 a 4 s | O Guardião de joelhos, escudo no chão, sozinho. Na frente, um chefe gigante e a horda inteira | (silêncio, só vento e passos) |
+| 4 a 7 s | Ele levanta e aperta o escudo. Câmera de costas, ele pequeno contra o exército | Sozinho... de novo. |
+| 7 a 9 s | Chiado de rádio. Ele olha para o lado | Ei. Olha pra esquerda. |
+| 9 a 11 s | Abre o primeiro portal, dourado. Sai o Paladino | (entra a música) |
+| 11 a 20 s | Um portal por batida: as outras 12 classes, cada uma com a sua pose e o nome na tela | (só música) |
+| 20 a 23 s | As 14 em linha, câmera subindo. Todos sacam as armas | Agora sim. Com honra... |
+| 23 a 26 s | Corre todo mundo e bate na horda. Corte seco no primeiro choque | ATACAR! |
+| 26 a 29 s | Cartão do final | Qual dessas é você? |
+
+Regras: é paródia da situação, não do filme. Nada de nome, música, logo, escudo redondo com estrela, manopla ou roupa parecida;
+sem repetir falas do filme. O portal é um anel nosso (runas e brasas, não faísca laranja girando). Só música CC0.
+A legenda pode brincar: "quando o seu grupo finalmente entra na sala".
+
+Falta: cenas novas no `cenas.js` (joelhos, portais, linha das 14, carga) e a voz do dono nas 5 falas.
