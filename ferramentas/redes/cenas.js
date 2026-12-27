@@ -38,7 +38,7 @@ M.x1=past(['X0','X2'],1,8);M.x2=past(['X1','X5'],2,8,{gira:-.2});M.x3=past(['X4'
 // lendários: liga o item e dispara o efeito
 const T4=`const e=E.find(e=>e.hp>0&&e.k!='fz');if(e&&s_==0&&(f==14||f==52)){LGS.n=9;LGS.nt=t-.1;LGW=0;e.guN=9;e.guT=t+9;p.f=Math.atan2(e.x-p.x,e.z-p.z);pasHit(e,'m',1)}`;
 const len=(c,w,o)=>Object.assign({w,fase:2,f:78,nv:30,d:7.6,h:3,gira:.25,pre:60,esp2:2500,ini:`kitLoad('lendarios');XL.inv=[{id:'${c}',sp:0}];invApply();`+arco(7,3.4,['n','r','n','b'],60),act:LUTA('oto',14)+T4},o);
-M.l_est=len('lest',6,{fase:6,d:9.5,h:3.6});M.l_sol=len('lsol',7,{fase:8});M.l_mac=len('lmac',2,{fase:1});M.l_chf=len('lchf',3,{d:9,h:3.2});M.l_mat=len('lmat',4);M.l_cra=len('lcra',9,{fase:8});M.l_ten=len('lten',10,{fase:5});M.l_bes=len('lbes',12,{fase:3});M.l_sin=len('lsin',0,{fase:4});M.l_nuv=len('lnuv',11,{fase:7,d:8.5});
+M.l_est=len('lest',6,{fase:6,d:9.5,h:3.6});M.l_sol=len('lsol',7,{fase:8,gira:-.25});M.l_mac=len('lmac',2,{fase:1});M.l_chf=len('lchf',3,{d:9,h:3.2});M.l_mat=len('lmat',4);M.l_cra=len('lcra',9,{fase:8,gira:-.25});M.l_ten=len('lten',10,{fase:5});M.l_bes=len('lbes',12,{fase:3});M.l_sin=len('lsin',0,{fase:4,gira:-.25});M.l_nuv=len('lnuv',11,{fase:7,d:8.5});
 // destruição
 const casa=(i,w,o)=>Object.assign({w,fase:1,f:110,nv:20,d:11,h:3.4,gira:.12,pre:5,ini:`window.H_=QB.h.filter(h=>h.t=='${o&&o.t||'casa'}')[${i}];{const a=Math.atan2(-H_.x,-H_.z);p.x=H_.x+Math.sin(a)*(H_.R*.9+.6);p.z=H_.z+Math.cos(a)*(H_.R*.9+.6);p.f=a+Math.PI;G_.ang=a+.75}`,
  act:`p.f=Math.atan2(H_.x-p.x,H_.z-p.z);J.x=J.z=0;if(s_==0&&f%12==2)f%24==2?p.bl=.2:p.bh=.2;if(s_==0&&!H_.dead&&f%12==8&&f<66){if(f>55)H_.hp=1;qbHit(H_,1)}`,alvo:`return[(p.x+H_.x)/2,1.7,(p.z+H_.z)/2]`,corta:99},o);
@@ -73,3 +73,59 @@ const LINHA=`TODAS_=${JSON.stringify([9,11,3,6,1,7,0,2,8,10,4,5,12,13])};TODAS_.
 const TRIO=`[[7,0,1,2],[8,3,10,4,5],[9,6,11,12,13]].forEach((L,l)=>L.forEach((w,i)=>{const b=H_(w);b.x=(i-(L.length-1)/2)*1.35;b.z=4.5+l*1.6;b.f=Math.PI;b.X=b.x;b.Z=b.z}));`;
 M.h5=cheg({f:120,d:3.3,h:1.2,fov:58,an:Math.PI+.12,gira:-.05,esp2:14000,ini:palco(TODAS)+LINHA+`BOT.l.forEach(b=>b.z+=5);for(let i=0;i<7;i++)G_.portal((i-3)*3.1,9.2+Math.abs(i-3)*.5,Math.PI,${JSON.stringify(CORP)}[i%6],-9)`,act:`if(s_==0){G_.portais(f);if(f==30)BOT.l.forEach((b,i)=>{b.ga=['mAngry','mPowerUp','kCheer','mSwAtk'][i%4]})}`,alvo:'const u=Math.min(1,F_/108),k=u*u*(3-2*u);return[-7+14*k,1.3,5.9-.9*Math.cos((k-.5)*2)]'});
 M.h6=cheg({f:80,d:9,h:4,fov:58,an:.1,gira:.08,esp2:14000,ini:palco(TODAS)+TRIO+EXERC,aqc:'G_.para(0)',act:`G_.para(.035);if(s_==0){if(f==4)BOT.l.forEach((b,i)=>{b.alvo=[b.X*1.1,b.Z-13];b.v=7+i%3*.6});if(f>50&&f%4==0){const e=SL_.find(e=>e.hp>0&&e.k[0]!='F'&&BOT.l.some(b=>Math.hypot(b.x-e.x,b.z-e.z)<1.7));if(e){puff(e.x,1.2,e.z,18,0xffd35a,6,5,.6,.16);sfx('hit')}}}`,alvo:'const b=H_(0);return[0,1.1,b.z-1.6]'});
+
+// ==== semana 2 ====
+// combo certinho: só aperta o próximo botão quando o golpe acaba; '-' = pausa que troca o final (LL-L), 0 a 4 = troca a flecha, '.' = espera; al = distância em que para de andar (99 = não anda)
+const COMBO=(seq,al=2.1,ini=6)=>`if(s_==0){const [q,b]=G_.perto(),L='${seq}';if(f==0){G_.ci=0;G_.nx=${ini}}if(q&&!(p.att>0))p.f=Math.atan2(q.x-p.x,q.z-p.z);if(q&&b>${al}&&!(p.att>0)){J.x=(q.x-p.x)/b;J.z=(q.z-p.z)/b}else J.x=J.z=0;
+ if(f>=G_.nx&&!(p.att>0)&&!(p.dg>0)){const k=L[G_.ci++%L.length];G_.nx=f+2;if(k=='-')G_.nx=f+9;else if(k=='.')G_.nx=f+5;else if(k=='o')p.bl=.2;else if(k=='t')p.bh=.2;else if(k=='q')p.bs=.2;else if(k=='d')dodge();else if(k=='j'){jump();G_.nx=f+7}else if(k>='0'&&k<='4')arwSet(+k)}}`;
+// golpes de uma classe: perto, câmera baixa, inimigos que aguentam alguns golpes
+const gp=(w,fase,seq,o)=>Object.assign({w,fase,f:90,nv:30,d:6,h:2.1,gira:.22,esp2:3500,ini:arco(8,2.7,['n','r','n','b'],14,2.4),act:COMBO(seq)},o);
+const FERA=`;an.x=p.x+1.5;an.z=p.z+.4;an.en=100;`;
+const CORRE=(n,r,ks,hp,ab)=>arco(n,r,ks,hp,ab)+`;for(const e of E)e.cd=9;`;
+// quatro modos: sozinho, amigos, 2 contra 2 (discos azul e vermelho, como no jogo) e até a morte
+M.m1=gp(0,5,'oootoo',{d:7.4,h:2.7,f:85,ini:arco(9,3,K,10,2.4)+';'+arco(14,8,['n','r','n','b','c'],20,2.6)});
+M.m2=coop(4,2,{gira:.2,d:8,ini:'BOT.cfg=[{w:7,rc:3},{w:6,rc:2},{w:8,rc:4}];'+coop(4,2).ini+FERA});
+const duelo=(L,o)=>cheg(Object.assign({fase:8,f:95,d:7.4,h:2.6,fov:50,gira:.22,esp2:9000,pre:40,ini:palco(L.map(q=>q[0]))+`DU_=${JSON.stringify(L)};DU_.forEach(q=>{const b=H_(q[0]);b.bx=q[1];b.bz=q[2];b.x=q[1];b.z=q[2]});for(const q of DU_){if(q[4]==null)continue;const m=new THREE.Mesh(new THREE.RingGeometry(.7,.9,24),new THREE.MeshBasicMaterial({color:q[4]?0xff4a4a:0x88c8ff,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;S.add(m);H_(q[0]).an_=m}`,
+ aqc:'DU_.forEach(q=>{const b=H_(q[0]),a=H_(q[3]);b.f=Math.atan2(a.x-b.x,a.z-b.z);if(b.an_)b.an_.position.set(b.x,.06,b.z)})',
+ // cada um avança no adversário na sua vez, bate, e o outro recua com o impacto
+ act:`if(s_==0)DU_.forEach((q,i)=>{const b=H_(q[0]),a=H_(q[3]),c=(f+q[5])%36;b.f=Math.atan2(a.x-b.x,a.z-b.z);const s=Math.sin(b.f),k=Math.cos(b.f),D=Math.hypot(a.x-b.x,a.z-b.z);
+  if(c==4)b.ga=q[6];if(c>=2&&c<10&&D>1.7){b.x+=s*.2;b.z+=k*.2}
+  if(c==12&&D<2.7){const x=(a.x+b.x)/2,z=(a.z+b.z)/2;puff(x,1.3,z,16,i%2?0xffd35a:0xffffff,6,4,.4,.12);sfx(i%2?'parry':'heavy');shake=.25;a.rc_=8}
+  if(b.rc_>0){b.rc_--;b.x-=s*.13;b.z-=k*.13}if(b.an_)b.an_.position.set(b.x,.06,b.z)})`,alvo:'return[0,1.2,0]'},o));
+M.m3=duelo([[7,-1.3,1.3,2,0,0,'cPE'],[2,-1.3,-1.3,7,1,18,'cBS'],[5,1.3,1.3,1,0,9,'cAR'],[1,1.3,-1.3,5,1,27,'cGW']],{an:1.1});
+M.m4=duelo([[10,0,-1.9,0,null,0,'cCA'],[0,-1.9,-.6,8,null,14,'cSR'],[8,-1.2,1.7,4,null,28,'cMH'],[4,1.2,1.7,3,null,7,'cLR'],[3,1.9,-.6,10,null,21,'cQR']],{an:.4,gira:-.25,d:6.6,h:2.4});
+// pose: o herói de frente para a câmera e a horda chegando por trás dele
+const POSE=(w,fase,g,at,o)=>gp(w,fase,'.',Object.assign({f:80,d:4.4,h:1.15,an:A+.12,gira:-.1,fov:44,ini:arco(14,10,['n','r','n','b'],14,1.5)+`;p.f=${A};for(const e of E)e.cd=9`,pre:14,act:`if(s_==0){J.x=J.z=0;p.f=${A};if(f==${at})p.ga='${g}'}`},o));
+// Selvagem
+M.s1=POSE(4,2,'mZYell',10,{d:5.2,ini:arco(14,10,['n','r','n','b'],14,1.5)+`;p.f=${A};for(const e of E)e.cd=9`+FERA,aqc:`an.x=p.x+Math.cos(${A})*1.1;an.z=p.z-Math.sin(${A})*1.1;an.g.rotation.y=${A}`,alvo:`return[p.x+Math.cos(${A})*.6,1.1,p.z-Math.sin(${A})*.6]`});
+M.s2=gp(4,2,'oooot',{ini:arco(8,2.7,['n','r','n','b'],14,2.4)+FERA,d:6.8});
+M.s3=gp(4,6,'ooo.',{ini:arco(7,3,['n','n','b'],10,1.8)+FERA,d:5.8,gira:-.22});
+M.s4=gp(4,6,'oo',{ini:arco(6,2.8,['n','r'],16,2.2)+FERA,f:100,d:4.6,h:1.3,act:COMBO('oo.')+`if(s_==0&&f%34==8){const [q]=G_.perto();if(q)anAtk(f%68==8?'pounce':'bite',q,{big:1})}`,alvo:'return[an.x,.95,an.z]',corta:1});
+M.s5=gp(4,2,'oo-o.',{ini:arco(8,2.7,['n','r','n','b'],12,2.4)+FERA,d:6.6,h:2.3});
+// Arqueiro
+const alvos=(ks,n=9,r=7,hp=14,ab=1.4)=>CORRE(n,r,ks,hp,ab);
+M.q1=gp(3,2,'0oo',{ini:alvos(['n','r','n'],12,9,7,1.7),d:5.6,h:2,an:.1,gira:.12,act:COMBO('0ooo',99)});
+M.q2=gp(3,2,'1oo',{ini:alvos(['n','r','b'],10,6.5,12,1.2),d:7,h:2.6,an:.1,act:COMBO('1ooo',99)});
+M.q3=gp(3,6,'4oo',{ini:alvos(['n','r','n'],10,5.5,30,1.4),d:6.6,h:2.5,gira:-.2,act:COMBO('4ooo',99)});
+M.q4=gp(3,5,'3oo',{ini:`for(let i=0;i<7;i++)G_.mk(i%3?'n':'r',p.x+Math.sin(${F})*(3.5+i*1.5),p.z+Math.cos(${F})*(3.5+i*1.5),9);`,d:7,h:2.5,an:.75,act:COMBO('3ooo',99),alvo:`return[p.x+Math.sin(${F})*1.9,1.05,p.z+Math.cos(${F})*1.9]`});
+M.q5=gp(3,2,'oo-o.',{ini:arco(6,2.2,['n','r','n'],9,2),d:5.4,h:1.9});
+// Guardião: vivo = toma golpe de verdade; a vida volta a cada passo
+const ESC=`K.KeyL=1;p.hp=PMX;`;
+const CERCO=`p.f=${F};J.x=J.z=0;for(const e of E){if(e.cd>.35)e.cd=.35;if(!(e.wind>0)&&!(e.stun>0)){const x=e.x-p.x,z=e.z-p.z,d=Math.hypot(x,z)||1;if(d>1.7){e.x-=x/d*.13;e.z-=z/d*.13}}}`;
+M.g1=gp(0,5,'.',{vivo:1,ini:arco(8,2.2,['n','r','n','r'],90,1.7)+`;p.f=${F}`,corta:.5,lado:99,f:90,d:5.2,h:1.5,an:A+1.2,gira:.14,act:ESC+`p.pw=0;if(s_==0){${CERCO}}`,alvo:`return[p.x+Math.sin(${F})*.7,1.15,p.z+Math.cos(${F})*.7]`});
+M.g2=gp(0,5,'.',{vivo:1,ini:arco(5,2,['n','r','n'],90,1.2)+`;p.f=${F}`,corta:.5,lado:99,f:80,d:4.8,h:1.4,an:A-1.2,gira:-.14,act:ESC+`p.pw=f%26>12?.25:0;if(s_==0){${CERCO}}`,alvo:`return[p.x+Math.sin(${F})*.7,1.15,p.z+Math.cos(${F})*.7]`});
+M.g3=gp(0,5,'oo-o.',{ini:arco(8,2.6,['n','r','n','b'],12,2.4)});
+M.g4=gp(0,4,'otttt',{gira:-.22});
+M.g5=gp(0,1,'.',{ini:arco(9,6,['n','r','n','b'],16,1.6),f:75,d:6.4,act:`if(s_==0){J.x=J.z=0;if(f==8){K.KeyL=1;dodge()}if(f==20)K.KeyL=0;if(f>=26){${COMBO('tto').replace('if(f==0){G_.ci=0;G_.nx=6}','if(f==26){G_.ci=0;G_.nx=26}')}}}`});
+// Disciplinado
+M.e1=POSE(1,7,'mPowerUp',14);
+M.e2=gp(1,7,'oto.',{});
+M.e3=gp(1,6,'t..',{ini:arco(7,7,['n','r','b'],16,1),act:COMBO('t...',99),d:6.6});
+M.e4=gp(1,7,'oo-o.',{gira:-.22});
+M.e5=gp(1,6,'ttt.',{ini:arco(5,2.4,['b','r','b'],14,1.6),d:5.6});
+// Berserk
+M.z1=POSE(2,4,'mZYell',8);
+M.z2=gp(2,4,'ooo',{});
+M.z3=gp(2,1,'ot.',{gira:-.22,d:6.6});
+M.z4=gp(2,4,'oo-o',{d:6.4,gira:-.2});
+M.z5=gp(2,1,'oot',{gira:-.22});
