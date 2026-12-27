@@ -1,0 +1,44 @@
+# Semanas 3 e 4: rascunho (12/01/2027 em diante)
+
+RASCUNHO: o dono ainda não aprovou temas, textos nem datas. Nada foi gravado ou agendado.
+
+Base: os 23 vídeos antigos que o dono pôs no Google Drive em 27/12 (14 classes, 3 promos, shorts e trailers). Cada vídeo de classe tem
+frase de abertura, 4 a 5 golpes com os botões na tela, um despertar com o nível e o logo. As frases de abertura abaixo são as dele,
+traduzidas. Horários iguais aos das outras semanas: TikTok 19h, YouTube 18h.
+
+| Dia | Vídeo | Abertura antiga | Destaque (conferido no código em 27/12) |
+| --- | --- | --- | --- |
+| ter 12/01 | 16-navegador-2 | This is a browser game | teclado e mouse, controle, toque; o Short mais visto do canal (667 em 27/12) |
+| qua 13/01 | 17-maquinista | Why fight when you can build? | torretas, golem, despertar 30 Sobrecarga |
+| qui 14/01 | 18-necromante | Death is only the beginning | lacaios, cão, demônio voador, despertar 24 Horda Infernal |
+| sex 15/01 | 19-assassino | You will never see it coming | Passo das Sombras, Leque de Facas, despertar 30 Execução Sombria |
+| sáb 16/01 | 20-mago | Fire. Ice. Shadow. Illusion | 4 magias, despertar 24 Fusão Elemental |
+| dom 17/01 | 21-armadilheiro | One wrong step | Corte e Laço, Bomba no Bolso, barril, despertar 30 Campo Minado |
+| seg 18/01 | 22-corrompido | Do not look into those eyes | raio dos olhos, salto explosivo, forma gigante, despertar 30 |
+| semana 4 | paladino | Faith, with a very big hammer | martelo arremessado, despertar 30 Juízo |
+| semana 4 | monge | No sword. No shield. No problem | Punho Ascendente, Furacão, despertar 17 Dragão de Chi |
+| semana 4 | xamã | The storm obeys | raio em cadeia, totens, lobo espiritual, despertar 30 Tempestade |
+| semana 4 | mesma classe, outra build | Same class, completely different build | mercador, juntar 2 itens, despertares |
+| semana 4 | combos | Anyone can swing a sword | medidor de combo, aparar |
+| semana 4 | quem você vai ser | Who will you become? | 8 raças, 14 classes, 8 terras |
+
+## Narração da semana 3 em português (uma pausa entre as frases)
+
+**16-navegador-2:** Isso aqui é um jogo de navegador. / No computador, teclado e mouse. / Ou um controle. / No celular, é só tocar. / Não baixa nada, não instala nada. / Onde você ia jogar?
+
+**17-maquinista:** Pra que lutar, se dá pra construir? / O Maquinista monta torretas, / e um golem que briga por ele. / Cercaram as torretas? / Elas atiram mais rápido ainda. / O que você construía primeiro?
+
+**18-necromante:** A morte é só o começo. / O Necromante levanta um exército. / Zumbis, esqueletos e um cão. / E ainda chama um demônio. / Você ia de Necromante?
+
+**19-assassino:** Você nem vai ver ele chegando. / Um passo na sombra, / e ele já está nas suas costas. / Acertou a marca? / Já pulou pro próximo. / Dá conta de acompanhar?
+
+**20-mago:** Fogo. / Gelo. / Sombra. / Ilusão. / Usa duas seguidas, e nasce outra magia. / Quais duas você juntava?
+
+**21-armadilheiro:** Um passo errado, / e acabou. / Tem laço, tem bomba, tem barril de pólvora. / Até a esquiva dele deixa uma mina. / Você ia perceber?
+
+**22-corrompido:** Não olha nos olhos dele. / É sério. / Sai raio dali. / E se irritar, ele vira gigante. / Você encarava?
+
+## Antes de gravar
+
+- Os despertares só aparecem com o nível certo (10, 17, 24 e 30): gravar com o nível do golpe e escrever o nível na tela.
+- "87 armas" e "mais de 100 itens" são dos vídeos antigos: contar no código antes de usar qualquer número.
