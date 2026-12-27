@@ -5,8 +5,8 @@ o YouTube. Um por dia. TikTok às 19h e YouTube às 18h (horário de Brasília).
 
 **Situação em 26/12, 21h48:** os 14 posts estão agendados no Buffer, para sair sozinhos.
 
-**Antes de postar:** os vídeos 4 e 7 mostram novidades das versões 1226k e 1226l. O zip 1226l precisa estar
-no itch até quinta, 31/12; senão, quem clicar não vai achar o que viu.
+**Versão no itch:** em 26/12 o dono confirmou a 1226k, que já cobre o vídeo 4 (31/12). O vídeo 7 (03/01) mostra a
+1226l: o zip precisa subir até domingo, 03/01, às 18h; senão, mudar a data dos dois posts no Buffer.
 
 Os arquivos de vídeo não ficam no repositório (são grandes): foram entregues no chat e podem ser refeitos
 com `ferramentas/redes/`.
