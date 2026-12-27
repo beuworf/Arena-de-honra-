@@ -135,14 +135,14 @@ M.z5=gp(2,1,'oot',{gira:-.22});
 const vez=(...L)=>'if(s_==0){'+L.map(([f,c])=>`if(f==${f}){${c}}`).join('')+'}';
 const PT=(a,d)=>`p.x+Math.sin(${F}+(${a}))*${d},p.z+Math.cos(${F}+(${a}))*${d}`;      // ponto à frente do herói: ângulo e distância
 // Maquinista
-M.u1=POSE(12,3,'cKT',14,{d:5.2,h:1.3,f:85,pre:24,ini:`mqClear();MQ.pc=99;p.f=${A};mqPlace(1,${PT(-.95,2.3)});mqPlace(0,${PT(.55,2.6)});`+arco(14,9,['n','r','n','b'],12,1.5)});
-M.u2=gp(12,3,'.',{d:7.6,h:3,f:100,ini:'mqClear();MQ.pc=99;'+arco(16,8,['n','r','n','b'],30,1.8),act:vez([4,`p.ga='cKT';mqPlace(1,${PT(-.7,2.4)})`],[24,`p.ga='cKT';mqPlace(0,${PT(.1,2.6)})`],[44,`p.ga='cKT';mqPlace(2,${PT(.85,2.4)})`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+M.u1=POSE(12,3,'cKT',14,{d:5.2,h:1.3,f:85,pre:46,ini:`mqClear();MQ.pc=99;p.f=${A};mqPlace(1,${PT(1.45,1.9)});mqPlace(0,${PT(-.1,1.9)});`+arco(14,9,['n','r','n','b'],12,1.5)});
+M.u2=gp(12,3,'.',{gira:-.05,d:8.4,h:3,f:100,ini:'mqClear();MQ.pc=99;'+arco(16,8,['n','r','n','b'],30,1.8),act:vez([4,`p.ga='cKT';mqPlace(1,${PT(1.3,2.3)})`],[24,`p.ga='cKT';mqPlace(0,${PT(-.05,2.3)})`],[44,`p.ga='cKT';mqPlace(2,${PT(.3,3.7)})`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
 M.u3=gp(12,3,'.',{d:7,h:2.4,f:100,gira:-.2,ini:'mqClear();MQ.pc=99;'+arco(12,5,['n','r','n','b'],40,1.6),act:vez([5,`p.ga='cKT';mqPlace(8,${PT(0,2.2)})`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`const g=MCS.find(c=>c.t=='G');return g?[(g.x*1.5+p.x)/2.5,1.3,(g.z*1.5+p.z)/2.5]:[p.x,1.2,p.z]`});
-M.u4=gp(12,3,'.',{d:8,h:3.2,f:110,ini:`mqClear();MQ.pc=99;mqPlace(1,${PT(-.8,2.5)});mqPlace(0,${PT(0,2.7)});mqPlace(2,${PT(.8,2.5)});`+arco(20,5.4,['n','n','r','n','b'],60,2.2),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+M.u4=gp(12,3,'.',{gira:-.05,d:8.8,h:3.2,f:110,ini:`mqClear();MQ.pc=99;mqPlace(1,${PT(1.3,2.3)});mqPlace(0,${PT(-.05,2.3)});mqPlace(2,${PT(.3,3.7)});`+arco(20,5.4,['n','n','r','n','b'],60,2.2),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`});
 // Necromante
 M.c1=POSE(9,8,'kSummon',10,{d:4.6});
 M.c2=gp(9,8,'.',{gira:-.12,an:.2,d:7,h:2.6,f:100,ini:arco(12,7,['n','r','n','b'],30,1.7),act:vez([4,"nPress('z')"],[26,"p.f-=.7;nPress('m')"],[48,"p.f+=1.2;nPress('s')"])+`if(s_==0){J.x=J.z=0;if(f<3||f>60)p.f=${F}}`});
-M.c3=gp(9,8,'.',{d:6.6,h:1.7,f:95,an:.15,gira:-.15,pre:6,ini:arco(9,5.5,['n','r','n'],30,1.6),act:vez([2,`p.ga='kSummon';dogSummon();TM.forEach(m=>{m.x=p.x+Math.sin(${F}+.5)*2;m.z=p.z+Math.cos(${F}+.5)*2;m.t=4.9})`],[12,`dogSummon();const m=TM[TM.length-1];m.x=p.x+Math.sin(${F}-.6)*2;m.z=p.z+Math.cos(${F}-.6)*2;m.t=4.9`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
+M.c3=gp(9,8,'.',{d:7,h:1.8,f:95,gira:-.08,alvo:`return[p.x+Math.sin(${F})*1.6,1,p.z+Math.cos(${F})*1.6]`,pre:6,ini:arco(9,5.5,['n','r','n'],30,1.6),act:vez([2,`p.ga='kSummon';dogSummon();TM.forEach(m=>{m.x=p.x+Math.sin(${F}+.5)*2;m.z=p.z+Math.cos(${F}+.5)*2;m.t=4.9})`],[12,`dogSummon();const m=TM[TM.length-1];m.x=p.x+Math.sin(${F}-.6)*2;m.z=p.z+Math.cos(${F}-.6)*2;m.t=4.9`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
 M.c4=gp(9,8,'.',{d:9,h:2.6,f:110,an:.2,gira:-.12,ini:`for(const k of['z','m','s'])nPress(k);`+arco(14,6,['n','r','n','b'],20,1.8),pre:50,act:vez([6,"p.ga='kSummon';vultSummon()"])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:'return[p.x,1.7,p.z]'});
 // Assassino
 M.o1=gp(5,8,'.',{d:6.4,h:2,f:80,an:.25,ini:CORRE(6,7,['n','r','n','b'],8,.9),act:`if(s_==0&&f==10){p.f=p.dir=${F};J.x=Math.sin(${F});J.z=Math.cos(${F});dodge()}`+COMBO('ot').replace('if(f==0)','if(f==22)').replace('G_.nx=6','G_.nx=22').replace('if(f>=','if(f>21&&f>=')});

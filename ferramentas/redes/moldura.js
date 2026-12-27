@@ -17,7 +17,8 @@ const controle=(st,y)=>{const c=(x,yy,k,cor,s)=>{const o=st.includes(k);return `
  <path d="M150 40H650C730 40 770 120 790 260 805 380 770 420 720 420 660 420 640 330 590 310H210C160 330 140 420 80 420 30 420-5 380 10 260 30 120 70 40 150 40z" fill="#2a2420" stroke="#5a4b3e" stroke-width="6"/>
  <circle cx="185" cy="165" r="66" fill="#17120f"/><circle cx="${185+dx}" cy="${165+dy}" r="46" fill="${dx||dy?'#ffcf6b':'#5a4b3e'}"/><circle cx="500" cy="262" r="42" fill="#17120f"/><circle cx="500" cy="262" r="30" fill="#5a4b3e"/><rect x="310" y="76" width="180" height="104" rx="16" fill="#17120f"/>
  ${c(615,96,'t','#7fe0a8','<path d="M17 3 32 30H2z"/>')}${c(690,168,'o','#ff8a7a','<circle cx="17" cy="17" r="14"/>')}${c(615,240,'x','#8fc0ff','<path d="M4 4 30 30M30 4 4 30"/>')}${c(540,168,'s','#f0a0d8','<path d="M4 4H30V30H4z"/>')}</svg>`};
-const IMG=(m,f)=>`file://${OUT}/nav_${m}/${String(f).padStart(4,'0')}.jpg`,EST=m=>JSON.parse(fs.readFileSync(`${OUT}/nav_${m}/estado.json`));
+const LG=process.env.LG||'pt',SU=LG=='pt'?'':'_'+LG;
+const IMG=(m,f)=>`file://${OUT}/nav_${m}${SU}/${String(f).padStart(4,'0')}.jpg`,EST=m=>JSON.parse(fs.readFileSync(`${OUT}/nav_${m}${SU}/estado.json`));
 const fundo=i=>`<div id="fu" style="background-image:url(${i})"></div>`;
 const V={
  abre:{f:80,h:f=>{const u=Math.min(1,f/8),e=1-Math.pow(1-u,3);return fundo(IMG('ctl',f%78))+`<div style="transform:translateY(${(1-e)*240}px) scale(${.9+.1*e})">`+janela(IMG('ctl',Math.min(77,f)),620)+'</div>'}},
@@ -26,7 +27,7 @@ const V={
  cel:{f:110,h:f=>{const e=EST('cel');return fundo(IMG('cel',f))+celular(IMG('cel',f),660,e.est[f],e.pos)}},
  nada:{f:90,h:f=>{const u=Math.min(1,f/9),k=1-Math.pow(1-u,3),e=EST('cel'),g=Math.min(109,f+20);return fundo(IMG('pc',Math.min(83,f)))+janela(IMG('pc',Math.min(83,f)),520)+`<div style="position:absolute;inset:0;transform:translateX(${(1-k)*1100}px)">`+celular(IMG('cel',g),1130,e.est[g],e.pos).replace('1052px','940px').replace('left:14px','left:70px')+'</div>'}}};
 (async()=>{const b=await chromium.launch();for(const n of process.argv.slice(2)){const c=V[n],p=await b.newPage({viewport:{width:1080,height:1920}});fs.writeFileSync(OUT+'/_m_'+n+'.html','<meta charset=utf-8><style>'+css+'</style><body></body>');await p.goto('file://'+OUT+'/_m_'+n+'.html');
- let ff=null;if(!T)ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',`${OUT}/nv_${n}.mp4`],{stdio:['pipe','inherit','inherit']});
+ let ff=null;if(!T)ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',`${OUT}/nv_${n}${SU}.mp4`],{stdio:['pipe','inherit','inherit']});
  for(let f=0;f<c.f;f++){if(T&&f%Math.floor(c.f/T))continue;await p.evaluate(async h=>{document.body.innerHTML=h;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));const u=document.getElementById('fu');if(u){const i=new Image();i.src=u.style.backgroundImage.slice(5,-2);await i.decode().catch(()=>{})}},c.h(f));
-  const q=await p.screenshot({type:'jpeg',quality:93});if(T)fs.writeFileSync(`${OUT}/t_nv_${n}_${String(f).padStart(3,'0')}.jpg`,q);else if(!ff.stdin.write(q))await new Promise(k=>ff.stdin.once('drain',k))}
- if(ff){ff.stdin.end();await new Promise(k=>ff.on('close',k));fs.writeFileSync(`${OUT}/nv_${n}.json`,'[]')}await p.close();console.log(n,'ok')}await b.close()})();
+  const q=await p.screenshot({type:'jpeg',quality:93});if(T)fs.writeFileSync(`${OUT}/t_nv_${n}${SU}_${String(f).padStart(3,'0')}.jpg`,q);else if(!ff.stdin.write(q))await new Promise(k=>ff.stdin.once('drain',k))}
+ if(ff){ff.stdin.end();await new Promise(k=>ff.on('close',k));fs.writeFileSync(`${OUT}/nv_${n}${SU}.json`,'[]')}await p.close();console.log(n,'ok')}await b.close()})();

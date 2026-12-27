@@ -31,6 +31,20 @@ O dono gravou as 7 narrações e aprovou os vídeos e as datas do TikTok em 27/1
 | 13-disciplinado | 6b31183dd30e6972f31239ab |
 | 14-berserk | 6b31183df18b2803f4dbaf5e |
 
+YouTube, em inglês com a voz copiada (marca de IA ligada). Agendados: 8-quatro-modos (post 6b3122c9e1a66c0620caaf53) e 9-lendarios
+(post 6b3122cc4276e63d638ecb8b); a fila do YouTube também está com 10. Já enviados ao Buffer, esperando vaga (mesma tarefa de 01/01):
+
+| Vídeo en | Arquivo no Buffer |
+| --- | --- |
+| 10-selvagem | 6b3121b25f8e78542d8eb4de |
+| 11-arqueiro | 6b3121b2d30e6972f31249ce |
+| 12-guardiao | 6b3121b35f8e78542d8eb4df |
+| 13-disciplinado | 6b3121b3f18b2803f4dbbfa7 |
+| 14-berserk | 6b3121b33f34ab12282f6d85 |
+
+Texto do YouTube: título na primeira linha, depois "Fall With Honor is a free action RPG I'm making. It runs in your browser, on PC or
+phone, nothing to install." e "Play: https://beuworf.itch.io/fall-with-honor", e por fim #indiegame #actionrpg #browsergame.
+
 ## Narração em português (para o dono gravar, uma pausa entre as frases)
 
 **8-quatro-modos:** Quatro jeitos de jogar. / Sozinho, contra a horda. / Com os amigos, na mesma sala. / Dois contra dois. / Ou todos contra todos, até a morte. / Qual é o seu?
