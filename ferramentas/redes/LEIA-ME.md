@@ -29,6 +29,9 @@ CHATTER=<pasta> OUVIDO=<pasta> vc/bin/python clonar.py pt ref.wav <falas>   # ~5
 FALAS=<falas> ve/bin/python narrar.py pt dono                               # depois, montar.py
 ```
 
+Gravação de verdade do dono: corte cada fala e salve em `<falas>/pt_<md5 do texto>[:10].wav`; o `narrar.py` usa a fala que já existe. Só com fala gravada, o post não
+leva a marca de IA; com fala copiada, leva. Com `dono`, o `narrar.py` passa o tratamento de estúdio (`EST`): menos chiado e som de caixa, mais corpo e brilho, volume igual.
+
 - Falas em `FALA`, no `roteiro.py`. "Bersérk" está escrito assim para a voz falar certo. A voz (Kokoro, Apache 2.0) é de computador:
   marque `isAiGenerated` no post. ElevenLabs no plano grátis não serve: não permite uso comercial.
 - `cenas.js`: as cenas. `k0` a `k13` classes, `v*` inimigos voando, `b1` a `b8` chefes, `x*` heróis do passado,
