@@ -39,6 +39,21 @@ traduzidas. Horários iguais aos das outras semanas: TikTok 19h, YouTube 18h.
 
 **22-corrompido:** Não olha nos olhos dele. / É sério. / Sai raio dali. / E se irritar, ele vira gigante. / Você encarava?
 
+O dono gravou as sete em 27/12 (duas tentativas do Corrompido; vale a segunda). O que ele mudou na fala: "é só tocar na tela", "Fogo, gelo,
+sombra e ilusão" e "tem laço, bomba, barril de pólvora". O texto na tela acompanha.
+
+## Legendas da semana 3 (esperando o "sim" do dono para o TikTok)
+
+| Vídeo | Legenda no TikTok | Título no YouTube |
+| --- | --- | --- |
+| 16-navegador-2 | PC, controle ou celular. Onde você ia jogar? #jogoindie #rpg #jogosdenavegador | This is a browser game. No download |
+| 17-maquinista | Torreta, golem... o que você construía primeiro? #jogoindie #rpg #indiegame | Why fight when you can build? |
+| 18-necromante | A morte é só o começo. Você ia de Necromante? #jogoindie #rpg #necromante | Death is only the beginning |
+| 19-assassino | Dá conta de acompanhar? #jogoindie #rpg #assassino | You will never see him coming |
+| 20-mago | Fogo, gelo, sombra ou ilusão: quais duas você juntava? #jogoindie #rpg #mago | Two spells in a row make a new one |
+| 21-armadilheiro | Marca quem ia pisar na armadilha #jogoindie #rpg #indiegame | One wrong step and it is over |
+| 22-corrompido | Não olha nos olhos dele #jogoindie #rpg #indiegame | Do not look into his eyes |
+
 ## Antes de gravar
 
 - Os despertares só aparecem com o nível certo (10, 17, 24 e 30): gravar com o nível do golpe e escrever o nível na tela.

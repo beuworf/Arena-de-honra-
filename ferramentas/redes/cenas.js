@@ -145,7 +145,7 @@ M.c2=gp(9,8,'.',{gira:-.12,an:.2,d:7,h:2.6,f:100,ini:arco(12,7,['n','r','n','b']
 M.c3=gp(9,8,'.',{d:7,h:1.8,f:95,gira:-.08,alvo:`return[p.x+Math.sin(${F})*1.6,1,p.z+Math.cos(${F})*1.6]`,pre:6,ini:arco(9,5.5,['n','r','n'],30,1.6),act:vez([2,`p.ga='kSummon';dogSummon();TM.forEach(m=>{m.x=p.x+Math.sin(${F}+.5)*2;m.z=p.z+Math.cos(${F}+.5)*2;m.t=4.9})`],[12,`dogSummon();const m=TM[TM.length-1];m.x=p.x+Math.sin(${F}-.6)*2;m.z=p.z+Math.cos(${F}-.6)*2;m.t=4.9`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`});
 M.c4=gp(9,8,'.',{d:9,h:2.6,f:110,an:.2,gira:-.12,ini:`for(const k of['z','m','s'])nPress(k);`+arco(14,6,['n','r','n','b'],20,1.8),pre:50,act:vez([6,"p.ga='kSummon';vultSummon()"])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:'return[p.x,1.7,p.z]'});
 // Assassino
-M.o1=gp(5,8,'.',{d:6.4,h:2,f:80,an:.25,ini:CORRE(6,7,['n','r','n','b'],8,.9),act:`if(s_==0&&f==10){p.f=p.dir=${F};J.x=Math.sin(${F});J.z=Math.cos(${F});dodge()}`+COMBO('ot').replace('if(f==0)','if(f==22)').replace('G_.nx=6','G_.nx=22').replace('if(f>=','if(f>21&&f>=')});
+M.o1=gp(5,8,'.',{d:6.4,h:2,f:80,an:.25,ini:CORRE(8,7,['n','r','n','n'],20,1.1),act:`if(s_==0&&f==10){p.f=p.dir=${F};J.x=Math.sin(${F});J.z=Math.cos(${F});dodge()}`+COMBO('ot').replace('if(f==0)','if(f==22)').replace('G_.nx=6','G_.nx=22').replace('if(f>=','if(f>21&&f>=')});
 M.o2=gp(5,8,'tt.',{d:5.8,f:85,an:.2,gira:-.15,ini:arco(9,4,['n','r','n','b'],22,2)});
 M.o3=gp(5,8,'oot.to.',{d:5.8,gira:-.22,f:95});
 M.o4=gp(5,8,'oo.oot',{d:6.6,f:110,esp2:3500,ini:arco(12,4.2,['n','r','n','n'],40,2.6)+';for(const e of E){e.mx=40;e.hp=8.5}'});
@@ -158,7 +158,7 @@ M.y3=mg(mag([3,2,0],[12,2,2],[36,2,1],[50,2,2]),{f:75,fase:8,an:.2,gira:-.12,ini
 M.y4=mg(mag([3,3,0],[30,3,1]),{f:80,fase:5,d:7.6,gira:-.2});
 M.y5=mg(mag([4,0,0],[24,1,0],[50,0,1],[74,1,0]),{f:110,d:7.6,h:2.8,ini:arco(14,5.4,['n','r','n','b'],45,1.8)});
 // Armadilheiro
-M.r1=gp(13,7,'.',{d:7,h:2.5,f:90,pre:12,ini:`TRS.ch=3;for(const [s,a,d] of [[0,-.3,3.2],[7,.25,3],[1,.02,4.6]]){const x=p.x,z=p.z;TRS.ch=3;TRS.sel=s;p.x+=Math.sin(${F}+a)*d;p.z+=Math.cos(${F}+a)*d;trPlant();p.x=x;p.z=z}`+arco(10,8.5,['n','r','n','b'],8,.9),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`return[p.x+Math.sin(${F})*1.3,1,p.z+Math.cos(${F})*1.3]`});
+M.r1=gp(13,7,'.',{d:7,h:2.5,f:90,pre:2,ini:`TRS.ch=3;for(const [s,a,d] of [[0,-.3,3.2],[7,.25,3],[1,.02,4.6]]){const x=p.x,z=p.z;TRS.ch=3;TRS.sel=s;p.x+=Math.sin(${F}+a)*d;p.z+=Math.cos(${F}+a)*d;trPlant();p.x=x;p.z=z}`+arco(10,8.5,['n','r','n','b'],8,.9),act:`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`return[p.x+Math.sin(${F})*1.3,1,p.z+Math.cos(${F})*1.3]`});
 M.r2=gp(13,7,'ot.',{d:5.8,f:70,ini:arco(10,4,['n','r','n','b'],30,2)});
 M.r3=gp(13,2,'oot.',{d:6.2,f:80,gira:-.2});
 M.r4=gp(13,2,'.',{d:7.4,h:2.5,f:85,gira:-.12,ini:arco(14,6.2,['n','r','n','b'],14,1.6),act:vez([4,`TRS.pk=0;TRS.sel=5;p.f=${F};const x=p.x,z=p.z;p.x+=Math.sin(${F})*2.6;p.z+=Math.cos(${F})*2.6;trPlant();p.x=x;p.z=z`])+`if(s_==0){J.x=J.z=0;p.f=${F}}`,alvo:`return[p.x+Math.sin(${F})*1.4,1.1,p.z+Math.cos(${F})*1.4]`});

@@ -14,7 +14,7 @@ CSS='''@font-face{font-family:Cz;src:url(file://%s/fontes/Cinzel-Black.ttf)}@fon
 jobs=[]
 # símbolos dos botões: o ○, t △, s □, x ✕; '-' = pausa; H = segurar; '+' = mais
 BS={'o':('#ff8a7a','<circle cx=27 cy=27 r=20 />'),'t':('#7fe0a8','<path d="M27 8 47 43H7z"/>'),'s':('#f0a0d8','<path d="M10 10H44V44H10z"/>'),'x':('#8fc0ff','<path d="M11 11 43 43M43 11 11 43"/>')}
-def botoes(q):return '<div class="c">'+''.join('<s style="color:%s"><svg viewBox="0 0 54 54">%s</svg></s>'%BS[k] if k in BS else '<em>%s</em>'%{'-':'…','H':['segura','hold'][li],'+':'+'}[k] for k in q)+'</div>'
+def botoes(q):return '<div class="c">'+''.join('<s style="color:%s"><svg viewBox="0 0 54 54">%s</svg></s>'%BS[k] if k in BS else '<em>%s</em>'%{'-':'…','H':['segura','hold'][li],'+':'+','2':'L2'}[k] for k in q)+'</div>'
 def fs(t,mx=104):return min(mx,int(1380/max(len(x) for x in t.split('\n'))))
 for v in alvo:
     c=V[v];ult=None
@@ -24,7 +24,7 @@ for v in alvo:
         if t=='':t=ult
         ult=t;top=''
         if c.get('topo'):top='<div class="p">%s</div>'%html.escape(c['topo'][li])
-        if i in c.get('nv',{}):top='<div class="p">%s</div>'%html.escape(c['nv'][i][li])   # despertar: ('Nível 30 · Sobrecarga','Level 30 · Overload')
+        if i in c.get('nv',{}):q=c['nv'][i][li];top='<div class="p" style="font-size:%dpx;top:215px">%s</div>'%(min(62,int(1400/len(q))),html.escape(q))   # despertar: ('Nível 30 · Sobrecarga','Level 30 · Overload')
         if i in c.get('bt',{}):q=c['bt'][i];top+=botoes(q[0])+'<div class="g">%s</div>'%html.escape(q[1+li])   # golpe: ('oot','Estocada Letal','Lethal Thrust')
         jobs.append((f'{D}/txt/{lg}/{v}_{i}.png',top+'<div class="t" style="font-size:%dpx">%s</div>'%(fs(t,112 if c.get('topo') else 104),html.escape(t))))
     f=c['fim'][li];jobs.append((f'{D}/txt/{lg}/{v}_fim.png','<div class="f"><img src="file://'+RP+'/itch/promo/logo.png"><b style="font-size:%dpx">%s</b><i>%s</i><u>beuworf.itch.io</u></div>'%(fs(f,84),html.escape(f),['Jogue de graça no navegador','Play free in your browser'][li])))
@@ -55,6 +55,7 @@ def run(v):
     inp+=['-ss',str(max(0,t0)),'-t','1.2','-i',f'{D}/bruto/{cena}.mp4','-loop','1','-t',str(FIM),'-i',f'{D}/txt/{lg}/{v}_fim.png']
     fl.append(f"[{n}:v]setpts=PTS-STARTPTS,fps=30,gblur=sigma=16,scale=1080:1920,setsar=1,tpad=stop_mode=clone:stop_duration=4,trim=0:{FIM}[fb];[{n+1}:v]fps=30,format=rgba,fade=t=in:st=0:d=0.2:alpha=1[ft];[fb][ft]overlay=0:0:shortest=1,trim=0:{FIM},setpts=PTS-STARTPTS[s{m}]");n+=2
     TT=T+FIM;fl.append(''.join(f'[s{i}]' for i in range(m+1))+f'concat=n={m+1}:v=1:a=0,format=yuv420p[v]')
+    dm=float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',SN+c['mus']+'.mp3']));dm<c['t0']+TT and sys.exit(f'{v}: a música acaba antes do vídeo ({dm:.0f}s), diminua o t0')   # sem isto o som inteiro some
     mv=c.get('vol','.62')   # volume da música: número ou conta do ffmpeg em t (segundos)
     inp+=['-ss',str(c['t0']),'-t',str(TT),'-i',SN+c['mus']+'.mp3'];fl.append(f"[{n}:a]aresample=44100,aformat=channel_layouts=stereo,volume='{mv}':eval=frame,afade=t=in:d=0.08,afade=t=out:st={TT-1.0:.2f}:d=1.0[mu]");n+=1
     ev=ev[:110];arqs=sorted({e[1] for e in ev});ix={}
