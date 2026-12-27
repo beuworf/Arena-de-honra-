@@ -1,6 +1,6 @@
 # Semanas 3 e 4 (12/01/2027 em diante)
 
-Semana 3: temas, ordem e textos aprovados pelo dono em 27/12/2026; as cenas são todas gravadas de novo no jogo atual (dos vídeos antigos só vem o roteiro). Os vídeos prontos ainda precisam do "sim" dele antes de ir para o TikTok.
+Semana 3: temas, ordem e textos aprovados pelo dono em 27/12/2026; as cenas são todas gravadas de novo no jogo atual (dos vídeos antigos só vem o roteiro). Vídeos em português, legendas e datas do TikTok aprovados em 27/12.
 Semana 4: RASCUNHO, sem aprovação.
 
 Base: os 23 vídeos antigos que o dono pôs no Google Drive em 27/12 (14 classes, 3 promos, shorts e trailers). Cada vídeo de classe tem
@@ -42,7 +42,7 @@ traduzidas. Horários iguais aos das outras semanas: TikTok 19h, YouTube 18h.
 O dono gravou as sete em 27/12 (duas tentativas do Corrompido; vale a segunda). O que ele mudou na fala: "é só tocar na tela", "Fogo, gelo,
 sombra e ilusão" e "tem laço, bomba, barril de pólvora". O texto na tela acompanha.
 
-## Legendas da semana 3 (esperando o "sim" do dono para o TikTok)
+## Legendas da semana 3 (aprovadas pelo dono em 27/12, com os vídeos e as datas)
 
 | Vídeo | Legenda no TikTok | Título no YouTube |
 | --- | --- | --- |
@@ -53,6 +53,20 @@ sombra e ilusão" e "tem laço, bomba, barril de pólvora". O texto na tela acom
 | 20-mago | Fogo, gelo, sombra ou ilusão: quais duas você juntava? #jogoindie #rpg #mago | Two spells in a row make a new one |
 | 21-armadilheiro | Marca quem ia pisar na armadilha #jogoindie #rpg #indiegame | One wrong step and it is over |
 | 22-corrompido | Não olha nos olhos dele #jogoindie #rpg #indiegame | Do not look into his eyes |
+
+## Situação no Buffer (27/12)
+
+A fila do TikTok está com 10 posts. Os vídeos em português já estão enviados e entram na fila pela tarefa agendada de 08/01 às 19h20:
+
+| Vídeo pt | Arquivo no Buffer |
+| --- | --- |
+| 16-navegador-2 | 6b3128785f8e78542d8ec052 |
+| 17-maquinista | 6b312878974f2de7a8f9eda8 |
+| 18-necromante | 6b312879d30e6972f3125504 |
+| 19-assassino | 6b3128793f34ab12282f78f5 |
+| 20-mago | 6b3128792e3fff490bfb5476 |
+| 21-armadilheiro | 6b31287a974f2de7a8f9edab |
+| 22-corrompido | 6b31287ad30e6972f3125506 |
 
 ## Antes de gravar
 
