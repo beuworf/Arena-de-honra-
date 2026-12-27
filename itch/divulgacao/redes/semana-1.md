@@ -3,6 +3,8 @@
 Sete vídeos verticais gravados na versão 1226l, cada um em duas versões: **pt** para o TikTok e **en** para
 o YouTube. Um por dia. TikTok às 19h e YouTube às 18h (horário de Brasília).
 
+**Situação em 26/12, 21h48:** os 14 posts estão agendados no Buffer, para sair sozinhos.
+
 **Antes de postar:** os vídeos 4 e 7 mostram novidades das versões 1226k e 1226l. O zip 1226l precisa estar
 no itch até quinta, 31/12; senão, quem clicar não vai achar o que viu.
 
@@ -13,7 +15,7 @@ com `ferramentas/redes/`.
 
 | Dia | Vídeo | Legenda para colar |
 | --- | --- | --- |
-| seg 28/12 | 1-navegador | Fiz esse RPG e ele roda no navegador, até no celular. Você passa da fase 1? Link na bio #jogoindie #rpg #jogosdenavegador #indiegame |
+| seg 28/12 | 1-navegador | Fiz esse RPG e ele roda no navegador, até no celular. Você passa da primeira fase? Link na bio #jogoindie #rpg #jogosdenavegador #indiegame |
 | ter 29/12 | 2-derruba-a-vila | A missão era salvar a vila. Tem conquista por derrubar tudo 😅 Link na bio #jogoindie #rpg #jogosdenavegador #gamedev |
 | qua 30/12 | 3-classes | 14 classes. Qual é a sua? Comenta aí que eu faço um vídeo só dela #jogoindie #rpg #indiegame #jogosgratis |
 | qui 31/12 | 4-herois-mortos | Eles já foram heróis. Quanto melhor você joga, mais deles voltam #jogoindie #rpg #indiegame #darkfantasy |
@@ -64,8 +66,11 @@ Em cada Short, marque em "Vídeo relacionado" o vídeo normal do canal, que tem 
 
 ## Arrumar no TikTok
 
-- Apagar os vídeos que não são do jogo (autorizado pelo dono em 27/12). Vistos na página pública:
-  a série de relatos de 08/08/2026 (partes 2, 3 e final). A página diz 16 vídeos ao todo, mas só mostra os 9 mais
-  novos sem login, então os outros precisam ser conferidos um por um.
+- Apagar os 9 vídeos que não são do jogo (autorizado pelo dono em 27/12; é no aplicativo, o Buffer não apaga).
+  Lista completa, tirada do Buffer. São todos de 03/08 a 12/08/2026:
+  - 5 de World of Warcraft: 03/08 (só hashtags), 04/08 "bora jogar ?", 05/08 "um novo dia um novo jogo",
+    06/08 "leviling com o dk blood", 07/08 "wow ?".
+  - 4 de relatos, a mesma história em partes: 08/08 (parte 1), 09/08 (parte 2), 11/08 (parte 3) e 12/08 (final).
+  - Ficam os 8 do jogo, todos de 25/12 em diante.
 - Trocar a legenda `_--arUU3fWDip_wOh2RuSLg` por: Um RPG inteiro dentro do navegador. Link na bio #jogoindie #rpg
 - Trocar a legenda "promo3…" por: Escolhe uma classe e tenta passar da fase 1 #jogoindie #rpg #jogosdenavegador
