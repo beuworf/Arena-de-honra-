@@ -36,6 +36,7 @@ SX={'hit':['hit_1','hit_2','hit_3'],'heavy':['heavy_1','heavy_2'],'crit':['crit_
 VO={'swing':.35,'hit':.7,'shot':.4,'jump':.4,'papelaoF':1.3,'pedraF':1.3,'boss':.8}
 def run(v):
     c=V[v];inp=[];fl=[];n=0;T=0;ev=[];random.seed(7)
+    c={**c,'cor':[((k[0]+'_en' if li and os.path.exists(f'{D}/bruto/{k[0]}_en.mp4') else k[0]),*k[1:]) for k in c['cor']]}   # cena com texto do jogo em inglês, se houver
     for i,k in enumerate(c['cor']):
         cena,t0,du=k[0],k[1],k[2];inp+=['-ss',str(t0),'-t',str(du+.1),'-i',f'{D}/bruto/{cena}.mp4'];a=n;n+=1;z=1.05 if i%2 else 1.0
         fl.append(f"[{a}:v]setpts=PTS-STARTPTS,fps=30,trim=0:{du},scale={int(1080*z)//2*2}:{int(1920*z)//2*2}:flags=lanczos,crop=1080:1920,setsar=1[b{i}]");o=f'b{i}'
