@@ -6,7 +6,7 @@ título, da capa e dos quadros dos vídeos antigos; a narração original não e
 
 Ordem: primeiro os temas que mais renderam em `numeros.md`. TikTok às 19h em pt (voz gravada pelo dono); YouTube às 18h em en
 (voz copiada, com a marca de IA). Nada agendado ainda.
-No TikTok, o dia 04/01 já é do 3-classes (cedeu a vez para a chegada das classes em 30/12): lá, cada vídeo da tabela sai um dia depois.
+O dia 04/01 já é do 3-classes nas duas contas (cedeu a vez para a chegada das classes em 30/12): cada vídeo da tabela sai um dia depois.
 
 | Dia | Vídeo novo | Vem de | O que muda |
 | --- | --- | --- | --- |

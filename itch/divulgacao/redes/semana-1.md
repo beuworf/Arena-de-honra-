@@ -3,7 +3,7 @@
 Sete vídeos verticais gravados na versão 1226l, cada um em duas versões: **pt** para o TikTok e **en** para
 o YouTube. Um por dia. TikTok às 19h e YouTube às 18h (horário de Brasília).
 
-**Situação em 27/12, 8h50:** os 18 posts estão agendados no Buffer, para sair sozinhos. TikTok com a voz gravada do dono; YouTube com a
+**Situação em 27/12, 8h50:** os 19 posts estão agendados no Buffer, para sair sozinhos. TikTok com a voz gravada do dono; YouTube com a
 voz clonada, marcado como conteúdo de IA.
 
 **Versão no itch:** em 26/12 o dono confirmou a 1226k, que já cobre o vídeo 4 (31/12). O vídeo 7 (03/01) mostra a
@@ -39,11 +39,12 @@ com `ferramentas/redes/`.
 | --- | --- | --- |
 | seg 28/12 | 1-navegador | I made an RPG that runs in your browser |
 | ter 29/12 | 2-derruba-a-vila | Save the village... or wreck it |
-| qua 30/12 | 3-classes | 14 classes. Which one are you? |
+| qua 30/12 | 15-chegada | When your squad finally joins the lobby |
 | qui 31/12 | 4-herois-mortos | They used to be heroes |
 | sex 01/01 | 5-com-amigos | Tag the friend who would die first |
 | sáb 02/01 | 6-oito-chefes | 8 final bosses. How many can you beat? |
 | dom 03/01 | 7-voando | I made enemies fly when you hit them |
+| seg 04/01 | 3-classes | 14 classes. Which one are you? |
 
 Descrição igual para todos (muda só a primeira linha, que repete o título):
 
