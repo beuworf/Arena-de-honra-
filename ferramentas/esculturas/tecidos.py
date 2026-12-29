@@ -131,6 +131,11 @@ def saia(s, m, tr, comp, r, abre, dob, amp, vao, y0, rasgo, seed, saia_, x, cols
     def f(u, v):
         a = g+(2*PI-2*g)*u; w = a*nd+.9*math.sin(a*2+seed); q = r*.93+abre*.72*v**1.1+(amp*1.5)*math.sin(w)*fz[int(a/2/PI*nd) % 40]*(.10+.90*v**.8); return (math.sin(a)*(q*x+.052*sm(0, .11, comp*v)*(1-.45*v)), y0-comp*v, math.cos(a)*(q*.92+.016*sm(0, .11, comp*v))-.008)
     o = pano('saia', f, nu, nv, m, 0, rasgo, seed) if not rasgo else rasgada('saia', f, nu, nv, m, rasgo, seed); W = s.peso(o, lambda p: s.wb(p, saia_)); P0 = pontos(o); B = mistura(s, W); pino = [1 if p[1] > y0-.012 else 0 for p in P0]; grava(o, aplica(B, P0)); P = simula(o, pino, [s.cp]+cols, 34, .0, massa=.35, dobra=.08, rig=15, dist=.013)
+    # pregas caídas na metade de trás (a simulação alisa o pano nas pernas, e é o lado que o jogador mais vê)
+    if comp > .2:
+        for i in range(len(P)):
+            u, v = (i % (nu+1))/nu, (i//(nu+1))/nv; a = g+(2*PI-2*g)*u; b = sm(.25, -.45, math.cos(a))*sm(.04, .55, v); w = a*10+.8*math.sin(a*3+seed)
+            d = b*(.013+.024*math.sin(w)*(.75+.25*math.sin(a*4+seed))+.005*math.sin(w*2.3+1)); P[i] = P[i]+np.array((math.sin(a)*d, 0, math.cos(a)*d))
     c = copia(o, P); acaba(s, o, W, P, B, None, None, 1)
     if tr:
         nfl = (nu if not rasgo else nu)
