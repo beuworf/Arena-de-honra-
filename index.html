@@ -4168,7 +4168,7 @@ addEventListener('error',e=>toast('Erro: '+e.message+' (linha '+e.lineno+')'));
 // ---- Paladino (martelo de duas mãos, horda, CC e suporte)
 const hmH=add(new THREE.BoxGeometry(.1,.1,1.6),L(0x6b4a2b),0,0,1,sw),hmB=add(new THREE.BoxGeometry(.55,.42,.42),L(0xbfc6d0),0,0,1.9,sw),halo=add(new THREE.TorusGeometry(.26,.03,4,10),L(0xffe27a),0,.42,0,hd),
   alS=add(new THREE.SphereGeometry(1.4,10,8),new THREE.MeshBasicMaterial({color:0x8fd3ff,transparent:true,opacity:.28,depthWrite:false}),0,1,0,al.g),
-  HMG=new THREE.BoxGeometry(.5,.4,.4),HMM=new THREE.MeshBasicMaterial({color:0xffe27a}),HG=[];
+  HMG=martG(-.4),HMM=new THREE.MeshBasicMaterial({vertexColors:true}),HG=[];
 halo.rotation.x=Math.PI/2;alS.visible=false;CD.mh=CD.pl=CD.rh=0;CD.hl=CD.sb=CD.pv=0;CD.psp=CD.pfw=CD.phz=0;
 // Paladino: círculo sagrado no chão que cura aliados
 // textura das áreas mágicas no chão: aro aceso, miolo quase vazio e marcas em volta (a cor vem do material)
@@ -4205,12 +4205,17 @@ function pala(){const air=p.y>.2;if(air&&(p.bl>0||p.bh>0&&p.aN>0)&&airNear()){at
 // □ = defesa (segurar); o martelo arremessado (lentidão) fica no L1 (tecla Q), quando não há melhoria de nível para escolher. Defesa + ○ = martelos sagrados girando em espiral, se afastando do Paladino;
 // defesa + △ = onda de fogo sagrado para a frente que queima os inimigos. No cooperativo os dois efeitos vão por evento 'pfx' (só visual no outro lado; o dano já sobe pelo 'dmg').
 const PSP=[],PFW=[],PCH={m:null,full:0};let PSG=null;
+// martelo de luz do Paladino numa malha só: cabo, pomo, bloco, duas bocas alargadas e aros claros; a sombra vai pintada nos vértices. dz = desloca no comprimento
+function martG(dz){const P=[],C=[],N=new THREE.Vector3(.35,.8,.5).normalize(),v=new THREE.Vector3(),add2=(g,c,m)=>{g=g.toNonIndexed();if(m)g.applyMatrix4(m);g.computeVertexNormals();const a=g.attributes.position,n=g.attributes.normal,k=new THREE.Color(c);for(let i=0;i<a.count;i++){P.push(a.getX(i),a.getY(i),a.getZ(i)+dz);const l=.62+.38*(v.fromBufferAttribute(n,i).dot(N)*.5+.5)*(1.25);C.push(Math.min(1,k.r*l),Math.min(1,k.g*l*l),Math.min(1,k.b*l*l*l))}g.dispose()},T=(x,y,z,rx,ry,rz)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new THREE.Vector3(1,1,1));
+  add2(new THREE.CylinderGeometry(.04,.05,.95,6),0xc98a3a,T(0,0,-.1,Math.PI/2));add2(new THREE.OctahedronGeometry(.085),0xfff0b0,T(0,0,-.6));add2(new THREE.BoxGeometry(.3,.27,.27),0xffd257,T(0,0,.5));
+  for(const q of[-1,1]){const f=new THREE.CylinderGeometry(.27,.17,.16,4);f.rotateY(Math.PI/4);add2(f,0xffdf80,T(q*.23,0,.5,0,0,-q*Math.PI/2));add2(new THREE.BoxGeometry(.05,.33,.33),0xfffbe0,T(q*.13,0,.5))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
 // geometrias/texturas dos martelos espirais e da onda sagrada (criadas uma vez)
 function psGeo(){if(!PSG){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
   for(let i=0;i<15;i++){const cx=2+i*4.3+Math.random()*2,h=24+Math.random()*34,w=5+Math.random()*4,g=x.createLinearGradient(0,64,0,64-h);g.addColorStop(0,'rgba(255,250,225,1)');g.addColorStop(.35,'rgba(255,205,95,.9)');g.addColorStop(1,'rgba(255,110,30,0)');x.fillStyle=g;x.beginPath();x.moveTo(cx-w,64);x.quadraticCurveTo(cx-w*.3,64-h*.6,cx,64-h);x.quadraticCurveTo(cx+w*.3,64-h*.6,cx+w,64);x.fill()}
-  PSG={h:new THREE.BoxGeometry(.09,.09,1.1),b:new THREE.BoxGeometry(.56,.4,.4),mh:new THREE.MeshBasicMaterial({color:0xc9a04a}),mb:new THREE.MeshBasicMaterial({color:0xffe27a}),w:new THREE.PlaneGeometry(1,1),tx:new THREE.CanvasTexture(c)}}return PSG}
+  PSG={h:martG(0),w:new THREE.PlaneGeometry(1,1),tx:new THREE.CanvasTexture(c)}}return PSG}
 // martelo espiral 3D
-function psHam(){const q=psGeo(),g=new THREE.Group(),h=new THREE.Mesh(q.h,q.mh),b=new THREE.Mesh(q.b,q.mb);b.position.z=.5;g.add(h);g.add(b);g.scale.setScalar(1.75);S.add(g);return g}
+function psHam(){const g=new THREE.Mesh(psGeo().h,HMM);g.scale.setScalar(1.75);S.add(g);return g}
 // pr = jogador remoto (só visual, segue o boneco dele); sem pr = o próprio Paladino (causa dano)
 function palSpiral(pr,x,z,a){const s={pr:pr||0,x:pr?x:p.x,z:pr?z:p.z,a:pr?a:p.f,t:0,T:2.6,hs:[psHam(),psHam(),psHam()],hit:new Map(),cmv:pr?null:cmbAction('PALSPIRAL','BLK+O')};PSP.push(s);
   if(!pr){cmbName("Martelos em Espiral");CD.psp=9;p.ga='cPX';p.gaT=0;sfx('swing');ring(p.x,p.z,2.2,0xffe27a);fxBurn('holyBurst',p.x,1.2,p.z);toast('Martelos giratórios!');if(NET.on&&NET.ph=='p')nemit('ev',{t:'pfx',k:'sp',x:+p.x.toFixed(1),z:+p.z.toFixed(1),a:+p.f.toFixed(2)})}}
@@ -4274,10 +4279,13 @@ const MK=[];{const cl=L(0xcdbb94),sa=L(0x8a2a1a),bd=L(0x5a3418);glv.forEach(m=>{
   band.geometry=new THREE.TorusGeometry(.2,.03,5,14);band.material=bd;band.position.set(0,-.24,.05);band.rotation.x=Math.PI/2+.45;
   MK.push(add(new THREE.CylinderGeometry(.3,.28,.16,16),sa,0,-.2,0,body));MK[0].scale.z=.64;MK.push(add(new THREE.BoxGeometry(.1,.42,.03),sa,.13,-.48,.19,body),add(new THREE.BoxGeometry(.09,.34,.03),sa,.21,-.44,.18,body));
   const st=add(new THREE.BoxGeometry(.09,.8,.03),sa,0,.02,.2,body);st.rotation.z=.75;st.scale.z=1;MK.push(st);for(let i=0;i<5;i++)MK.push(add(new THREE.SphereGeometry(.035,6,5),bd,-.05+i*.025,.02-i*.045-.05,.23,body))}
-const OBm=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),new THREE.MeshBasicMaterial({color:0x66ff88,transparent:true,opacity:.6}));OBm.visible=false;S.add(OBm);
+// orbe de cura do Monge: núcleo claro, casca que só brilha na borda e dois aros girando
+const OBm=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1),new THREE.MeshBasicMaterial({color:0xc8ffdc}));OBm.visible=false;S.add(OBm);
+{const A={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending},sh=new THREE.Mesh(new THREE.SphereGeometry(.44,18,12),new THREE.ShaderMaterial({...A,uniforms:{c:{value:new THREE.Color(0x5dffa0)}},vertexShader:'varying float f;void main(){vec4 q=modelViewMatrix*vec4(position,1.);f=1.-abs(dot(normalize(normalMatrix*normal),normalize(q.xyz)));gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying float f;void main(){gl_FragColor=vec4(c,pow(f,2.2)*.95+.07);}'}));OBm.add(sh);
+  for(const[r,c]of[[.56,0xffe28a],[.5,0x8dffc0]]){const a=new THREE.Mesh(new THREE.TorusGeometry(r,.018,4,26),new THREE.MeshBasicMaterial({...A,color:c}));OBm.add(a)}}
 // Monge: orbe de energia quando defende parado
 function orbUpd(dt){if(wi==8&&p.blk)ob+=dt;else ob=0;const on=ob>.5;OBm.visible=on;
-  if(on){OBm.position.set(p.x+Math.sin(p.f)*1.6,1.1+Math.sin(t*6)*.1,p.z+Math.cos(p.f)*1.6);if(!NET.on){p.hp=Math.min(PMX,p.hp+8*dt)}else{NET.obT=(NET.obT||0)-dt;if(NET.obT<=0){NET.obT=.25;if(healAllies(OBm.position.x,OBm.position.z,2.8,5)){if(!orbT){orbT=1;toast('Aliado curado!')}}else orbT=0}}}else orbT=0}
+  if(on){OBm.position.set(p.x+Math.sin(p.f)*1.6,1.1+Math.sin(t*6)*.1,p.z+Math.cos(p.f)*1.6);const[o0,o1,o2]=OBm.children;OBm.scale.setScalar(Math.min(1,(ob-.5)*5)*(1+.06*Math.sin(t*9)));o1.rotation.set(1.2+t*1.7,t*.9,0);o2.rotation.set(t*-1.3,.6,t*2.1);if(FXV&&Math.random()<dt*9)puff(OBm.position.x+rnd(-.3,.3),OBm.position.y-.2,OBm.position.z+rnd(-.3,.3),1,0x8dffc0,.3,1.4,.6,.09);if(!NET.on){p.hp=Math.min(PMX,p.hp+8*dt)}else{NET.obT=(NET.obT||0)-dt;if(NET.obT<=0){NET.obT=.25;if(healAllies(OBm.position.x,OBm.position.z,2.8,5)){if(!orbT){orbT=1;toast('Aliado curado!')}}else orbT=0}}}else orbT=0}
 // dano direto num inimigo com empurrão a partir de (fx, fz)
 function dmgE(e,a,kb,fx,fz,cmv,scmb){if(e.hp>a&&Math.random()<(e.boss?.35:.22)){const n=performance.now();if(n>(VOXT.e||0)){VOXT.e=n+280;sfx('ehit',e.boss?.78:Math.max(.72,Math.min(1.3,1.1/Math.sqrt(e.sz||1))))}}if(TWS)twMark(e);DCMV=cmv||null;const bc=RC.bear&&cmv&&!scmb?crit(0):1,dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||.01,mul=(cmv?cmbMul():1)*bc,am=a*mul*(BXF?bxM(e):1);e.hp-=am;dmgNum(e,am,bc>1);if(bc>1)critFx(e,dx/d,dz/d,.36);if(cmv)cmbHit(cmv,scmb);puff(e.x,1.1*(e.sz||1),e.z,3,0xffffff,4,3,.3,.09);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,a>=2?.44:.34,.12)}
 const RBG=new THREE.SphereGeometry(.4,6,5),RBM=new THREE.MeshBasicMaterial({color:0xff2a2a}),DKG=new THREE.SphereGeometry(.5,7,6),DKM=new THREE.MeshBasicMaterial({color:0x5a1a8a});
