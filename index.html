@@ -3775,7 +3775,7 @@ function stab(){const q=nearest(14),a=aim(q),D=q?Math.min(Math.hypot(q.x-p.x,q.z
   if(any)cmbHit(cmv);p.dir=p.f=a;p.dg=.2;p.dv=D/.2;p.inv=.3;CD.dh=1.2;p.bs=0;p.ga='cAS';p.gaT=.02}
 // teleporte para trás do alvo com golpe (Assassino)
 function blink(){const e=p.kn,dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz)||1,cmv=cmbAction('BLINK','H'),mul=cmbMul();let any=0;p.x=e.x+dx/d*1.3;p.z=e.z+dz/d*1.3;p.f=Math.atan2(-dx,-dz);p.inv=.4;p.ga='cAV';p.gaT=.06;
-  for(const q of E)if(q.hp>0&&Math.hypot(q.x-e.x,q.z-e.z)<3.2){q.hp-=2.2*mul;q.bleed=4;eHit(q,.44,.15);any=1}if(any)cmbHit(cmv);shake=.5;hs=.06;p.kn=null;CD.kn=1.2}
+  for(const q of E)if(q.hp>0&&Math.hypot(q.x-e.x,q.z-e.z)<3.2){q.hp-=2.2*mul;q.bleed=4;eHit(q,.44,.15);any=1}if(any)cmbHit(cmv);shake=.5;hs=.06;p.kn=null;CD.kn=1.2;awBlink(e)}
 // manda o animal do Selvagem atacar o alvo mais perto
 function command(){if(an.en<30)return toast('Animal sem energia');const q=nearest(22);if(!q)return toast('Sem alvos');an.en-=30;an.tx=q.x;an.tz=q.z;an.dash=.5;an.mode=1;shake=.3;if(!(p.att>0))p.ga='cLC'}
 // botões de Arqueiro, Selvagem e Assassino
@@ -11986,6 +11986,8 @@ function awAnHit(){p.awFc=Math.min(3,(p.awFcT>t?p.awFc|0:0)+1);p.awFcT=t+4}
 // Assassino: depois do Passo das Sombras (q = alvo)
 function awShadow(q){if(AWK>=6){p.inv=Math.max(p.inv||0,1.5);puff(p.x,1,p.z,16,0x2a1a3a,3,3,.6,.25)}if(AWK>=8&&q&&q.hp>0){q.awMk=t+6;lring(q.x,q.z,1.4,0xff3040)}
   if(AWK>=10&&!(CD.awms>0)){CD.awms=30;for(let i=0;i<4;i++){const a=i/4*PI2+.4;awClone(p.x+Math.sin(a)*1.6,p.z+Math.cos(a)*1.6,{fl:1,ox:Math.sin(a)*1.6,oz:Math.cos(a)*1.6,t:8,bl:1})}cmbName('Mil Sombras!')}}
+// Assassino: △ depois da adaga também conta como Passo das Sombras (o sumiço por aqui só a cada 4 s, para não ficar invulnerável direto)
+function awBlink(e){if(wi!=5)return;if(AWK>=2)awClone(e.x,e.z);if(AWK<6)return;const iv=p.inv;awShadow(e);if(CD.awsu>0)p.inv=iv;else CD.awsu=4}
 // Xamã: esquiva na forma de lobo
 function awWolfZap(){const l=E.filter(e=>e.hp>0&&!e.dorm&&Math.hypot(e.x-p.x,e.z-p.z)<6).slice(0,4);if(!l.length)return;const L2=[];zapFrom(p.x,1,p.z,l,1,L2,cmbAction('WOLFZAP','DASH'));zEmit(L2);ring(p.x,p.z,2,0x9fe8ff)}
 // Corrompido: puxa os inimigos para (x,z)
