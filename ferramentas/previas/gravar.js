@@ -50,7 +50,7 @@ S[13].c.push(tr(0),tr(1),tr(2),tr(3),tr(4),tr(5),tr(6),tr(7));
  S[6].c=[S[6].c[0],q(L,mg(0,[6,'q'],[32,z+'p.bs=.25'])),q(L,mg(0,[6,'t'],[32,z+'p.bh=.25'])),q(L,mg(0,[4,'q'],[30,'o'])),q(D.ini,mg(0,[8,ds]),D),
   q(L,mg(1,[6,'q'],[30,z+'p.bs=.25'])),q(roda(8,2.8,40)+calmo+'E.forEach(e=>e.slow=4);',mg(1,[6,'t'],[32,z+'for(const e of E)e.slow=4;p.bh=.25']),{d:7,h:2.6}),q(L,mg(1,[4,'q'],[30,'o'])),q(D.ini,mg(1,[8,ds]),D),
   q(longe(5,5,60,.9),mg(2,[8,'q']),{n:72}),q(perto(40,5),mg(2,[8,'t']),{alvo:'return[p.x,1.05,p.z]',n:66}),q(roda(6,2.8,40)+calmo,mg(2,[8,'o']),{d:7,h:2.4}),q(D.ini,mg(2,[8,ds]),D),
-  q(longe(6,5,60,1),mg(3,[8,'q']),{n:78,h:2.4}),q(roda(7,2.6,40),mg(3,[8,'t']),{d:8,h:2.8}),q(perto(40,4)+calmo,mg(3,[10,'o']),{d:9,h:2.8,alvo:'return[0,1.05,PZ_]'}),q(D.ini,mg(3,[8,ds]),D)]}
+  q(longe(6,5,60,1),mg(3,[8,'q']),{n:78,h:2.4}),q(roda(7,2.6,40),mg(3,[8,'t']),{d:8,h:2.8}),q(perto(40,4)+calmo+'window.tc_=[0,1.05,PZ_];',mg(3,[12,'o']),{d:8.4,h:2.8,alvo:'tc_[0]+=(p.x-tc_[0])*.13;tc_[2]+=(p.z-tc_[2])*.13;return tc_'}),q(D.ini,mg(3,[8,ds]),D)]}
 const EV=require('./cenas-evolucao.js')({C,V,F,K2,arco,perto,longe,cerco,mira,vira,PT,calmo,fera,mq,meio,mg});
 (async()=>{const w=+process.argv[2],K=S[w],so=process.argv.slice(3),LC=[...K.c.map((c,i)=>[i,c]),...EV[w].map((c,i)=>['e'+i,c])].filter(([i])=>!so.length||so.includes(''+i)||so.includes('e')&&(''+i)[0]=='e');
  await lib('pc',{esp:800,set:{res:720,cm:1,sh:1,ql:2,ol:1,fx:1,gr:1,nb:0}},async a=>{await a.pg.setViewportSize({width:VW*2,height:VH*2});
