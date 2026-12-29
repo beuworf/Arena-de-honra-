@@ -42,7 +42,9 @@ const fl=n=>({ini:longe(6.5,6,60,.8),act:`if(s_==0&&f==0)arwSet(${n});`+V([5,'o'
 const tr=(n,o)=>Object.assign({ini:`TRS.sel=${n};TRS.ch=3;TRS.pk=0;p.x+=Math.sin(${F})*3;p.z+=Math.cos(${F})*3;trPlant();p.x=0;p.z=PZ_;TRP.forEach(o=>o.arm=.1);${vira}`+longe(8.2,6,60,.6),act:vira,d:7.4,h:2.6,n:66,pre:3,alvo:meio},o||{});
 const mc=(n,o)=>Object.assign({ini:mq+`mqPlace(${n},${PT(.15,2.2)});`+longe(6.5,6,60,1),act:vira,d:6.8,h:2.4,pre:60,n:60,alvo:meio},o||{});
 S[3].c.push(fl(1),fl(2),Object.assign(fl(3),{ini:arco(6,6,K2,60,.12)+calmo+`E.forEach((e,i)=>{e.x=p.x+Math.sin(${F})*(3.6+i*1.1);e.z=p.z+Math.cos(${F})*(3.6+i*1.1)});`}),fl(4));
-S[12].c.push(mc(0,{ini:mq+`mqPlace(0,${PT(.15,2.2)});`+longe(5,6,60,.8)}),mc(1),mc(2),mc(3),mc(4),mc(6),mc(7),mc(8),mc(9),mc(10),mc(11,{ini:mq+`mqPlace(1,${PT(.7,2)});mqPlace(11,${PT(-.4,2.2)});MCS[0].hp=MCS[0].mx*.4;`+longe(6.5,5,60,1)}));
+// golem é pequeno: câmera mais perto e mirando nele
+const go={d:4.6,h:1.9,alvo:'const g=MCS[MCS.length-1]||p;return[p.x*.3+g.x*.7,.8,p.z*.3+g.z*.7]'};
+S[12].c.push(mc(0,{ini:mq+`mqPlace(0,${PT(.15,2.2)});`+longe(5,6,60,.8)}),mc(1),mc(2),mc(3),mc(4),mc(6),mc(7,go),mc(8,go),mc(9,go),mc(10,go),mc(11,{...go,ini:mq+`mqPlace(1,${PT(.7,2)});mqPlace(11,${PT(-.4,2.2)});MCS[0].hp=MCS[0].mx*.4;`+longe(6.5,5,60,1)}));
 S[13].c.push(tr(0),tr(1),tr(2),tr(3),tr(4),tr(5),tr(6),tr(7));
 {const L=longe(6,6,60,.9),D={ini:fila(5,1.6,1,40),d:7,alvo:meio},ds=`${vira}J.x=Math.sin(${F});J.z=Math.cos(${F});dodge()`,z='for(const k in CD)CD[k]=0;',q=(ini,act,o)=>Object.assign({ini,act,d:6.8,alvo:meio,n:60},o||{});
  S[6].c=[S[6].c[0],q(L,mg(0,[6,'q'],[32,z+'p.bs=.25'])),q(L,mg(0,[6,'t'],[32,z+'p.bh=.25'])),q(L,mg(0,[4,'q'],[30,'o'])),q(D.ini,mg(0,[8,ds]),D),
