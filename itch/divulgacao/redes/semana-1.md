@@ -111,3 +111,7 @@ Deixar **privados** (não apagar; pedido do dono em 26/12) os 9 que não são do
 - 09/08/2026, relato, parte 2: https://www.tiktok.com/@beuworf5/video/7671726852691610900
 - 11/08/2026, relato, parte 3: https://www.tiktok.com/@beuworf5/video/7671727476766297364
 - 12/08/2026, relato, parte final: https://www.tiktok.com/@beuworf5/video/7671727783193726228
+
+## YouTube fora do Buffer (29/12)
+
+O vídeo de 28/12 falhou pelo limite diário do Buffer, e em 29/12 o Buffer recusou reagendar: publicação automática no YouTube "não está disponível no plano grátis no momento". O dono pediu um pacote para agendar pelo YouTube Studio: 21 vídeos em inglês, de 30/12 a 19/01, às 18h (1-navegador ficou em 19/01). Quando ele avisar que agendou, tirar do Buffer os posts do YouTube de 30/12 em diante, para não sair repetido, e não agendar YouTube nas tarefas de 01/01 e 08/01.
