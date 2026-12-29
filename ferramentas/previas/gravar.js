@@ -1,5 +1,6 @@
 // Grava os clipes da tela de seleção: um por golpe (previas/g<classe>_<golpe>.webp, 432×270, 15 quadros/s), jogando quadro a quadro com as teclas de verdade.
 // Uso (ver ferramentas/redes/LEIA-ME.md para LAB_NM e NODE_PATH): node gravar.js <classe> [golpe...]      OUT=pasta  FOLHA=pasta também monta uma folha de conferência por clipe (com T=1, só ela)
+// Os efeitos dos itens iniciais ficam desligados (niGo): o clipe mostra só o que é da classe.
 // A ordem dos golpes é a mesma da tabela SELG do index.html. Regravar quando a roupa ou o golpe mudar.
 const lib=require('../redes/abrir.js'),{execFileSync:X}=require('child_process'),fs=require('fs'),path=require('path');
 const OUT=process.env.OUT||path.resolve(__dirname,'../../previas'),TMP=fs.mkdtempSync(path.join(require('os').tmpdir(),'clipes-'));
@@ -39,7 +40,7 @@ const S={
  await lib('pc',{esp:800,set:{res:720,cm:1,sh:1,ql:2,ol:1,fx:1,gr:1,nb:0}},async a=>{await a.pg.setViewportSize({width:VW*2,height:VH*2});
   if(w==4)await a.ev('{const k=2;an.type=k;an.max=60;an.hp=60;AM2.color.setHex(AN[k][1]);AM2.map=TFUR;anLook(k)};1');
   await a.begin(w,1,'pro',K.fase,1);
-  await a.ev(`(()=>{const st=document.createElement('style');st.textContent='body>*:not(canvas){visibility:hidden!important}';document.head.appendChild(st);achFlag=()=>{};toast=()=>{};window.PZ_=8;
+  await a.ev(`(()=>{const st=document.createElement('style');st.textContent='body>*:not(canvas){visibility:hidden!important}';document.head.appendChild(st);achFlag=()=>{};toast=()=>{};niGo=()=>1;window.PZ_=8;
    window.G_={limpa:()=>{for(let i=E.length-1;i>=0;i--){const e=E[i];e.hp=0;E.splice(i,1);enRelE(e)}EP.length&&EP.splice(0).forEach(a=>a.m&&a.m.parent&&a.m.parent.remove(a.m))},
     mk:(k,x,z,hp)=>{const e=spawn(k,1);e.x=x;e.z=z;e.y=0;if(hp)e.hp=e.mx=hp;return e},
     roda:(n,r,ks,hp,a0,arc)=>{for(let i=0;i<n;i++){const a=a0+(n>1?i/(n-1):.5)*arc,q=r*(1+.12*((i*7)%3-1));G_.mk(ks[i%ks.length],p.x+Math.sin(a)*q,p.z+Math.cos(a)*q,hp)}},
