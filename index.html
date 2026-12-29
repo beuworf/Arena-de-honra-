@@ -1936,7 +1936,7 @@ var LKE=0,LKS=0;function lkUI(){const el=APV.on&&$('apl')?$('apl'):$('lkp');if(!
   if(!VRV)h+='<small>Traje e cor aparecem no personagem 3D</small>';if(!APV.on)h+='<div class="mi" id="lkx">✔ Pronto</div>';el.innerHTML=h}
 // muda uma opção da aparência (arma, roupa, cor) e confere se a cor está travada por conquista
 function lkSet(k,v,d){if(k=='f5'){F5O=F5O?0:1;try{localStorage.setItem('arena_f5o',F5O)}catch(e){}return}if(k=='cl'){LKE=((v%W.length)+W.length)%W.length;lkUI();return}const o=lkGet(LKE),L=LKW[LKE];const n=k=='a'?(L&&L.a.length||1):k=='b'?(L&&L.b?L.b.length:1):k=='ou'?LKO.length:k=='ar'?ARMN.length+1:k=='st'?STI.length+1:k=='el'?2:LKC.length;let i=((v%n)+n)%n;const lockMsg=j=>{toast('🔒 Precisa da conquista "'+lkAchNm(lkReq(k,j,LKE))+'"');sfx('pick')};
-  if(d){let j=i,c=0;while(!lkOk(k,j,LKE)&&c<n){j=((j+d)%n+n)%n;c++}if(j===o[k]&&c>0)return lockMsg(i);i=j}else if(!lkOk(k,i,LKE))return lockMsg(i);o[k]=i;LK[LKE]=o;lkSave();if(LKE==wi)lkRefresh();lkUI()}
+  if(d){let j=i,c=0;while(!lkOk(k,j,LKE)&&c<n){j=((j+d)%n+n)%n;c++}if(j===o[k]&&c>0)return lockMsg(i);i=j}else if(!lkOk(k,i,LKE))return lockMsg(i);o[k]=i;LK[LKE]=o;lkSave();if(LKE==wi)lkRefresh();lkUI();if(k=='st'&&SEL.on)slNmUI()}
 // reaplica a aparência no herói e avisa os outros jogadores no online
 function lkRefresh(){lkApply(wi);const v=VRMS.v;if(v&&v.hero){heroCloth(v,cls<0&&APV.on?clsOf(APV.w):cls);heroClsAcc(v,cls<0?(APV.on?APV.w:-1):wi)}if(NET.on)npres({lk:lkStr(wi)})}
 // abre/fecha o painel antigo de aparência
@@ -1954,7 +1954,7 @@ function ldWait(cb){let el=$('ldw');if(!el){el=document.createElement('div');el.
     if(EMD.ok||performance.now()-t0>30000){el.style.display='none';cb()}else setTimeout(tk,150)};tk()}
 // câmera da prévia: põe o herói bem no meio da janela da tela (medidas de layout, que valem também com a tela girada)
 function apCam(){const s=$('slw'),c=$('slc');if(!s||!s.offsetHeight)return;apFix();PO.vf=p.f;PO.tw=0;pg.position.set(p.x,0,p.z);pg.rotation.set(0,p.f,0);const asp=C.aspect||1,tn=Math.tan(C.fov*Math.PI/360),wh=s.offsetHeight,ww=s.offsetWidth,a=p.f+Math.sin(t*.45)*.5,d=2.45*innerHeight/(Math.min(wh,ww*1.2)*2*tn),hh=d*tn;
-  C.position.set(p.x+Math.sin(a)*d,1.35,p.z+Math.cos(a)*d);C.lookAt(p.x,1.02,p.z);C.translateX(-2*hh*asp*((c.offsetLeft+s.offsetLeft+ww/2)/innerWidth-.5));C.translateY(2*hh*((c.offsetTop+s.offsetTop+wh/2)/innerHeight-.5));C.updateMatrixWorld(true)}
+  C.position.set(p.x+Math.sin(a)*d,1.35,p.z+Math.cos(a)*d);C.lookAt(p.x,1.02,p.z);C.translateX(-2*hh*asp*((c.offsetLeft+s.offsetLeft+ww/2)/innerWidth-.5));C.translateY(2*hh*((c.offsetTop+s.offsetTop+wh/2)/innerHeight-.5));if(SEL.on&&SEL.w==4){const b=p.f+1.95;an.g.position.set(p.x+Math.sin(b)*1.5,an.g.position.y,p.z+Math.cos(b)*1.5);an.g.rotation.y=p.f+.35}C.updateMatrixWorld(true)}   // o animal do Selvagem fica ao lado, sem tapar o traje
 // clique no painel de aparência (e avisa a sala online, se estiver no lobby)
 function lkClick(t){lkClick2(t);if(scr=='lobby'&&NET.R)npres({lk:lkStr(meW())})}
 // trata o clique em cada botão do painel de aparência
@@ -3998,9 +3998,9 @@ function slTab(){const w=SEL.w,T=['Golpes','Aparência','Maestria','Raça'],x=$(
 // toca o clipe do golpe i; man = a pessoa escolheu este golpe (repete duas vezes antes de seguir)
 function slClip(i,man){const G=SELG[SEL.w][2],n=G.length;SEL.mv=i=(i+n)%n;clearTimeout(SEL.tm);clearTimeout(SEL.ld);const tk=++SEL.tk,w=SEL.w;
   $('slk').innerHTML=slBt(G[i][0])+'<span>'+G[i][1]+'</span>';if($('sld'))$('sld').textContent=G[i][2];const mv=SEL.el.querySelectorAll('.mv');mv.forEach(m=>m.classList.remove('on'));
-  const go=c=>{if(tk!=SEL.tk)return;const im=SEL.el.querySelector('#slw img');if(c){if(SEL.url)URL.revokeObjectURL(SEL.url);im.src=SEL.url=URL.createObjectURL(c.b);im.style.opacity=1}else im.style.opacity=0;const d=(c?c.d:2.4)*(man?2:1);if(mv[i]){mv[i].style.setProperty('--d',(c?c.d:2.4)+'s');void mv[i].offsetWidth;mv[i].classList.add('on');if(man)mv[i].scrollIntoView({block:'nearest'})}
+  const go=c=>{if(tk!=SEL.tk)return;clearTimeout(SEL.lh);const im=SEL.el.querySelector('#slw img');if(c){if(SEL.url)URL.revokeObjectURL(SEL.url);im.src=SEL.url=URL.createObjectURL(c.b);im.style.opacity=1}else im.style.opacity=0;const d=(c?c.d:2.4)*(man?2:1);if(mv[i]){mv[i].style.setProperty('--d',(c?c.d:2.4)+'s');void mv[i].offsetWidth;mv[i].classList.add('on');if(man)mv[i].scrollIntoView({block:'nearest'})}
     if(n>1&&c)slGet(w,(i+1)%n);SEL.tm=setTimeout(()=>{if(tk==SEL.tk&&SEL.on)slClip(i+1,0)},d*1000)};
-  const c=SEL.cb[w+'_'+i];if(c&&c.b)go(c);else SEL.ld=setTimeout(()=>slGet(w,i).then(go),man||SEL.cw===w?0:220);SEL.cw=w}
+  const c=SEL.cb[w+'_'+i];if(c&&c.b)go(c);else{SEL.ld=setTimeout(()=>slGet(w,i).then(go),man||SEL.cw===w?0:220);if(SEL.cw!==w){clearTimeout(SEL.lh);SEL.lh=setTimeout(()=>{if(w==SEL.w)SEL.el.querySelector('#slw img').style.opacity=0},600)}}SEL.cw=w}   // internet lenta: o clipe da outra classe não fica sob o nome do golpe novo
 // baixa um clipe (só o que vai tocar e o seguinte) e lê a duração dele; guarda os das últimas 3 classes
 function slGet(w,i){const k=w+'_'+i,o=SEL.cb[k];if(o)return o.b?Promise.resolve(o):o.p;const q=SEL.cb[k]={};SEL.cs=(SEL.cs||[]).filter(x=>x!=w).concat(w);while(SEL.cs.length>3){const z=SEL.cs.shift();for(const j in SEL.cb)if(j.startsWith(z+'_'))delete SEL.cb[j]}
   return q.p=fetch('previas/g'+k+'.webp').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(a=>{const v=new DataView(a);let d=0;for(let p=12;p+8<=v.byteLength;){const id=v.getUint32(p),l=v.getUint32(p+4,true);if(id==0x414E4D46)d+=v.getUint32(p+20,true)&0xFFFFFF;p+=8+l+(l&1)}q.d=d/1000||1.8;q.b=new Blob([a],{type:'image/webp'});return q}).catch(()=>{delete SEL.cb[k];return null})}
@@ -5844,7 +5844,7 @@ var BST=[
  ['🦍','Grandalhão','Comum','Depois de 45 s','Grande, aguenta muito e dá investidas.','Desvie da investida e bata pelas costas. Atordoar ajuda.'],
  ['💣','Kamikaze','Comum','Fase 1+','Corre até você e explode depois de um aviso no chão.','Mate de longe: morto antes, ele explode na hora e pega os outros inimigos.'],
  ['🛡','Escudeiro','Comum','Fase 2+','Bloqueia 80% do dano que vem de frente e gira devagar.','Contorne e ataque pelas costas.'],
- ['🛡','Cavaleiro Blindado','Comum','Fase 2+ (fase 1 com Arqueiro de arco)','Armadura de placas: lento e resistente. Projéteis físicos só causam 25% do dano.','Magia, corpo a corpo e explosões. Flechas, adagas e martelos arremessados quase não ferem.'],
+ ['🛡','Cavaleiro Blindado','Comum','Fase 2+ (fase 1 com Arqueiro)','Armadura de placas: lento e resistente. Projéteis físicos só causam 25% do dano.','Magia, corpo a corpo e explosões. Flechas, adagas e martelos arremessados quase não ferem.'],
  ['🥷','Ninja','Comum','Fase 2+','Mantém distância e lança 3 shurikens em leque. Ao apanhar, tem 15% de chance de virar um tronco e reaparecer longe (no máximo uma vez a cada 5 s).','Encurrale e acerte golpes fortes: depois de uma substituição ele fica 5 s sem poder trocar de lugar.'],
  ['💚','Curandeiro','Comum','Fase 3+','Cura os inimigos em volta a cada poucos segundos.','Derrube primeiro, antes do bando.'],
  ['😈','Invocador','Comum','Fase 4+','Chama diabinhos rápidos.','Ignore os diabinhos e vá direto nele.'],
@@ -10186,7 +10186,7 @@ layApply();document.body.classList.toggle('cjoff',!CJV);
 const VRMS={v:null,custom:0,st:'',bt:2,bk:0};
 const IDB=(m,k,v)=>new Promise(res=>{try{const r=indexedDB.open('arena',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>res(null);r.onsuccess=()=>{try{const tx=r.result.transaction('f',m=='get'?'readonly':'readwrite'),st=tx.objectStore('f'),q=m=='get'?st.get(k):m=='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}}}catch(e){res(null)}});
 // MGLB=1 no pacote do itch (montado por itch/montar-zip.py): os modelos vão compactados (ver fhUnz, no começo da página), sem base64/JSON
-const SWV='1227e';
+const SWV='1227f';
 const mget=async(n,bust)=>{const q=bust?'?r='+Date.now():'';let pr=!bust&&window.__pre&&window.__pre[n];if(pr){delete window.__pre[n];pr=await pr}if(MGLB){try{const g=pr||await fetch('modelos/'+n+'.glb'+q,bust?{cache:'reload'}:undefined);if(g&&g.ok)return g}catch(e){}pr=null}const r=pr&&pr.ok?pr:await fetch('modelos/'+n+'.json'+q,bust?{cache:'reload'}:undefined);if(!r.ok)return r;const j=await r.json(),b=atob(j.b),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{ok:1,arrayBuffer:async()=>u.buffer}};
 // animações dos heróis: usa o download começado no topo da página, se houver
 const anGet=()=>{const a=window.__anP;window.__anP=null;return (a||Promise.resolve(null)).then(r=>r&&r.ok?r:fetch('modelos/animacoes2.json'))};
@@ -12045,7 +12045,7 @@ function wrmComp(L){R.compile({isScene:true,fog:S.fog,environment:null,overrideM
 function wrmCena(){if(!WRM.q)return;const v=new Set();S.traverse(o=>{if(!o.material)return;for(const m of [].concat(o.material)){if(!m||v.has(m)||!m.visible)continue;v.add(m);if(!R.properties.get(m).currentProgram)WRM.q.push(()=>wrmComp([o]))}})}
 // Necromante: as invocações nascem com o dissolver (dsMat), que é um programa para cada tipo de pele e roupa
 function wrmDs(){if(!WRM.q||WRM.ds)return;WRM.ds=1;const v={},U={a:{value:0},c:{value:new THREE.Color()}};
-  S.traverse(o=>{const m=o.material;if(!o.isMesh||o.isInstancedMesh||!m||Array.isArray(m)||!DSOK(m)||!(m.skinning||m.map||m.isMeshBasicMaterial))return;const c=o.geometry.attributes.color,k=[m.type,m.customProgramCacheKey(),!!m.skinning,m.side,!!m.map,!!m.vertexColors,c?c.itemSize:0,m.alphaTest,m.fog,!!m.defines].join();if(v[k])return;v[k]=1;
+  S.traverse(o=>{const m=o.material;if(!o.isMesh||o.isInstancedMesh||!m||Array.isArray(m)||!DSOK(m)||!(m.skinning||m.map||m.isMeshBasicMaterial)||m.customProgramCacheKey().startsWith('ds1'))return;const c=o.geometry.attributes.color,k=[m.type,m.customProgramCacheKey(),!!m.skinning,m.side,!!m.map,!!m.vertexColors,c?c.itemSize:0,m.alphaTest,m.fog,!!m.defines].join();if(v[k])return;v[k]=1;
     WRM.q.push(()=>{const d=dsMat(m,U);if(d===m)return;wrmComp([{isSkinnedMesh:o.isSkinnedMesh,skeleton:o.skeleton,geometry:o.geometry,material:d}]);d.dispose()})})}
 // monta a fila: folhas de efeito e texturas na placa, e uma amostra de cada tipo de material que só nasce no meio da luta
 function wrmIni(){if(WRM.q)return;const Q=WRM.q=[];
