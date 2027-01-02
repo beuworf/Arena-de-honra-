@@ -31,16 +31,16 @@ Plano da correção: gancho em `dmgE` e `boom` quando há `cmv` e não há `scmb
 Mesmo botão medido com 0% e com +100% de dano: ficou igual (x1,0) em: Assassino □, E e ✕□ (`stab`, `blink`); Monge R, Q, ✕△ e ✕□ (`pugil`); Corrompido △ e R (`corrUpd` palma, `corrDash` tentáculo e explosão final). Pelo código, também: escudada (`shieldBash`) e salto protetor (`palLeap`). Correção: multiplicar por `(1+RC.phy)` em cada um. Como o nível também entra em `RC.phy`, esses golpes ficavam cada vez mais fracos ao longo da partida: medir o tempo dos chefes depois (ordem combinada: Brutamontes > Lutadores > Magos > Arqueiros > Assassinos, do mais lento ao mais rápido).
 
 ## Lista para aplicar (achados dos agentes, medidos no jogo por eles; conferir cada um antes)
-1. Disciplinado, "Corte Ricochete" (nível 24): nunca ricocheteia (sai com `pc:8`, só vale com `pc` até 1).
-2. Selvagem, mandar o animal com inimigo a 3 m: derruba e volta sem lutar (`pd<3.5` no `anUpd`).
-3. Selvagem, "Fera Alfa" (nível 10): o animal não fica maior (`anUpd` refaz o tamanho todo quadro).
-4. Selvagem: vida do animal sobe 40% a cada `xApply` depois do nível 10 (não pode acumular).
-5. Necromante: lacaio já invocado não ganha vida quando o dono sobe de nível.
-6. Maquinista, "Engrenagens Afinadas": torreta explosiva ganha 41% em vez de 20% (bônus entra 2 vezes).
-7. Maquinista, "Reciclagem": menu diz +20 peças, o desmonte devolve 40.
+1. ✅ FEITO (medido) Disciplinado, "Corte Ricochete" (nível 24): nunca ricocheteia (sai com `pc:8`, só vale com `pc` até 1).
+2. ✅ FEITO (medido) Selvagem, mandar o animal com inimigo a 3 m: derruba e volta sem lutar (`pd<3.5` no `anUpd`).
+3. ✅ FEITO (medido) Selvagem, "Fera Alfa" (nível 10): o animal não fica maior (`anUpd` refaz o tamanho todo quadro).
+4. ✅ FEITO (medido) Selvagem: vida do animal sobe 40% a cada `xApply` depois do nível 10 (não pode acumular).
+5. ✅ FEITO (medido) Necromante: lacaio já invocado não ganha vida quando o dono sobe de nível.
+6. ✅ FEITO (medido) Maquinista, "Engrenagens Afinadas": torreta explosiva ganha 41% em vez de 20% (bônus entra 2 vezes).
+7. ✅ FEITO (medido) Maquinista, "Reciclagem": menu diz +20 peças, o desmonte devolve 40.
 8. Fases: inimigos corpo a corpo presos atrás de obstáculos (fase 4: 11%; fase 1: 6%; fase 2: 3%) e alguns nascendo dentro de obstáculo (Capitão da fase 4, Campeão da 7, personagem da escolta).
 9. Fases 2 e 6: distância da escolta varia demais (21 a 104 m).
-10. Castelo com clima neve (4ª volta) fica com o chão branco puro: em `wxApply`, a regra `P.gm&&i<5` pega o índice 4; usar cor cinza `0x9a9eb0` no Castelo.
+10. ✅ FEITO (falta olhar a foto) Castelo com clima neve (4ª volta) fica com o chão branco puro: em `wxApply`, a regra `P.gm&&i<5` pega o índice 4; usar cor cinza `0x9a9eb0` no Castelo.
 11. Subtítulo do poder "Pontos em Dobro" sai com letra serifada comum; conferir os outros poderes raros.
-Suspeitas só de leitura estão nos relatórios (Mago: Enfeitiçar em chefe; Monge: Voadora 8,5 m x texto 14 m; aviso curto das garras do Jack Geisel no Difícil etc.).
+Suspeitas só de leitura estão nos relatórios (Mago: Enfeitiçar em chefe; Monge: Voadora 8,5 m x texto 14 m ✅ FEITO, falta medir; aviso curto das garras do Jack Geisel no Difícil etc.).
 Fora do pedido de correção, de propósito: as ordens do animal do Selvagem não acionam itens (é aliado, como os lacaios).
