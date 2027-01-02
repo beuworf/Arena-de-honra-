@@ -55,3 +55,11 @@ Estes nomes antigos ficaram de propósito. Trocar quebra saves, salas online ou 
 - O editor do itch aceita até 3 MB por imagem na descrição. Enviar as capturas uma a uma mantém a ordem.
 - O fundo do jogo na página aparece em tamanho natural: usar a versão de 960×540.
 - Desligar a tradução do Chrome antes de salvar no painel do itch.
+
+## Onde parou (02/01/2027, versão 1227l, só no repositório de teste)
+- Prontos: os 9 itens da revisão, combo base simples do Monge e os 14 heróis refeitos (R00 a R13), conferidos nos dois corpos.
+- Clipes de `previas/` sendo regravados com as roupas novas (`node gravar.js <classe> [golpe | e<n>]`). Os que o `git log -- previas/<arquivo>` mostra com data de 29/12 ainda são os antigos.
+- Falta: teste do online (sala, versus, times), traduções em es/ru/zh, medir o Monge (Três Punhos com 2.3) e a fluidez em aparelho fraco.
+- Falta montar o zip (`python3 itch/montar-zip.py`): tem que ficar abaixo de 100 MiB, senão o GitHub recusa. O `itch/fall-with-honor.zip` do repositório ainda é o da 1227k.
+- O dono pediu o zip quando terminar. Passar para o principal só com um novo "pode" dele.
+- Depois: lista de 14 golpes alternativos por conquista, para ele aprovar antes de programar.
