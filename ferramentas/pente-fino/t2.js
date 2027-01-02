@@ -1,0 +1,7 @@
+require('./h.js')(async a=>{const ev=async(n,c)=>console.log(n,JSON.stringify(await a.ev('(()=>{'+c+'})()').catch(e=>'ERRO '+e.message.slice(0,300))));
+await a.prep(12,1,2,24,0);
+await ev('torreta x1,2?',`clean();window.NOCMB=1;const r=[];crit=()=>{CRT.on=0;return 1};awAmmo=()=>{};for(const ty of [0,1,2,3,4])for(const k of [2,3]){clean();mqClear();MQ.pc=99;const A=foeAt(0,4);FREEZE=[[A,0,4]];mqPlace(ty,0,6);awCheck=()=>{};AWK=k;stepN(150);A.hp=1e6;A.psn=A.burn=A.bleed=0;stepN(1);A.hp=1e6;A.dlh=1e6;const f=MQB.length;stepN(900,()=>{A.psn=A.burn=0;A.tox=0});r.push([ty,k,+(1e6-A.hp).toFixed(1)])}return r.map((x,i)=>i%2?[x[0],'razao',+(x[2]/r[i-1][2]).toFixed(3)]:0).filter(Boolean)`);
+await ev('Reciclagem',`mqClear();clean();AWK=9;MQ.pc=100;mqPlace(1,0,1);const c=MCS[0];c.sp=40;MQMN.open=1;mqmUI();const ui=$('mqm').textContent.match(/\\+(\\d+)/);p.x=p.z=0;const a0=MQ.pc;csKill(c);const men=MQ.pc-a0;mqPlace(1,0,1);MCS[0].sp=40;MCS[0].hp=0;stepN(3);const b0=MQ.pc;mqTri();return {gasto:40,menuMostra:ui&&ui[1],menuDevolve:men,triangulo:MQ.pc-b0}`);
+await a.prep(9,1,1,1,0);
+await ev('lacaio congela vida',`clean();window.RCP=null;summon('z');summon('m');const o=[['nv',XL.lv,PMX,NM.z.max,NM.m.max]];xGain(4000,0);while(XL.opts&&XL.opts.length)xPick(0);stepN(3);o.push(['nv',XL.lv,AWK,PMX,NM.z.max]);const z0=NM.z;S.remove(z0.g);MN.length=0;NM.z=NM.m=null;summon('z');o.push(['novo',NM.z.max]);return o`);
+});
