@@ -8,8 +8,10 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 - [x] Medir, botão por botão, quais golpes das 14 classes acionam as passivas (`ferramentas/pente-fino/cob.js`)
 - [x] Medir se o atributo de dano dos itens chega em cada golpe (`ferramentas/pente-fino/esc.js`)
 - [x] Auditorias por agentes (parciais, paradas pelo limite): relatórios em `ferramentas/pente-fino/relatorios/`; cada um termina com a lista "falta olhar"
-- [ ] BOTs: tirar a inteligência "Fácil" (já dentro do `aplica1.py`, falta testar no menu)
-- [ ] EM ANDAMENTO: corrigir os golpes dos achados 1 e 2 (script `ferramentas/pente-fino/aplica1.py entrada.html saida.html`, ainda NÃO aplicado no `index.html`). Medido com a correção: todos os especiais do herói acionam itens; falta medir de novo o dano com +100% (`esc.js`), rodar os testes normais e o tempo dos chefes
+- [x] BOTs: só Normal, Esperta e Mestre (quem tinha "Fácil" salvo passa para Normal)
+- [x] Achados 1 e 2 corrigidos e APLICADOS no `index.html` do teste (ainda com SWV 0102). Testes: sintaxe, 190 + 67 + 53 verificações, 0 falhas
+- [ ] PRÓXIMO: medir o tempo dos chefes por classe (os especiais ficaram mais fortes, olhar Assassino, Monge, Berserk, Corrompido e Armadilheiro) e ajustar só velocidade/dano
+- [ ] Conferir uma a uma as 95 passivas contra o texto (números, tempos, alcance)
 - [ ] Aplicar o que os agentes acharem, depois de conferir cada item
 - [ ] Traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
 
@@ -38,5 +40,7 @@ Mesmo botão medido com 0% e com +100% de dano: ficou igual (x1,0) em: Assassino
 7. Maquinista, "Reciclagem": menu diz +20 peças, o desmonte devolve 40.
 8. Fases: inimigos corpo a corpo presos atrás de obstáculos (fase 4: 11%; fase 1: 6%; fase 2: 3%) e alguns nascendo dentro de obstáculo (Capitão da fase 4, Campeão da 7, personagem da escolta).
 9. Fases 2 e 6: distância da escolta varia demais (21 a 104 m).
+10. Castelo com clima neve (4ª volta) fica com o chão branco puro: em `wxApply`, a regra `P.gm&&i<5` pega o índice 4; usar cor cinza `0x9a9eb0` no Castelo.
+11. Subtítulo do poder "Pontos em Dobro" sai com letra serifada comum; conferir os outros poderes raros.
 Suspeitas só de leitura estão nos relatórios (Mago: Enfeitiçar em chefe; Monge: Voadora 8,5 m x texto 14 m; aviso curto das garras do Jack Geisel no Difícil etc.).
 Fora do pedido de correção, de propósito: as ordens do animal do Selvagem não acionam itens (é aliado, como os lacaios).

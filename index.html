@@ -2427,8 +2427,8 @@ function stinger(q){const dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);p.f=Math.ata
   sl.scale.setScalar(1.35);sl.material.opacity=.9;sfx('dash');sfx('swing');puff(p.x,.2,p.z,10,0xcdb58a,4,2,.4,.14)}
 // Investida: dano em quem a espada atravessa
 function stgHit(e,m,b,cmv){const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01,hb=e.hp,cm_=crit(0),cr=CRT.on,mul=cmbMul();
-  e.hp-=cm_*m*mul*(e.stun>0?2:1)*(1+RC.phy)+RC.mg0*mul;achOnHit(Math.max(0,hb-e.hp)*sbOf()[0]);dmgNum(e,hb-e.hp,1);hitFx(e,dx/d,dz/d,m);if(cr)critFx(e,dx/d,dz/d,.6);
-  e.kx=dx/d*b;e.kz=dz/d*b;eHit(e,.5,.15);if(!e.boss)e.stun=Math.max(e.stun>0?e.stun:0,.6);cmbHit(cmv)}
+  e.hp-=cm_*m*mul*(e.stun>0?2:1)*(1+RC.phy)*pasMul(e)+RC.mg0*mul;achOnHit(Math.max(0,hb-e.hp)*sbOf()[0]);dmgNum(e,hb-e.hp,1);hitFx(e,dx/d,dz/d,m);if(cr)critFx(e,dx/d,dz/d,.6);
+  e.kx=dx/d*b;e.kz=dz/d*b;eHit(e,.5,.15);if(!e.boss)e.stun=Math.max(e.stun>0?e.stun:0,.6);cmbHit(cmv);pasSp(e,Math.max(0,hb-e.hp))}
 // por quadro: movimento da Investida
 function stgUpd(dt){const s=p.stg,st=Math.min(s.rem,34*dt),fx=Math.sin(p.f),fz=Math.cos(p.f);p.x+=fx*st;p.z+=fz*st;s.rem-=st;bound(p);
   if(Math.random()<.7)puff(p.x-fx*.6,.25,p.z-fz*.6,2,0xe8e0c8,2,1,.25,.1);
@@ -2519,13 +2519,13 @@ function heroLeap(){let bx=null,bz=null,bn=0;for(const e of E){if(e.hp<=0||e.dor
 // Paladino: pulo + △ = salta até o aliado, afasta os inimigos e dá escudo aos dois (sozinho: salta à frente e protege só a si)
 function palLeap(){if(CD.pv>0){toast('Salto protetor em recarga: '+Math.ceil(CD.pv)+' s');return}let a=null,bd=30;if(NET.on)for(const r of NET.rp)if(r.alive){const d=Math.hypot(r.x-p.x,r.z-p.z);if(d<bd){bd=d;a=r}}
   const tx=a?a.x-Math.sin(p.f)*1.2:p.x+Math.sin(p.f)*7,tz=a?a.z-Math.cos(p.f)*1.2:p.z+Math.cos(p.f)*7;CD.pv=12;
-  leapTo(tx,tz,10,()=>{const r=5,cmv=cmbAction('PALLEAP','AH'),dm=.8*cmbMul();let any=0;for(const e of E){if(e.hp<=0)continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01;if(d<r){if(!e.boss){e.kx=dx/d*20;e.kz=dz/d*20;e.stun=Math.max(e.stun>0?e.stun:0,.6)}e.hp-=dm;eHit(e,.38,.12);any=1}}if(any)cmbHit(cmv);
+  leapTo(tx,tz,10,()=>{const r=5,cmv=cmbAction('PALLEAP','AH'),dm=.8*cmbMul()*(1+RC.phy);let any=0;for(const e of E){if(e.hp<=0)continue;const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz)||.01;if(d<r){if(!e.boss){e.kx=dx/d*20;e.kz=dz/d*20;e.stun=Math.max(e.stun>0?e.stun:0,.6)}const am=dm*pasMul(e);e.hp-=am;eHit(e,.38,.12);any=1;pasSp(e,am)}}if(any)cmbHit(cmv);
     const sh=30;p.shd=Math.max(p.shd||0,sh);p.shdT=10;ring(p.x,p.z,r,0xffe27a);ring(p.x,p.z,3,0x8fd3ff);puff(p.x,1,p.z,22,0xffe27a,6,5,.6,.16);shake=Math.max(shake,.5);sfx('heal');
     if(a){nemit('ev',{t:'psh',to:a.peer,sh});xSup(sh*.6,a);toast('Salto protetor! Escudo +'+sh+' para vocês dois')}else toast('Salto protetor! Escudo +'+sh)})}
 // Guerreiro do escudo: segurar □ e apertar R1 = avanço com escudada que atordoa (sem alvo, vai no inimigo mais perto)
 function shieldBash(){if(CD.sb>0){toast('Escudada em recarga: '+Math.ceil(CD.sb)+' s');return}const q=ptarget(9)||nearest(12);if(!q)return toast('Sem alvo');CD.sb=4;
   const a=aim(q),d=Math.hypot(q.x-p.x,q.z-p.z);p.f=p.dir=a;p.dg=.2;p.dv=Math.max(0,d-1.1)/.2;p.inv=.35;p.dcd=.4;p.ga='cSJ';p.gaT=.06;sfx('dash');
-  setTimeout(()=>{if(q.hp<=0)return;const cmv=cmbAction('SHBASH','S'),dm=1.6*W[wi].dm,mul=cmbMul();dmgE(q,dm,12,p.x,p.z,cmv);q.stun=Math.max(q.stun>0?q.stun:0,q.boss?0:2);q.wind=0;dmgNum(q,dm*mul,1);hitFx(q,Math.sin(a),Math.cos(a),2);ring(q.x,q.z,1.6,0xd4dbe2);puff(q.x,1.2,q.z,12,0xffffff,5,3,.35,.1);shake=Math.max(shake,.45);hs=.07;sfx('hit');toast('Escudada! Atordoado');if(AWK>=7&&wi==0)awBash(q)},190)}
+  setTimeout(()=>{if(q.hp<=0)return;const cmv=cmbAction('SHBASH','S'),dm=1.6*W[wi].dm*(1+RC.phy),mul=cmbMul();dmgE(q,dm,12,p.x,p.z,cmv);q.stun=Math.max(q.stun>0?q.stun:0,q.boss?0:2);q.wind=0;dmgNum(q,dm*mul,1);hitFx(q,Math.sin(a),Math.cos(a),2);ring(q.x,q.z,1.6,0xd4dbe2);puff(q.x,1.2,q.z,12,0xffffff,5,3,.35,.1);shake=Math.max(shake,.45);hs=.07;sfx('hit');toast('Escudada! Atordoado');if(AWK>=7&&wi==0)awBash(q)},190)}
 // ---- Reflexo: Guardião, Disciplinado, Selvagem e Monge não têm ataque à distância. Se o golpe 1 (combo)
 // começa até 0,22 s antes de um projétil acertar, o projétil volta para quem atirou. Só um golpe dado fora de um combo
 // (depois de uma pausa) abre a janela, no máximo uma vez a cada 0,9 s: apertar sem parar não reflete (flecha, magia, shuriken,
@@ -2646,7 +2646,7 @@ function upd(dt){const px0=p.x,pz0=p.z;vxPlayer(dt);{const dh=p.hp-p.lhp;if(dh>.
   {const dx=p.x-al.x,dz=p.z-al.z,d=Math.hypot(dx,dz)||1;if(d>(wi==9?9:3.5)&&!al.dead){al.x+=dx/d*6*dt;al.z+=dz/d*6*dt}al.g.position.set(al.x,0,al.z);al.g.rotation.y=Math.atan2(dx,dz)}
   if(pj.visible){if(pjT&&pjT.hp>0){const dx=pjT.x-pj.position.x,dz=pjT.z-pj.position.z,d=Math.hypot(dx,dz)||.01;
     if(pj.fxHalo)pj.fxHalo.material.rotation+=14*dt;pjFt-=dt;if(pjFt<=0&&FXV){pjFt=.05;fxBurst('spark_05.png',pj.position.x,1.2,pj.position.z,0xff8a3a,.4,.15,.18,0,.3,0,3,.65)}
-    if(d<.9){pj.visible=false;if(pjT.k=='a')armDefl(pjT,pj.position.x,pj.position.z);if(FXV)fxBurst('spark_05.png',pj.position.x,1.2,pj.position.z,0xff944a,.5,1.3,.28,0,.5,0,4,.9);pjT.hp-=(pjT.k=='a'?ARMR:1)*cmbMul();pjT.bleed=5;pjT.axe=1;eHit(pjT,.4,.12);cmbHit(pjCmv);hs=.04;shake=.2}
+    if(d<.9){pj.visible=false;if(pjT.k=='a')armDefl(pjT,pj.position.x,pj.position.z);if(FXV)fxBurst('spark_05.png',pj.position.x,1.2,pj.position.z,0xff944a,.5,1.3,.28,0,.5,0,4,.9);{const am=(pjT.k=='a'?ARMR:1)*cmbMul()*(1+RC.phy)*pasMul(pjT);pjT.hp-=am;dmgNum(pjT,am);pasSp(pjT,am)}pjT.bleed=5;pjT.axe=1;eHit(pjT,.4,.12);cmbHit(pjCmv);hs=.04;shake=.2}
     else{pj.position.x+=dx/d*26*dt;pj.position.z+=dz/d*26*dt;pj.rotation.x+=22*dt}}
   else{pj.visible=false;p.ax=0;gear()}}
   if(p.ax&&!pj.visible){p.axT=(p.axT||0)+dt;if(p.axT>6){p.axT=0;p.ax=0;for(const e of E)e.axe=0;gear();puff(p.x,1.2,p.z,10,0xd8d0c0,4,3,.4,.1);toast('O machado voltou para a mão')}}else p.axT=0;
@@ -3015,7 +3015,7 @@ function pasSpl(e,r,x,c){for(const o of E)if(o!==e&&o.hp>0&&!o.dorm&&Math.hypot(
 const lhV=()=>(XL.lh||0)+.6*(XL.ls||0),lsV=()=>(XL.ls||0)+.6*(XL.lh||0);
 function lsMag(){const v=lsV();if(v&&!NET.gh&&!dead&&t-(p.lsT||0)>.3){p.lsT=t;p.hp=Math.min(PMX,p.hp+v)}}
 // passivas ao acertar um inimigo (m = 'm' corpo a corpo, 'p' projétil, 'g' magia de área ou raio; x = dano causado; mg = é magia)
-function pasHit(e,m,x,mg){if(m=='p'&&e&&e.k&&e.k[0]=='F')bpAdd(e,.02);if(NIQ.l.length&&e&&e.hp>0&&lgOk(e))niHit(e);if(!XL.hs||!XL.hs.size||!e||e.hp<=0||NET.gh)return;const nf=e.k!='fz'&&e.k!='bx';x=x>0?x:0;if(nf)lgHit(e,m,x);
+function pasHit(e,m,x,mg){if(m=='m'&&e)e.pSt=t;if(m=='p'&&e&&e.k&&e.k[0]=='F')bpAdd(e,.02);if(NIQ.l.length&&e&&e.hp>0&&lgOk(e))niHit(e);if(!XL.hs||!XL.hs.size||!e||e.hp<=0||NET.gh)return;const nf=e.k!='fz'&&e.k!='bx';x=x>0?x:0;if(nf)lgHit(e,m,x);
   if(m!='m'){if(hasP('pdv')&&nf&&t>=(e.pdT||0)){e.pdT=t+.3;const y=PMX*.01;e.hp-=y;dmgNum(e,y,0)}if(hasP('sdb')&&t>=(PAS.sdbR||0)){PAS.sdbR=t+.3;p.hp=Math.min(PMX,p.hp+PMX*.005)}
     if(hasP('mar')&&pasN('mq',6))pasQuake({m:1},e.x,e.z);if(hasP('rit')&&pasN('rq',7)){p.gcr=1;p.gcrT=t+4}}
   if(m!='p'&&x&&nf){if(hasP('arc')&&pasN('aq',6)){const y=x*.6;e.hp-=y;dmgNum(e,y,1);lring(e.x,e.z,1.2,0xffd35a)}if(hasP('bom')&&pasN('bq',5))pasSpl(e,2.5,x*.5,0xff8a2a);
@@ -3037,6 +3037,12 @@ function pasHit(e,m,x,mg){if(m=='p'&&e&&e.k&&e.k[0]=='F')bpAdd(e,.02);if(NIQ.l.l
   if(hasP('fur'))e.burn=Math.max(e.burn>0?e.burn:0,2);if(hasP('gla')&&!e.boss)e.slow=Math.max(e.slow>0?e.slow:0,2);
   if(hasP('fre')){PAS.frn=Math.min(5,(PAS.frnT>t?PAS.frn||0:0)+1);PAS.frnT=t+3}if(hasP('alj'))e.psn=Math.max(e.psn>0?e.psn:0,4);
   if(hasP('crr')&&!e.boss&&e.k!='bx'&&e.k!='fz'&&e.mx&&e.hp<e.mx*.12){dmgNum(e,e.hp,1);e.hp=0;puff(e.x,1.2,e.z,8,0xff3a2a,4,3,.4,.12)}}
+// golpes especiais do jogador (explosões, agarrões, investidas, armadilhas): valem como golpe para os itens, 1 vez por inimigo por quadro
+// spOn = o golpe é do próprio jogador (tem cmv e não é efeito extra, totem nem BOT); pasSp = avisa as passivas depois do dano
+const spOn=(e,cmv,sc)=>cmv&&!sc&&!TWS&&!dead&&!NET.gh&&e.pSt!==t;
+function pasSp(e,x,m,mg){if(e.pSt===t)return;e.pSt=t;if(!NET.gh&&!dead&&m!='g'&&PAS.spC!==t){PAS.spC=t;
+  if(!NCG&&hasP('mar')&&(PAS.mar=(PAS.mar||0)+1)%4==0)pasQuake({m:1},e.x,e.z);if(!NCG&&hasP('rit')&&(PAS.rit=(PAS.rit||0)+1)%5==0){p.gcr=1;p.gcrT=t+1;pasArc()}}
+  if(mg){pasZap(e,x);pasMag(e,x);lsMag()}else if((XL.lh||XL.ls)&&!NET.gh&&!dead&&t-(p.lsT||0)>.3){p.lsT=t;p.hp=Math.min(PMX,p.hp+lhV())}pasHit(e,m||'m',x,mg)}
 // multiplicador de dano das passivas num golpe/tiro do jogador (Pedra de Amolar/chefes, Fúria, Ritmo, Ferida Aberta, Ímpeto, Encantamento)
 function pasMul(e){if(!e)return 1;let m=1;if(e.bpV>t){e.bpV=0;m*=1.6;lring(e.x,e.z,2,0xffd34d);puff(e.x,1.5*(e.sz||1),e.z,18,0xffd34d,7,5,.4,.14);shake=Math.max(shake,.5);hs=Math.max(hs,.1);toast('⚡ Execução!')}if(RC.kf&&PAS.orcT>t)m*=1+RC.kf;if(AWK>=5)m*=awDK(e);return m*pasMulI(e)}
 // só a parte dos itens (dano em chefes e passivas): vale em golpes, tiros, magias de área e no raio do Xamã
@@ -3756,7 +3762,7 @@ function resToast(k){const r=ERS[k];if(!r||NET.pvp)return;setTimeout(()=>{if(k==
 function sbTick(){const f=sbOf()[0];for(const e of E){if(e.dlh===undefined){e.dlh=e.hp;continue}if(e.nk){e.dlh=e.hp;continue}   // removido pelo jogo (não é dano): não mexe
   const l=e.dlh-e.hp;if(l>0&&e.k=='j')thorn(e,l);if(l>0&&PHM.lan&&!NET.c&&SPK.includes(e.k)&&!phmLit(e))e.hp+=l*.5;const F=f*(eRes(e)+eSexB(e))*bsk(e);if(l>0&&F!==1&&!(F<1&&e.hp<=0))e.hp-=l*(F-1);if(l>0&&e.frgT>t)e.hp-=l*F*.25;if(e.arm>0){const L=e.dlh-e.hp;if(L>0&&e.hp>0){const r=L-elArm(e,L);e.hp+=r}}e.dlh=e.hp;e.lh=e.hp}}
 // explosão em área no ponto (x, z): dano, empurrão e efeitos
-function boom(x,z,r,m,kb,cmv,scmb){if(TWS)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)twMark(e);const bc=RC.bear&&cmv&&!scmb?crit(0):1,bcr=bc>1;let c1=null;const mul=(cmv?cmbMul():1)*bc;let any=0;sfx('boom');for(const e of E){if(e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){LHE=e;c1=c1||e;e.hp-=m*mul*(BXF?bxM(e):1);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,m>=2?.46:.36,.12);any=1}}qbBoom(x,z,r);if(any&&cmv)cmbHit(cmv,scmb);if(bcr&&c1)critFx(c1,0,0,.4);shake=Math.max(shake,.2)}
+function boom(x,z,r,m,kb,cmv,scmb){if(TWS)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)twMark(e);const bc=RC.bear&&cmv&&!scmb?crit(0):1,bcr=bc>1;let c1=null;const mul=(cmv?cmbMul():1)*bc;let any=0;sfx('boom');for(const e of E){if(e.hp<=0)continue;const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||.01;if(d<r){LHE=e;c1=c1||e;const sp=spOn(e,cmv,scmb),am=m*mul*(BXF?bxM(e):1)*(sp?pasMul(e):1);e.hp-=am;e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,m>=2?.46:.36,.12);any=1;if(sp)pasSp(e,am)}}qbBoom(x,z,r);if(any&&cmv)cmbHit(cmv,scmb);if(bcr&&c1)critFx(c1,0,0,.4);shake=Math.max(shake,.2)}
 // Arqueiro: tipos de flecha (△ ou 1–5 troca). Valem na rajada, no cone e na flecha do salto (esquiva).
 // comum +15% de dano · explosiva: área 2,4 m (chefes resistem) · atordoante: atordoa 0,55 s (chefe só fica lento) · perfurante: atravessa 2 a mais e voa mais rápido · envenenada: veneno sempre
 const ARW=[['➶','Flecha comum'],['💥','Flecha explosiva'],['💫','Flecha atordoante'],['➹','Flecha perfurante'],['☠️','Flecha envenenada']],ARWC=[0xffffff,0xff7a2a,0xffe27a,0xc8d0dc,0x5ac83a];var arw=0;
@@ -3779,11 +3785,11 @@ function arwMod(o){let r=arwMod0(o);if(wi==3){arwUse();if(AWK>=6)r={...r,awA:1};
 function arwMod0(o){if(wi!=3)return o;const k=arw;if(AWK>=3){if(k==1)o={...o,frg:1};else if(k==3)o={...o,pc:(o.pc||1)+1};else if(k==4)o={...o,pd:1}}if(k==0){if(AWK>=8&&p.awLa){const l=p.awLa;o=l==1?{...o,aoe:1.4,bx:1,burn:1}:l==2?{...o,stn:.3}:l==3?{...o,pc:(o.pc||1)+1}:{...o,psn:1}}return {...o,dmg:o.dmg*1.15}}if(k==1)return {...o,dmg:o.dmg*.85,aoe:2.4,bx:1,burn:o.burn||1.5};if(k==2)return {...o,dmg:o.dmg*.85,stn:.55};if(k==3)return {...o,pc:(o.pc||1)+2,sp:(o.sp||30)*1.25,dmg:o.dmg*1.05};return {...o,dmg:o.dmg*.8,psn:1}}
 // estocada em avanço até o alvo
 function stab(){const q=nearest(14),a=aim(q),D=q?Math.min(Math.hypot(q.x-p.x,q.z-p.z),9):6,sx=Math.sin(a),cz=Math.cos(a),cmv=cmbAction('STAB','S'),mul=cmbMul();let any=0;
-  for(const e of E){if(e.hp<=0)continue;const rx=e.x-p.x,rz=e.z-p.z,pr=rx*sx+rz*cz;if(pr>-1&&pr<D+1&&Math.abs(rx*cz-rz*sx)<2){e.bleed=6;e.hp-=.8*mul;eHit(e,.34,.1);any=1}}
+  for(const e of E){if(e.hp<=0)continue;const rx=e.x-p.x,rz=e.z-p.z,pr=rx*sx+rz*cz;if(pr>-1&&pr<D+1&&Math.abs(rx*cz-rz*sx)<2){e.bleed=6;const am=.8*mul*(1+RC.phy)*pasMul(e);e.hp-=am;dmgNum(e,am);eHit(e,.34,.1);any=1;pasSp(e,am)}}
   if(any)cmbHit(cmv);p.dir=p.f=a;p.dg=.2;p.dv=D/.2;p.inv=.3;CD.dh=1.2;p.bs=0;p.ga='cAS';p.gaT=.02}
 // teleporte para trás do alvo com golpe (Assassino)
 function blink(){const e=p.kn,dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz)||1,cmv=cmbAction('BLINK','H'),mul=cmbMul();let any=0;p.x=e.x+dx/d*1.3;p.z=e.z+dz/d*1.3;p.f=Math.atan2(-dx,-dz);p.inv=.4;p.ga='cAV';p.gaT=.06;
-  for(const q of E)if(q.hp>0&&Math.hypot(q.x-e.x,q.z-e.z)<3.2){q.hp-=2.2*mul;q.bleed=4;eHit(q,.44,.15);any=1}if(any)cmbHit(cmv);shake=.5;hs=.06;p.kn=null;CD.kn=1.2;awBlink(e)}
+  for(const q of E)if(q.hp>0&&Math.hypot(q.x-e.x,q.z-e.z)<3.2){const am=2.2*mul*(1+RC.phy)*pasMul(q);q.hp-=am;dmgNum(q,am,1);q.bleed=4;eHit(q,.44,.15);any=1;pasSp(q,am)}if(any)cmbHit(cmv);shake=.5;hs=.06;p.kn=null;CD.kn=1.2;awBlink(e)}
 // manda o animal do Selvagem atacar o alvo mais perto
 function command(){if(an.en<30)return toast('Animal sem energia');const q=nearest(22);if(!q)return toast('Sem alvos');an.en-=30;an.tx=q.x;an.tz=q.z;an.dash=.5;an.mode=1;shake=.3;if(!(p.att>0))p.ga='cLC'}
 // botões de Arqueiro, Selvagem e Assassino
@@ -4330,7 +4336,7 @@ const OBm=new THREE.Mesh(new THREE.IcosahedronGeometry(.1,1),new THREE.MeshBasic
 function orbUpd(dt){if(wi==8&&p.blk)ob+=dt;else ob=0;const on=ob>.5;OBm.visible=on;
   if(on){OBm.position.set(p.x+Math.sin(p.f)*1.6,1.1+Math.sin(t*6)*.1,p.z+Math.cos(p.f)*1.6);const[o0,o1,o2]=OBm.children;OBm.scale.setScalar(Math.min(1,(ob-.5)*5)*(1+.06*Math.sin(t*9)));o1.rotation.set(1.2+t*1.7,t*.9,0);o2.rotation.set(t*-1.3,.6,t*2.1);if(FXV&&Math.random()<dt*9)puff(OBm.position.x+rnd(-.3,.3),OBm.position.y-.2,OBm.position.z+rnd(-.3,.3),1,0x8dffc0,.3,1.4,.6,.09);if(!NET.on){p.hp=Math.min(PMX,p.hp+8*dt)}else{NET.obT=(NET.obT||0)-dt;if(NET.obT<=0){NET.obT=.25;if(healAllies(OBm.position.x,OBm.position.z,2.8,5)){if(!orbT){orbT=1;toast('Aliado curado!')}}else orbT=0}}}else orbT=0}
 // dano direto num inimigo com empurrão a partir de (fx, fz)
-function dmgE(e,a,kb,fx,fz,cmv,scmb){if(e.hp>a&&Math.random()<(e.boss?.35:.22)){const n=performance.now();if(n>(VOXT.e||0)){VOXT.e=n+280;sfx('ehit',e.boss?.78:Math.max(.72,Math.min(1.3,1.1/Math.sqrt(e.sz||1))))}}if(TWS)twMark(e);DCMV=cmv||null;const bc=RC.bear&&cmv&&!scmb?crit(0):1,dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||.01,mul=(cmv?cmbMul():1)*bc,am=a*mul*(BXF?bxM(e):1);e.hp-=am;dmgNum(e,am,bc>1);if(bc>1)critFx(e,dx/d,dz/d,.36);if(cmv)cmbHit(cmv,scmb);puff(e.x,1.1*(e.sz||1),e.z,3,0xffffff,4,3,.3,.09);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,a>=2?.44:.34,.12)}
+function dmgE(e,a,kb,fx,fz,cmv,scmb){if(e.hp>a&&Math.random()<(e.boss?.35:.22)){const n=performance.now();if(n>(VOXT.e||0)){VOXT.e=n+280;sfx('ehit',e.boss?.78:Math.max(.72,Math.min(1.3,1.1/Math.sqrt(e.sz||1))))}}if(TWS)twMark(e);DCMV=cmv||null;const bc=RC.bear&&cmv&&!scmb?crit(0):1,dx=e.x-fx,dz=e.z-fz,d=Math.hypot(dx,dz)||.01,mul=(cmv?cmbMul():1)*bc,sp=spOn(e,cmv,scmb),am=a*mul*(BXF?bxM(e):1)*(sp?pasMul(e):1);e.hp-=am;dmgNum(e,am,bc>1);if(bc>1)critFx(e,dx/d,dz/d,.36);if(cmv)cmbHit(cmv,scmb);puff(e.x,1.1*(e.sz||1),e.z,3,0xffffff,4,3,.3,.09);e.kx=dx/d*kb;e.kz=dz/d*kb;eHit(e,a>=2?.44:.34,.12);if(sp)pasSp(e,am)}
 const RBG=new THREE.SphereGeometry(.4,6,5),RBM=new THREE.MeshBasicMaterial({color:0xff2a2a}),DKG=new THREE.SphereGeometry(.5,7,6),DKM=new THREE.MeshBasicMaterial({color:0x5a1a8a});
 CD.pk=CD.pr=CD.pb=CD.dk=0;
 // botões do Monge (golpes no chão e no ar)
@@ -4338,8 +4344,8 @@ function pugil(){const air=p.y>.2;
   // no ar com um inimigo lançado por perto (Punho Ascendente): ○ e △ continuam o combo aéreo; sem ninguém no ar, ficam a voadora e a rajada
   if(air&&(p.bl>0||p.bh>0)&&E.some(e=>e.hp>0&&e.lf>0&&!e.boss&&Math.hypot(e.x-p.x,e.z-p.z)<4.8)){if(p.bh>0){p.bh=0;atk('H')}else{p.bl=0;atk('L')}return}
   if(air){
-    if(p.bh>0&&CD.pk<=0){p.bh=0;const q=nearest(14);if(!q)return toast('Sem alvo');const a=aim(q),d=Math.hypot(q.x-p.x,q.z-p.z);p.f=p.dir=a;p.dg=.25;p.dv=Math.min(34,d/.25);p.inv=.3;CD.pk=1;p.ga='cMV';p.gaT=.03;dmgE(q,2.2*W[wi].dm,14,p.x,p.z,cmbAction('PK','AH'));p.hp=Math.min(PMX,p.hp+1.5);shake=.3;hs=.06}
-    else if(p.bs>0&&CD.pr<=0){p.bs=0;CD.pr=3;p.ga='cMN';p.gaT=.09;boom(p.x,p.z,5,1,22,cmbAction('PR','AS'));ring(p.x,p.z,5,0xffffff);shake=.3}
+    if(p.bh>0&&CD.pk<=0){p.bh=0;const q=nearest(14);if(!q)return toast('Sem alvo');const a=aim(q),d=Math.hypot(q.x-p.x,q.z-p.z);p.f=p.dir=a;p.dg=.25;p.dv=Math.min(34,d/.25);p.inv=.3;CD.pk=1;p.ga='cMV';p.gaT=.03;dmgE(q,2.2*W[wi].dm*(1+RC.phy),14,p.x,p.z,cmbAction('PK','AH'));p.hp=Math.min(PMX,p.hp+1.5);shake=.3;hs=.06}
+    else if(p.bs>0&&CD.pr<=0){p.bs=0;CD.pr=3;p.ga='cMN';p.gaT=.09;boom(p.x,p.z,5,1+RC.phy,22,cmbAction('PR','AS'));ring(p.x,p.z,5,0xffffff);shake=.3}
     else if(p.bl>0&&CD.pb<=0){p.bl=0;CD.pb=2;const q=ptarget(30),a=aim(q);p.f=a;p.ga='cMQ';p.gaT=.07;shot(a,{dmg:3,sp:26,t:1.3,g:RBG,m:RBM,cmv:cmbAction('PB','AL')})}
     return}
   if(p.bh>0)atk('H');else if(p.bl>0)atk('L')}
@@ -4440,7 +4446,7 @@ function tmUpd(dt){for(let i=TM.length-1;i>=0;i--){const m=TM[i];MNMG=m.k=='v';m
 // orbe sombrio (skill shot: voa reto)
 function darkOrb(){const q=ptg(30);if(!q)return toast('Sem alvo');CD.dk=5;p.ga='cNO';p.f=aim(q);shot(p.f,{dmg:1.8,tg:q,sp:18,t:2.2,dk:1,g:DKG,m:DKM,cmv:cmbAction('DARKORB','HOLD_L')})}
 // Orbe Sombrio (Necromante, ○ segurado): explode em área (medo) e o alvo atingido, se sobreviver e não for chefe, fica enfeitiçado e ataca os próprios aliados por 5 s
-function darkBoom(x,z,h){const cmv=cmbAction('DARKBOOM','HOLD_L'),mul=cmbMul();let any=0;for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<3.5){const cm_=crit(1),cr=CRT.on,da=cm_*3*mul*(1+RC.mag);e.hp-=da;achOnHit(da*sbOf()[0]);if(cm_>1){CRT.on=1;dmgNum(e,da,1)}if(cr){const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||1;critFx(e,dx/d,dz/d,.4)}e.fear=2.5;eHit(e,.4,.12);any=1}if(any)cmbHit(cmv);if(h&&h.hp>0&&!h.boss&&E.includes(h)){h.fear=0;h.cf=5;h.tv=5;ring(h.x,h.z,1.4,0xb44cff);puff(h.x,1.6,h.z,10,0xb44cff,3,3,.5,.12);if(NET.c)nemit('ev',{t:'tcf',ids:[h.id],d:5})}ring(x,z,3.5,0x6a2aa0);fxBurn('voidBoom',x,1.1,z);shake=Math.max(shake,.35)}
+function darkBoom(x,z,h){const cmv=cmbAction('DARKBOOM','HOLD_L'),mul=cmbMul();let any=0;for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<3.5){const cm_=crit(1),cr=CRT.on,da=cm_*3*mul*(1+RC.mag)*pasMulI(e);e.hp-=da;if(e!==h)pasSp(e,da,'g',1);achOnHit(da*sbOf()[0]);if(cm_>1){CRT.on=1;dmgNum(e,da,1)}if(cr){const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz)||1;critFx(e,dx/d,dz/d,.4)}e.fear=2.5;eHit(e,.4,.12);any=1}if(any)cmbHit(cmv);if(h&&h.hp>0&&!h.boss&&E.includes(h)){h.fear=0;h.cf=5;h.tv=5;ring(h.x,h.z,1.4,0xb44cff);puff(h.x,1.6,h.z,10,0xb44cff,3,3,.5,.12);if(NET.c)nemit('ev',{t:'tcf',ids:[h.id],d:5})}ring(x,z,3.5,0x6a2aa0);fxBurn('voidBoom',x,1.1,z);shake=Math.max(shake,.35)}
 // absorver: rouba vida dos lacaios para o Necromante
 function absorb(dt){let tot=0;p.nkT=.12;for(const m of MN)if(m.alive&&m.hp>m.max*.15){const d=Math.min(12*dt,m.hp-m.max*.15);m.hp-=d;tot+=d}if(tot>0)p.hp=Math.min(PMX,p.hp+tot*.9)}
 // por quadro: botões segurados do Necromante (reviver lacaios)
@@ -5971,7 +5977,7 @@ function menuUI(){if(msub==2){MENU2[3]='🤖 BOTs aliados: '+BOT.n;MENU2[4]='�
 // mostra a tela s (menu, configurações, lobby, créditos...) e esconde as outras
 function showScr(s){if(s=='menu'&&SEL.on)apOff();scr=s;if(s=='menu')achFlushEnd(0);$('menu').style.display=s=='menu'?'flex':'none';$('set').style.display=s=='set'?'flex':'none';$('bst').style.display=s=='best'?'flex':'none';$('ach').style.display=s=='ach'?'flex':'none';$('crd').style.display=s=='cred'?'flex':'none';if(s=='best')bstUI();if(s=='ach')achUI();$('lob').style.display=s=='lobby'?'flex':'none';$('jn').style.display=s=='join'?'flex':'none';if(s=='menu')menuUI();if(s=='set')setUI()}
 // escolheu o item i do menu
-function menuPick(i){sfx('click');msel=i;if(msub==2){if(i<3){DIFS=i;try{localStorage.setItem('arena_dif',i)}catch(e){}const go=()=>{showScr('play');openC()};if(BOT.n>0)botCfgUI(1,go);else go()}else if(i==3){BOT.n=(BOT.n+1)%4;botSave();menuUI()}else if(i==4){BOT.iq=(BOT.iq+1)%4;botSave();menuUI()}else menuSub(0);return}
+function menuPick(i){sfx('click');msel=i;if(msub==2){if(i<3){DIFS=i;try{localStorage.setItem('arena_dif',i)}catch(e){}const go=()=>{showScr('play');openC()};if(BOT.n>0)botCfgUI(1,go);else go()}else if(i==3){BOT.n=(BOT.n+1)%4;botSave();menuUI()}else if(i==4){BOT.iq=BOT.iq%3+1;botSave();menuUI()}else menuSub(0);return}
   if(msub){if(i==0)netHost();else if(i==1){showScr('join');$('jm').textContent='';setTimeout(()=>{try{$('jc').focus()}catch(e){}},50)}else menuSub(0);return}
   if(i==0)menuSub(2);else if(i>=1&&i<=3){NET.wm=i-1;menuSub(1)}else if(i==4)showScr('set');else if(i==5)showScr('best');else if(i==6)showScr('ach');else if(i==7)showScr('cred');else if(i==8){MENUF[8]='Você saiu. Feche esta aba (o navegador não deixa o jogo fechar a página sozinho).';try{window.close()}catch(e){}menuUI()}else menuUI()}
 $('menu').addEventListener('pointerdown',e=>{if(e.target.closest('[data-rj]')){sfx('click');netRejoin();return}const t=e.target.closest('[data-m]');if(t)menuPick(+t.dataset.m)});
@@ -6066,7 +6072,7 @@ const VXT=['tb','lw','sc','pb','sp','sn','cv','sp'],VXK={tb:1,lw:1,sc:1,pb:1,sp:
 // ---- BOTs aliados no solo: heróis controlados pelo computador (mesmo boneco do cooperativo). O jogador escolhe quantos (0–3) e a
 // inteligência: Fácil (lento, não desvia), Normal, Esperta (desvia das áreas marcadas, foca alvos importantes) e Mestre (combos, foca chefe).
 // Inimigos e chefes miram neles; a dificuldade sobe como no cooperativo. Caídos voltam depois de alguns segundos perto do jogador.
-var BOT={n:(()=>{try{return Math.min(3,+localStorage.getItem('arena_botn')||0)}catch(e){return 0}})(),iq:(()=>{try{const v=localStorage.getItem('arena_botiq');return v==null?1:Math.min(3,+v)}catch(e){return 1}})(),l:[]};
+var BOT={n:(()=>{try{return Math.min(3,+localStorage.getItem('arena_botn')||0)}catch(e){return 0}})(),iq:(()=>{try{const v=localStorage.getItem('arena_botiq');return Math.max(1,Math.min(3,v|0))}catch(e){return 1}})(),l:[]};
 const BIQN=['Fácil','Normal','Esperta','Mestre'],BOTNM=['Zé_Bala','Pixel','LoboSolitário','Juju','Rafa_PvP','Bia_Gamer','Vitão','NinjaSemNome','MagoSupremo','Duda_Raiz','Grilo','Pipoca','Tank_do_Zé','ShadowBR','Kaká','Lulu','Sombra77','Caveirinha','Faísca','Trovão_BR','Mari_Arqueira','Biel','Tatá','Nando_Tanker'],BRNG=[3,6,9,11],BHEAL=[7,8,11];
 const BIQ=[{cd:1.15,dm:.55,re:.9,dodge:0},{cd:.85,dm:.75,re:.45,dodge:.35},{cd:.65,dm:.95,re:.2,dodge:.85},{cd:.5,dm:1.1,re:.08,dodge:1}];
 // nº de jogadores para a dificuldade (BOTs contam 0,7)
@@ -9276,18 +9282,18 @@ function crRisk(){for(const e of E){if(!(e.hp>0)||!(e.wind>0)||e.dorm)continue;i
 // raio dos olhos (Corrompido); com perigo perto: concentrar, teleporte e explosão final dão lugar à esquiva, e a onda sai junto com ela
 function corrDash(){const gi=p.gi>0,gm=gi?1.25:1,rk=crRisk();
   if(p.lzOn&&!rk){if(!p.lzc){p.lzc=1;toast('Raio concentrado!')}return true}
-  if(p.cbT>0&&p.cbK=='t'&&!rk){const q=p.clq&&p.clq.hp>0?p.clq:nearest(9);p.cbT=0;if(!q)return false;const a=aim(q);dmgE(q,1.6*gm,2,p.x,p.z,cmbAction('CTENT','DASH'));hitFx(q,Math.sin(a),Math.cos(a),2);ring(p.x,p.z,1.4,0xb44cff);
+  if(p.cbT>0&&p.cbK=='t'&&!rk){const q=p.clq&&p.clq.hp>0?p.clq:nearest(9);p.cbT=0;if(!q)return false;const a=aim(q);dmgE(q,1.6*gm*(1+Math.max(RC.phy,RC.mag)),2,p.x,p.z,cmbAction('CTENT','DASH'));hitFx(q,Math.sin(a),Math.cos(a),2);ring(p.x,p.z,1.4,0xb44cff);
     p.x=q.x+Math.sin(a)*4;p.z=q.z+Math.cos(a)*4;bound(p);p.f=a+Math.PI;p.inv=.35;p.dg=0;p.clp=0;p.dcd=.4;p.ga='cCV';ring(p.x,p.z,1.6,0xb44cff);puff(p.x,1,p.z,10,0xb44cff,4,3,.4,.14);return true}
   if(p.cbT>0&&p.cbK=='o'){if(CD.cw>0)return false;CD.cw=1.2;p.cbT=0;if(!rk)p.dcd=.3;{const cm=cmbAction('CWAVE','DASH'),ak=AWK>=1?1.2:1;for(const s of AWK>=1?[0,-.35,.35]:[0])shot(p.f+s,{dmg:1.5*gm*(s?.7:1),sp:15,t:1.15,pc:6,hr:1.9*(gi?1.6:1)*ak,g:WVG,m:WVM,sc:(gi?1.7:1)*ak,cmv:cm})}shake=Math.max(shake,.2);if(!rk){p.ga='cCO';p.gaT=.05}return !rk}
-  if(gi&&p.gi>1.3&&!rk){p.gi=1.2;p.dcd=.6;p.inv=.5;p.ga='cCG';p.gaT=.05;boom(p.x,p.z,9,10,24,cmbAction('GFIN','DASH'));ring(p.x,p.z,9,0xb44cff);ring(p.x,p.z,6,0x8dff5a);ring(p.x,p.z,3,0xffffff);puff(p.x,1,p.z,40,0xb44cff,10,8,.9,.25);shake=1.2;hs=.12;sfx('boss');toast('Explosão final!');return true}
+  if(gi&&p.gi>1.3&&!rk){p.gi=1.2;p.dcd=.6;p.inv=.5;p.ga='cCG';p.gaT=.05;boom(p.x,p.z,9,10*(1+Math.max(RC.phy,RC.mag)),24,cmbAction('GFIN','DASH'));ring(p.x,p.z,9,0xb44cff);ring(p.x,p.z,6,0x8dff5a);ring(p.x,p.z,3,0xffffff);puff(p.x,1,p.z,40,0xb44cff,10,8,.9,.25);shake=1.2;hs=.12;sfx('boss');toast('Explosão final!');return true}
   return false}
 // por quadro: Corrompido
 function corrUpd(dt){if(wi!=10){if(SF.length)sfUpd(dt);return}const gi=p.gi>0,gm=gi?1.25:1;p.cbT-=dt;p.evT-=dt;if(p.evT<=0)p.ev=0;
-  if(p.clp>0){p.clp-=dt;if(p.clp<=0){const r=gi?6.5:4.2,cmv=cmbAction('CLPB','H'),mul=cmbMul();boom(p.x,p.z,r,3.1*gm,18,cmv);for(const e of E)if(e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<r)dmgNum(e,3.1*gm*mul,1);ring(p.x,p.z,r,0xb44cff);pxFx(gi?'x-void-64':'x-void-48',p.x,1.1,p.z,r*1.2,20);puff(p.x,.3,p.z,16,0xb44cff,6,4,.6,.18);shake=Math.max(shake,.5);hs=.05;if(AWK>=3)awZone(p.x,p.z,r*.8,4,'cor');if(AWK>=6)awPull(p.x,p.z,r+3)}}
+  if(p.clp>0){p.clp-=dt;if(p.clp<=0){const r=gi?6.5:4.2,cmv=cmbAction('CLPB','H'),mul=cmbMul();const am=3.1*gm*(1+Math.max(RC.phy,RC.mag));boom(p.x,p.z,r,am,18,cmv);for(const e of E)if(e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<r)dmgNum(e,am*mul,1);ring(p.x,p.z,r,0xb44cff);pxFx(gi?'x-void-64':'x-void-48',p.x,1.1,p.z,r*1.2,20);puff(p.x,.3,p.z,16,0xb44cff,6,4,.6,.18);shake=Math.max(shake,.5);hs=.05;if(AWK>=3)awZone(p.x,p.z,r*.8,4,'cor');if(AWK>=6)awPull(p.x,p.z,r+3)}}
   const held=!!(K.KeyL||tb||G.b)&&!dead&&!NET.gh&&!(p.stn>0)&&p.dg<=0&&p.att<=0&&!(p.clp>0)&&!PAUSED;
   if(held&&pst>1){if(!p.lzOn){p.lzOn=1;p.lzc=0;p.lzCmv=cmbAction('CLASER','S');const q=ptarget(20);if(q)p.f=aim(q)}const cc=p.lzc,q=ptarget(20);if(q){let df=aim(q)-p.f;df=Math.atan2(Math.sin(df),Math.cos(df));p.f+=Math.max(-3.2*dt,Math.min(3.2*dt,df))}
     pst=Math.max(0,pst-(cc?62:26)*dt);const fx=Math.sin(p.f),fz=Math.cos(p.f),len=(gi?22:17)+(AWK>=2?5:0),w=(cc?.75:1.1)*(gi?1.6:1)*(gi&&AWK>=4?1.35:1),dps=(cc?9:3.6)*gm*cmbMul()*(1+RC.mag);p.lzT=(p.lzT||0)-dt;const tick=p.lzT<=0;if(tick)p.lzT=.25;let lzAny=0;
-    for(const e of E){if(e.hp<=0)continue;const rx=e.x-p.x,rz=e.z-p.z,pr=rx*fx+rz*fz;if(pr>0&&pr<len&&Math.abs(rx*fz-rz*fx)<w+.4*(e.sz||1)){e.hp-=dps*dt;if(tick)eHit(e,.24,.08);else e.fl=.06;lzAny=1;if(AWK>=7&&tick)awGaze(e);if(tick){dmgNum(e,dps*.25,cc);puff(e.x,1.1*(e.sz||1),e.z,2,0x8dff5a,3,3,.3,.1);if(AWK>=2){const o=awNear(e,4);if(o&&!(o.awSp>t)){o.awSp=t+.24;const a=dps*.25*.5;o.hp-=a;dmgNum(o,a,0);zapFx([e.x,1.1,e.z,o.x,1,o.z],.05,gi&&AWK>=4?0xc040ff:0x8dff5a)}}}}}if(tick&&lzAny&&p.lzCmv)cmbHit(p.lzCmv);
+    for(const e of E){if(e.hp<=0)continue;const rx=e.x-p.x,rz=e.z-p.z,pr=rx*fx+rz*fz;if(pr>0&&pr<len&&Math.abs(rx*fz-rz*fx)<w+.4*(e.sz||1)){if(tick){NCG=1;e.lzM=pasMulI(e);pasSp(e,dps*.25*e.lzM,'g',1);NCG=0}e.hp-=dps*dt*(e.lzM||1);if(tick)eHit(e,.24,.08);else e.fl=.06;lzAny=1;if(AWK>=7&&tick)awGaze(e);if(tick){dmgNum(e,dps*.25,cc);puff(e.x,1.1*(e.sz||1),e.z,2,0x8dff5a,3,3,.3,.1);if(AWK>=2){const o=awNear(e,4);if(o&&!(o.awSp>t)){o.awSp=t+.24;const a=dps*.25*.5;o.hp-=a;dmgNum(o,a,0);zapFx([e.x,1.1,e.z,o.x,1,o.z],.05,gi&&AWK>=4?0xc040ff:0x8dff5a)}}}}}if(tick&&lzAny&&p.lzCmv)cmbHit(p.lzCmv);
     const sc=(RXB[race+RN*sex]||RXB[0])[1]*(p.gs||1),ey=1.72*sc,th=(cc?.2:.11)*(p.gs||1)*(1+.2*Math.sin(t*40));LZ.forEach((m,i)=>{const o=(i?.075:-.075)*(p.gs||1);m.visible=true;m.material.color.setHex(cc?0xffffff:gi&&AWK>=4?0xc040ff:0x8dff5a);m.scale.set(th,th,len);m.rotation.y=p.f;m.position.set(p.x+fx*len/2+fz*o,ey,p.z+fz*len/2-fx*o)});p.cbK='l';p.cbT=.2}
   else if(p.lzOn){p.lzOn=0;p.lzc=0;p.lzCmv=null;LZ.forEach(m=>m.visible=false)}
   if(gi){p.gi-=dt;p.gt=(p.gt||0)+dt;pst=Math.max(0,pst-(5+.45*p.gt)*dt);if(pst<=0&&p.gi>1.2)p.gi=0;if(p.gi<=0){p.gi=0;pst=0;ring(p.x,p.z,3,0xb44cff);toast('A forma gigante acabou')}}
@@ -9965,7 +9971,8 @@ function trLasso(){if(TRS.lasT>0)return;const q=ptarget(12);if(!q)return;TRS.las
 // isca
 function trBait(){if(TRS.bT>0)return toast('Isca em recarga: '+Math.ceil(TRS.bT)+' s');TRS.bT=7;const x=p.x+Math.sin(p.f)*6,z=p.z+Math.cos(p.f)*6,g=mkCons('B');g.position.set(x,0,z);S.add(g);BAIT.push({x,z,g,t:4,mn:1,hp:1e9,tr:10});puff(x,.5,z,10,0xa02020,3,3,.5,.14);p.ga='cTI';p.gaT=.04;toast('🥩 Isca!')}
 // uma armadilha disparou: aplica o efeito de cada tipo (pregos, fogo, fumaça, rede, tora, barril)
-function trTrig(o){const x=o.x,z=o.z,ty=o.ty,PRS=hasP('prs'),DET=(hasP('det')?1.3:1)*(wi==13&&AWK>=1?1.2:1),cc=(e,s)=>{e.stun=Math.max(e.stun>0?e.stun:0,(e.boss?s*.3:s)+(PRS?(e.boss?.3:1):0));if(PRS)e.prsS=1};
+function trTrig(o){const n=NCG;NCG=1;try{trTrigG(o)}finally{NCG=n}}
+function trTrigG(o){const x=o.x,z=o.z,ty=o.ty,PRS=hasP('prs'),DET=(hasP('det')?1.3:1)*(wi==13&&AWK>=1?1.2:1),cc=(e,s)=>{e.stun=Math.max(e.stun>0?e.stun:0,(e.boss?s*.3:s)+(PRS?(e.boss?.3:1):0));if(PRS)e.prsS=1};
   if(hasP('atr')&&ty!=5){for(const e of E){if(e.hp<=0||e.dorm||e.k=='fz'||e.k=='bx'||e.boss)continue;const dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);if(d<4&&d>.4){const k=Math.min(d-.3,2.5);e.x+=dx/d*k;e.z+=dz/d*k}}lring(x,z,4,0x8a9ab8)}
   const area=r0=>{const r=r0*DET,l=[];for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<r)l.push(e);if(PRS)for(const e of l)e.slow=Math.max(e.slow>0?e.slow:0,2);return l};
   trEmit({a:'x',k:'t'+ty,x:+x.toFixed(1),z:+z.toFixed(1)});if(wi==13&&AWK>=5&&!NET.gh)for(const e of E)if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<3.2)e.psn=Math.max(e.psn>0?e.psn:0,5);if(wi==13&&AWK>=8&&!NET.gh&&(ty==0||ty==1||ty==5))setTimeout(()=>{if(wi==13&&scr=='play')awBoom(x,z,3,1.5*trD(),0xff7a20,trCm('DOUBLEBOOM'))},450);const D=trD()*DET*(o.est&&ty!=5?TREB:1),cm=trCm('TRAP:'+ty),boom=(r,c)=>{ring(x,z,r,c);pxFx(r>3?'explosion-fire-64-a':'explosion-fire-48-b',x,1,z,Math.min(4.6,r*1.1),20);puff(x,.8,z,18,c,6,5,.5,.18);puff(x,.8,z,10,0x3a3a3a,3,4,.9,.25);sfx('boom')};
@@ -11966,7 +11973,7 @@ function awFrag(x,z,n,dm){for(let i=0;i<n;i++){const a=i/n*PI2+Math.random()*.3;
 // Xamã: cor do raio pelo despertar
 function awZc(){return wi==11&&AWK?[0,0x3a6aff,0xb050ff,0xffd040,0xffffff][Math.min(4,AWK)]:undefined}
 // Xamã: estrondo em volta do alvo do raio canalizado
-function awClap(){const q=p.zl&&[...p.zl].find(e=>e.hp>0&&E.includes(e))||ptarget(14);if(!q)return;const cmv=cmbAction('THUNDERCLAP','HOLD_L'),a=2.2*(1+(RC.mag||0)),L=E.filter(e=>e.hp>0&&Math.hypot(e.x-q.x,e.z-q.z)<3.2);boom(q.x,q.z,3.2,a,9,cmv);L.forEach(e=>xamPas(e,a*cmbMul()));ring(q.x,q.z,3.2,awZc()||0x3a6aff);ring(q.x,q.z,1.8,0xffffff);puff(q.x,1,q.z,18,0x9fe8ff,6,4,.5,.15);shake=Math.max(shake,.35);cmbName('Estrondo!')}
+function awClap(){const q=p.zl&&[...p.zl].find(e=>e.hp>0&&E.includes(e))||ptarget(14);if(!q)return;const cmv=cmbAction('THUNDERCLAP','HOLD_L'),a=2.2*(1+(RC.mag||0)),L=E.filter(e=>e.hp>0&&Math.hypot(e.x-q.x,e.z-q.z)<3.2);boom(q.x,q.z,3.2,a,9,cmv,1);L.forEach(e=>xamPas(e,a*cmbMul()));ring(q.x,q.z,3.2,awZc()||0x3a6aff);ring(q.x,q.z,1.8,0xffffff);puff(q.x,1,q.z,18,0x9fe8ff,6,4,.5,.15);shake=Math.max(shake,.35);cmbName('Estrondo!')}
 // Xamã: raio do céu num inimigo perto
 function awSky(){const l=E.filter(e=>e.hp>0&&!e.dorm&&Math.hypot(e.x-p.x,e.z-p.z)<11);if(!l.length)return;const q=l[Math.random()*l.length|0],L2=[];zapFrom(q.x+rnd(-.4,.4),12,q.z+rnd(-.4,.4),[q],1.4,L2,p.zcCmv);zEmit(L2);ring(q.x,q.z,1.3,0xffd040)}
 // Maquinista: tiro com munição especial
