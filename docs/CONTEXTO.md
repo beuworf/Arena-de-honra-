@@ -61,3 +61,4 @@ Estes nomes antigos ficaram de propósito. Trocar quebra saves, salas online ou 
 - Zip com 99,99 MB: o GitHub recusa acima de 104,86 MB (100 MiB). Sobra pouco; antes de pôr mais modelos ou clipes, ver o que dá para encolher.
 - O dono liberou a 0102 para o principal; a próxima versão precisa de um novo "pode".
 - Depois: lista de 14 golpes alternativos por conquista, para ele aprovar antes de programar.
+- **Trabalho aberto:** pente-fino iniciado em 02/01; diário passo a passo em `docs/PENTE-FINO.md` (comece por ele).

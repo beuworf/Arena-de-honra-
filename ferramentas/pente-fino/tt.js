@@ -1,0 +1,15 @@
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
+const ROOT='/home/user/Arena-de-honra-',NM=process.env.LAB_NM,SET=process.env.SET?JSON.parse(process.env.SET):{};
+const MIME={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.webp':'image/webp','.ogg':'audio/ogg','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
+let s=fs.readFileSync(process.env.T_HTML||ROOT+'/index.html','utf8');const i=s.indexOf("try{if('serviceWorker' in navigator&&location.protocol=='https:'"),j=s.indexOf('\n});',i);
+s=s.slice(0,j)+"\nwindow.__X={ev:s=>eval(s)};"+s.slice(j);const b0="function loop(n){requestAnimationFrame(loop);try{loopBody(n)}";if(!s.includes(b0)||i<0||j<0)throw 'ponte';
+s=s.replace(b0,"function loop(n){requestAnimationFrame(loop);if(window.__STEP){last=n;return}try{loopBody(n)}");
+const LIBS=[[/three\.min\.js/,'three/build/three.min.js'],[/GLTFLoader\.js/,'three/examples/js/loaders/GLTFLoader.js'],[/SkeletonUtils\.js/,'three/examples/js/utils/SkeletonUtils.js'],[/three-vrm/,'@pixiv/three-vrm/lib/three-vrm.min.js'],[/meshopt_simplifier\.js/,'meshoptimizer/meshopt_simplifier.js']];
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});try{const ctx=await b.newContext({viewport:{width:800,height:500}}),pg=await ctx.newPage();
+ const er=[];pg.on('pageerror',e=>er.push(e.message.slice(0,150)));for(const [r,f] of LIBS)await pg.route(r,q=>q.fulfill({path:path.join(NM,f)}));
+ await pg.route('http://lab.local/**',q=>{let f=decodeURIComponent(new URL(q.request().url()).pathname);if(f=='/'||f=='/index.html')return q.fulfill({body:s,contentType:'text/html'});const fp=path.join(ROOT,f);if(!fp.startsWith(ROOT)||!fs.existsSync(fp))return q.fulfill({status:404,body:''});q.fulfill({path:fp,contentType:MIME[path.extname(fp).toLowerCase()]||'application/octet-stream'})});
+ await pg.addInitScript(e=>{try{if(!localStorage.getItem('arena_set'))localStorage.setItem('arena_set',JSON.stringify(Object.assign({v2:1,vm:0,cm:1,sh:0,ql:0},e)));localStorage.setItem('arena_tut','ok');localStorage.setItem('arena_botn','0')}catch(x){}},SET);
+ await pg.goto('http://lab.local/index.html#lab');await pg.waitForFunction(()=>window.__X,null,{timeout:30000});await pg.waitForTimeout(2500);
+ const ev=x=>pg.evaluate(x=>__X.ev(x),x);await ev("window.__STEP=1;if(!window.__R)R.render=()=>{};window.TT=[];const _t=toast;0");
+ await ev("window.TO=()=>$('toast').textContent;0");
+ await require(path.resolve(process.argv[2]))({pg,ev,ctx,log:(...a)=>console.log(...a)});console.log('erros:',JSON.stringify([...new Set(er)]))}finally{await b.close()}})().catch(e=>{console.log('FALHA',e.message.slice(0,600));process.exit(1)});
