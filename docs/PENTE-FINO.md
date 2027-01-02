@@ -6,10 +6,10 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 
 ## Situação das etapas
 - [x] Medir, botão por botão, quais golpes das 14 classes acionam as passivas (`ferramentas/pente-fino/cob.js`)
-- [ ] EM ANDAMENTO: medir se o atributo de dano dos itens chega em cada golpe (`ferramentas/pente-fino/esc.js`)
+- [x] Medir se o atributo de dano dos itens chega em cada golpe (`ferramentas/pente-fino/esc.js`)
 - [ ] EM ANDAMENTO: três auditorias por agentes (fases/chefes, kits das classes, visual)
 - [ ] BOTs: tirar a inteligência "Fácil" (feito na cópia de trabalho, falta testar)
-- [ ] Corrigir os golpes que não acionam itens
+- [ ] EM ANDAMENTO: corrigir os golpes dos achados 1 e 2 (script `ferramentas/pente-fino/aplica1.py`)
 - [ ] Aplicar o que os agentes acharem, depois de conferir cada item
 - [ ] Traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
 
@@ -25,5 +25,5 @@ Ficam de fora de propósito: lacaios, torretas e golens (têm itens próprios), 
 
 Plano da correção: gancho em `dmgE` e `boom` quando há `cmv` e não há `scmb` (= golpe do próprio jogador): multiplica por `pasMul(e)` e chama `pasHit(e,'m',dano)`, no máximo uma vez por inimigo por quadro; armadilhas com `NCG=1` (não gastam carga de "próximo acerto"); cuidado com `awClap` e `xamUpd`, que já chamam `xamPas`. Os que fazem `e.hp-=` direto recebem a chamada no lugar.
 
-## Suspeita 2 (em medição): especiais ignoram +% de dano físico dos itens
-Vários passam `X*W[wi].dm` sem `(1+RC.phy)`: voadora e rajada do Monge, escudada, salto protetor, palma do Corrompido.
+## Achado 2: especiais ignoram +% de dano dos itens E do nível (confirmado)
+Mesmo botão medido com 0% e com +100% de dano: ficou igual (x1,0) em: Assassino □, E e ✕□ (`stab`, `blink`); Monge R, Q, ✕△ e ✕□ (`pugil`); Corrompido △ e R (`corrUpd` palma, `corrDash` tentáculo e explosão final). Pelo código, também: escudada (`shieldBash`) e salto protetor (`palLeap`). Correção: multiplicar por `(1+RC.phy)` em cada um. Como o nível também entra em `RC.phy`, esses golpes ficavam cada vez mais fracos ao longo da partida: medir o tempo dos chefes depois (ordem combinada: Brutamontes > Lutadores > Magos > Arqueiros > Assassinos, do mais lento ao mais rápido).
