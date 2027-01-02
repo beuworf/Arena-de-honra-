@@ -83,5 +83,5 @@ const EV=require('./cenas-evolucao.js')({C,V,F,K2,arco,perto,longe,cerco,mira,vi
      R.render=__R0;SKYD.visible=true;SKYD.position&&SKYD.position.copy(C.position);renderFrame();const u=R.domElement.toDataURL('image/jpeg',.93);for(const g of oc)g.visible=true;R.render=()=>{};return u})()`);
     if(u)fs.writeFileSync(`${dir}/${String(k++).padStart(3,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'))}
    if(process.env.FOLHA)X('ffmpeg',['-v','error','-y','-i',dir+'/%03d.jpg','-vf','scale=240:150,select=not(mod(n\\,4)),tile=8x1','-frames:v','1',`${process.env.FOLHA}/folha_${w}_${i}.jpg`]);
-   if(!process.env.T)X('ffmpeg',['-v','error','-y','-framerate','15','-i',dir+'/%03d.jpg','-vf',`fps=12,scale=${ev==null?'400:250':'360:225'}:flags=bicubic`,'-c:v','libwebp_anim','-lossless','0','-quality',process.env.Q||'32','-compression_level','6','-loop','0','-an',`${OUT}/g${w}_${i}.webp`]);
+   if(!process.env.T)X('ffmpeg',['-v','error','-y','-framerate','15','-i',dir+'/%03d.jpg','-vf',`fps=12,scale=${ev==null?'400:250':'360:225'}:flags=bicubic`,'-c:v','libwebp_anim','-lossless','0','-quality',process.env.Q||'24','-compression_level','6','-loop','0','-an',`${OUT}/g${w}_${i}.webp`]);
    console.log(w,i,k+' quadros',process.env.T?'':Math.round(fs.statSync(`${OUT}/g${w}_${i}.webp`).size/1024)+' KB')}})})();
