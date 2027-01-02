@@ -366,12 +366,11 @@ html.frot body{position:fixed;left:0;top:0;width:var(--fw,100vh);height:var(--fh
 #trw .twc img{width:40px;height:40px}#trw .twc small{font-weight:400;opacity:.85;font-size:10.5px;margin-top:2px}#trw .two{position:absolute;left:-29px;top:-29px;width:58px;height:58px;border-radius:12px;background:rgba(43,30,19,.9);border:2px dashed rgba(196,154,96,.6);display:flex;align-items:center;justify-content:center}
 #trw .two img{width:44px;height:44px}#trw .two b{position:absolute;left:4px;top:2px;font:700 11px sans-serif;color:#d8c090}#trw .two.cur{border-style:solid;border-color:rgba(196,154,96,.95)}#trw .two.on{background:rgba(120,84,40,.95);border:2px solid var(--gold);box-shadow:0 0 14px var(--gold)}#trw .two.no{opacity:.65;filter:grayscale(.6)}
 .pb .tbi{position:absolute;left:14%;top:12%;width:72%;height:72%;pointer-events:none}.pb .tbq{position:absolute;right:7px;top:3px;font-size:13px;line-height:1}.pb .tbc{position:absolute;left:0;right:0;bottom:3px;font:700 11px/1 sans-serif;text-align:center}
-#awk{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:60;display:none;text-align:center;pointer-events:none;width:min(540px,92vw);box-sizing:border-box;padding:12px 20px 14px;border-radius:14px;background:radial-gradient(ellipse at center,rgba(24,16,44,.9),rgba(10,8,20,.74));border:2px solid var(--awc,#ffd35a);box-shadow:0 0 30px var(--awc,#ffd35a)}
-#awk i{display:block;font-style:normal;font-weight:900;font-size:clamp(20px,4vw,32px);color:#ffd35a;letter-spacing:2px;text-shadow:0 0 12px #ff9a2a}
-#awk b{display:block;font-size:clamp(22px,4.6vw,38px);color:var(--awc,#fff);text-shadow:0 0 14px var(--awc,#fff),0 2px 0 #000}
-#awk small{display:block;color:#ddd;font-size:14px;margin:2px 0 6px}
-#awk p{margin:0;color:#fff;font-size:clamp(13px,2.2vw,17px);line-height:1.35}
-@keyframes awIn{0%{opacity:0;transform:translateX(-50%) scale(.6)}8%{opacity:1;transform:translateX(-50%) scale(1.08)}14%{transform:translateX(-50%) scale(1)}86%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1)}}
+/* despertar (1227k): faixa fina no alto, embaixo da missão (phhPos), sem tampar a luta nem os botões */
+#awk{position:fixed;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 44px);transform:translateX(-50%);z-index:9;display:none;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;pointer-events:none;width:max-content;max-width:min(560px,calc(100vw - 500px));box-sizing:border-box;padding:7px 16px 8px 10px;background:var(--iron);box-shadow:var(--px-drop),inset 4px 0 0 var(--awc,var(--sand))}
+#awk .icg{--g:38px;margin:0 0 0 6px;grid-row:1/3}#awk div{font-size:13px;line-height:1.15;color:var(--bone-dim)}#awk b{font-family:var(--fd);font-weight:800;font-size:19px;color:var(--awc,#fff);text-shadow:0 2px 0 var(--soot);margin-right:.5em}#awk p{margin:2px 0 0;color:#fff;font-size:14.5px;line-height:1.2}
+@media (pointer:coarse){#awk{left:calc(var(--sal,env(safe-area-inset-left,0px)) + 294px);right:calc(var(--sar,env(safe-area-inset-right,0px)) + 146px);width:auto;max-width:none;transform:none;padding:4px 8px 5px 6px;column-gap:7px}#awk .icg{--g:26px;margin-left:3px}#awk b{font-size:14px}#awk div{font-size:11px}#awk p{font-size:11.5px;line-height:1.15;margin-top:1px}}
+@keyframes awIn{0%{opacity:0;margin-top:-16px}6%,90%{opacity:1;margin-top:0}100%{opacity:0;margin-top:0}}
 .cb .awl{display:block;font-style:normal;font-size:10.5px;color:#ffd35a;opacity:.92;margin-top:4px;line-height:1.3}
 
 /* ══ Tema "Ferro e areia" (16/12): a interface vem do mundo do jogo — placas de ferro batido da arena, areia do chão e
@@ -436,10 +435,6 @@ html,body{font-family:var(--fb)}
 #tut{border:0!important;border-radius:0!important;background:rgba(46,41,36,.9)!important;box-shadow:var(--px-drop)!important;text-shadow:none}
 #tut .th b{color:var(--sand)}
 /* despertar: o nome do poder é o título; a cor da classe fica numa faixa, sem brilho */
-#awk{border:0!important;border-radius:0!important;background:var(--iron)!important;box-shadow:var(--px-drop),inset 0 4px 0 var(--awc,var(--sand))!important;padding:14px 22px 16px}
-#awk i{font-size:15px;font-weight:700;letter-spacing:0;color:var(--bone-dim);text-shadow:none}
-#awk b{font-family:var(--fd);font-weight:800;text-shadow:0 3px 0 var(--soot);margin:2px 0}
-#awk small{color:var(--bone-dim)}
 /* 17/12: o que ainda estava no vidro azulado de cantos redondos (barras, placas do HUD, missão, loja, menu do Maquinista,
    melhorias do PvP, resumo da run e botões de toque) passa para o mesmo ferro. Os botões △○✕□ continuam redondos e coloridos
    porque imitam o controle; só perdem o brilho e ganham a borda de fuligem. */
@@ -5854,7 +5849,7 @@ function achFlushEnd(over){if(!achEndQ)return;const el=$('achEnd');if(!achEndQ.l
   if(over&&el){el.textContent='🎖️ Conquistas nesta partida: '+achEndQ.map(a=>a[1]+' '+a[2]).join(' · ');el.classList.add('on');achEndQ.length=0}else{for(const a of achEndQ.splice(0))achQ.push(a);achPopNext()}}
 // a conquista espera um momento calmo: chefe vivo, loja ou tutorial abertos, ou inimigo a menos de 9 m (neste caso, no máximo 40 s)
 function achBusy(){const n=performance.now();if(!(scr=='play'&&cls>=0&&!dead&&!PAUSED)){achBusy.w=0;return false}if(!achBusy.w)achBusy.w=n;
-  if(E.some(e=>e.boss&&e.hp>0)||VND.open||TUT.on)return true;if(n-achBusy.w<4e4&&E.some(e=>e.hp>0&&!e.dorm&&Math.hypot(e.x-p.x,e.z-p.z)<9))return true;achBusy.w=0;return false}
+  if(E.some(e=>e.boss&&e.hp>0)||VND.open||TUT.on||$('awk')&&$('awk').style.display=='grid')return true;if(n-achBusy.w<4e4&&E.some(e=>e.hp>0&&!e.dorm&&Math.hypot(e.x-p.x,e.z-p.z)<9))return true;achBusy.w=0;return false}
 // mostra o próximo aviso de conquista da fila
 function achPopNext(){
  if(achPopA||!achQ.length)return;
@@ -7881,7 +7876,9 @@ function bcDraw(){const s=scr!='play'?'':BCA.u>t?BCA.s:PHG.h;if(BCA.d===s)return
 // diz se o aviso do chefe está aparecendo no alto da tela (celular deitado: a regra @media marca --up no #phh)
 function phhUp(){const h=$('phh');return !!h&&h.style.display=='block'&&getComputedStyle(h).getPropertyValue('--up').trim()=='1'}
 // por quadro: no alto, o aviso do chefe desce para logo abaixo da barra do chefe e da plaquinha da missão (um não cobre o outro; o tutorial some enquanto isso)
-function phhPos(){const h=$('phh');if(!h)return;let v='';if(phhUp()){let y=0;for(const k of ['bb','msn']){const m=$(k);if(m&&m.style.display=='block'){const r=m.getBoundingClientRect();if(r.height&&r.top<innerHeight/2)y=Math.max(y,r.bottom)}}if(y)v=Math.round(y+6)+'px'}if(h.style.top!==v)h.style.top=v}
+function phhPos(){const h=$('phh'),a=$('awk'),c=$('achPop'),on=q=>q&&q.getClientRects().length,L=[phhUp()&&h,on(a)&&a,scr=='play'&&on(c)&&c.className&&c].filter(Boolean);if(!L.includes(h)&&h&&h.style.top)h.style.top='';if(!L.length)return;
+  let y=0;for(const k of ['bb','msn','pwh','tut']){const m=$(k);if(on(m)){const r=m.getBoundingClientRect();if(r.height&&r.top<innerHeight/2)y=Math.max(y,r.bottom)}}
+  for(const q of L){const v=y?Math.round(y+6)+'px':'';if(q.style.top!==v)q.style.top=v;y=(y?y+6:q.offsetTop)+q.offsetHeight}}
 // aviso de mecânica: durante a luta com o chefe final vai para o lugar fixo; fora dela, é um aviso comum
 function bmsg(s){if(bcOn())bcall(s);else toast(s)}
 function phGuide(dt){const G=PHG,B=E.find(o=>o.k=='F3'&&o.hp>0),BF=!!B&&B.phf!==0,ra=BX.find(f=>f.k=='ra'&&!f.go);
@@ -11865,8 +11862,8 @@ function awTier(lv){let n=0;for(const l of AWL)if((lv|0)>=l)n++;return n}
 function awCheck(an){const n=cls<0||NET.pvp?0:awTier(XL.lv);if(n>AWK&&an&&n<11)awShow(n);AWK=n;if(n>9){kitLoad('lendarios');kitLoad('efeitos')}}
 // tela grande do despertar
 function awShow(n){const w=wi,a=AWT[w]&&AWT[w][n-1];if(!a)return;let d=$('awk');if(!d){d=document.createElement('div');d.id='awk';document.body.appendChild(d)}
-  d.innerHTML='<i>Despertar</i>'+giH(SELI[w].e[n-1][0])+'<b>'+a[0]+'</b><small><span>Nível '+AWL[n-1]+'</span> · <span>'+W[w].n+'</span></small><p>'+a[1]+'</p>';d.style.setProperty('--awc','#'+AWC[w].toString(16).padStart(6,'0'));
-  d.style.display='block';d.style.animation='none';void d.offsetWidth;d.style.animation='awIn 5s forwards';clearTimeout(awShow.t);awShow.t=setTimeout(()=>{d.style.display='none'},5100);
+  d.innerHTML=giH(SELI[w].e[n-1][0])+'<div><b>'+a[0]+'</b><span>Despertar</span> · <span>Nível '+AWL[n-1]+'</span></div><p>'+a[1]+'</p>';d.style.setProperty('--awc','#'+AWC[w].toString(16).padStart(6,'0'));
+  d.style.display='grid';phhPos();d.style.animation='none';void d.offsetWidth;d.style.animation='awIn 5s forwards';clearTimeout(awShow.t);awShow.t=setTimeout(()=>{d.style.display='none'},5100);
   const c=AWC[w];ring(p.x,p.z,4,c);ring(p.x,p.z,2.2,0xffffff);puff(p.x,1,p.z,34,c,5,7,.9,.2);if(FXV){fxBurst('light_01.png',p.x,1.2,p.z,c,.8,4,.8,0,1,0,2,.9);fxBurst('star_08.png',p.x,1.6,p.z,0xffffff,.5,2.4,.6,0,1.5,0,4,.9)}sfx('lvl');shake=Math.max(shake,.4);hs=Math.max(hs,.06)}
 // ---- corte de ar (meia-lua que voa e atravessa). Cores: 0 azul, 1 branco, 2 vermelho, 3 dourado, 4 roxo
 const SLG=(()=>{const g=new THREE.TorusGeometry(1,.07,3,18,Math.PI);g.rotateX(Math.PI/2);g.translate(0,0,-.55);return g})(),
