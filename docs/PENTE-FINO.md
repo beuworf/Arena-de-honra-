@@ -14,7 +14,8 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 - [x] Testes completos repetidos depois das correções de classe
 - [ ] PRÓXIMO: conferir uma a uma as 95 passivas contra o texto (números, tempos, alcance)
 - [ ] Aplicar o que os agentes acharem, depois de conferir cada item
-- [ ] Traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
+- [x] 0102b montada no teste (SWV, rótulo, 5 idiomas, zip conferido: 626 arquivos, duas partidas de entrada real sem erro)
+- [ ] Ao fechar o resto: traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
 
 Como rodar as medidas: `CL=8 node tt.js cob.js` (precisa de `LAB_NM` apontando para os `node_modules` com three e playwright; `T_HTML` escolhe outro index.html).
 

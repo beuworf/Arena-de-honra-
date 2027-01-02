@@ -62,3 +62,4 @@ Estes nomes antigos ficaram de propósito. Trocar quebra saves, salas online ou 
 - O dono liberou a 0102 para o principal; a próxima versão precisa de um novo "pode".
 - Depois: lista de 14 golpes alternativos por conquista, para ele aprovar antes de programar.
 - **Trabalho aberto:** pente-fino iniciado em 02/01; diário passo a passo em `docs/PENTE-FINO.md` (comece por ele).
+- **0102b (só no teste):** golpes especiais acionam itens e crescem com nível, pausa de impacto só nos inimigos, 7 correções de classe, BOTs sem a inteligência Fácil. Falta o "pode" para o principal e o resto do pente-fino.
