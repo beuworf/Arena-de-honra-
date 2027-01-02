@@ -18,6 +18,10 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 
 Como rodar as medidas: `CL=8 node tt.js cob.js` (precisa de `LAB_NM` apontando para os `node_modules` com three e playwright; `T_HTML` escolhe outro index.html).
 
+## Pedido novo (02/01, na frente da fila)
+- [x] APLICADO (`aplica3.py`; era real: perdia 15% sem bônus, 37% com +100% e 43% com +200%; agora 0%): um amigo do dono sente que, ao ACERTAR, cada golpe dá uma pausa e perde velocidade (no vazio é fluido), no Monge e no Disciplinado. Suspeita: pausa de impacto `hs` (tempo fixo, não diminui com a velocidade de ataque). Medir golpes por segundo no vazio x acertando, com velocidade 0/50/100% (`ferramentas/pente-fino/ritmo.js`). **Decisão do dono: a pausa de impacto deve afetar só os inimigos; o herói nunca para.** Plano: `strike` passa a marcar `e.hz` em cada inimigo atingido; os outros usos de `hs` param todos os inimigos; `loopBody` deixa de zerar `dt`.
+- [ ] EM ANDAMENTO: robô no Difícil, classes 8, 1, 0, 5 e 7, antes x depois da pausa nova (saída em `$S/pf/bal2/`)
+
 ## Achado 1: golpes especiais não acionam itens (confirmado)
 `pasHit` (passivas ao acertar) e `pasMulI` (multiplicadores dos itens) só são chamados em `strike`, `projUpd`, `dmg` (magia), raios do Xamã e tornado. Os especiais físicos usam `dmgE` e `boom`, que não chamam nenhum dos dois; alguns fazem `e.hp-=` direto.
 Golpes medidos com dano e zero passivas:
