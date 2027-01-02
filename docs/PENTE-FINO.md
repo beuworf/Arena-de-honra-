@@ -10,7 +10,7 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 - [x] Auditorias por agentes (parciais, paradas pelo limite): relatórios em `ferramentas/pente-fino/relatorios/`; cada um termina com a lista "falta olhar"
 - [x] BOTs: só Normal, Esperta e Mestre (quem tinha "Fácil" salvo passa para Normal)
 - [x] Achados 1 e 2 corrigidos e APLICADOS no `index.html` do teste (ainda com SWV 0102). Testes: sintaxe, 190 + 67 + 53 verificações, 0 falhas
-- [ ] PRÓXIMO: medir o tempo dos chefes por classe (os especiais ficaram mais fortes, olhar Assassino, Monge, Berserk, Corrompido e Armadilheiro) e ajustar só velocidade/dano
+- [ ] EM ANDAMENTO (robô, Normal, "bom", fases 1 a 3, 3 partidas, versão 0102 contra a nova; saída em `$S/pf/bal/`, repetir se sumir): medir o tempo dos chefes por classe (os especiais ficaram mais fortes, olhar Assassino, Monge, Berserk, Corrompido e Armadilheiro) e ajustar só velocidade/dano
 - [ ] Conferir uma a uma as 95 passivas contra o texto (números, tempos, alcance)
 - [ ] Aplicar o que os agentes acharem, depois de conferir cada item
 - [ ] Traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
@@ -41,6 +41,6 @@ Mesmo botão medido com 0% e com +100% de dano: ficou igual (x1,0) em: Assassino
 8. Fases: inimigos corpo a corpo presos atrás de obstáculos (fase 4: 11%; fase 1: 6%; fase 2: 3%) e alguns nascendo dentro de obstáculo (Capitão da fase 4, Campeão da 7, personagem da escolta).
 9. Fases 2 e 6: distância da escolta varia demais (21 a 104 m).
 10. ✅ FEITO (falta olhar a foto) Castelo com clima neve (4ª volta) fica com o chão branco puro: em `wxApply`, a regra `P.gm&&i<5` pega o índice 4; usar cor cinza `0x9a9eb0` no Castelo.
-11. Subtítulo do poder "Pontos em Dobro" sai com letra serifada comum; conferir os outros poderes raros.
+11. ✅ FEITO Subtítulo do poder "Pontos em Dobro" sai com letra serifada comum; conferir os outros poderes raros.
 Suspeitas só de leitura estão nos relatórios (Mago: Enfeitiçar em chefe; Monge: Voadora 8,5 m x texto 14 m ✅ FEITO, falta medir; aviso curto das garras do Jack Geisel no Difícil etc.).
 Fora do pedido de correção, de propósito: as ordens do animal do Selvagem não acionam itens (é aliado, como os lacaios).
