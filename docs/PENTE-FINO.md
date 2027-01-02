@@ -10,8 +10,9 @@ Pedido do dono: pente-fino de melhorias no jogo; bugs; erros de design de fase e
 - [x] Auditorias por agentes (parciais, paradas pelo limite): relatórios em `ferramentas/pente-fino/relatorios/`; cada um termina com a lista "falta olhar"
 - [x] BOTs: só Normal, Esperta e Mestre (quem tinha "Fácil" salvo passa para Normal)
 - [x] Achados 1 e 2 corrigidos e APLICADOS no `index.html` do teste (ainda com SWV 0102). Testes: sintaxe, 190 + 67 + 53 verificações, 0 falhas
-- [ ] EM ANDAMENTO (robô, Normal, "bom", fases 1 a 3, 3 partidas, versão 0102 contra a nova; saída em `$S/pf/bal/`, repetir se sumir): medir o tempo dos chefes por classe (os especiais ficaram mais fortes, olhar Assassino, Monge, Berserk, Corrompido e Armadilheiro) e ajustar só velocidade/dano
-- [ ] Conferir uma a uma as 95 passivas contra o texto (números, tempos, alcance)
+- [x] Força antes x depois (robô "bom", Normal, fases 1 a 3, 3 partidas cada, classes 2, 5, 8, 10 e 13): tempo igual dentro da variação, nenhuma disparou. Limite da medida: o robô usa pouco os especiais; não cobre Difícil nem fases 4 a 8
+- [x] Testes completos repetidos depois das correções de classe
+- [ ] PRÓXIMO: conferir uma a uma as 95 passivas contra o texto (números, tempos, alcance)
 - [ ] Aplicar o que os agentes acharem, depois de conferir cada item
 - [ ] Traduções (en, es, ja, ru, zh), testes completos, versão 0102b, pacote do itch
 
